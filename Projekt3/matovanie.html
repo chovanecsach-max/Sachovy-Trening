@@ -506,7 +506,7 @@ const MatEngine = (function () {
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-11-28';
+(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-11-29';
 
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
@@ -514,15 +514,13 @@ const MatEngine = (function () {
 // Tri maty. stupne = pre 1., 2. a 3. stupeň: na koľko ťahov je zo štartovacej
 // pozície najkratší mat [od, do]. Najdlhší možný mat je 10 ťahov s dámou,
 // 16 s vežou a 19 s dvojicou strelcov.
-// sekundNaTah = koľko sekúnd má hráč na jeden ťah z limitu (čas na celú pozíciu
-// = limit ťahov × sekundNaTah; čas beží len vtedy, keď je hráč na ťahu).
 const MATY = {
   dama:    { nazov: 'Mat dámou',           popis: 'kráľ a dáma proti kráľovi',
-             figury: ['wK', 'wQ'],       sekundNaTah: 5, stupne: [[2, 3], [4, 6],  [7, 10]] },
+             figury: ['wK', 'wQ'],       stupne: [[2, 3], [4, 6],  [7, 10]] },
   veza:    { nazov: 'Mat vežou',           popis: 'kráľ a veža proti kráľovi',
-             figury: ['wK', 'wR'],       sekundNaTah: 5, stupne: [[2, 5], [6, 10], [11, 16]] },
+             figury: ['wK', 'wR'],       stupne: [[2, 5], [6, 10], [11, 16]] },
   strelci: { nazov: 'Mat dvomi strelcami', popis: 'kráľ a dvojica strelcov proti kráľovi',
-             figury: ['wK', 'wB', 'wB'], sekundNaTah: 6, stupne: [[2, 6], [7, 12], [13, 19]] }
+             figury: ['wK', 'wB', 'wB'], stupne: [[2, 6], [7, 12], [13, 19]] }
 };
 // Stupne. slabsiaObrana = ako často čierny kráľ NEZAHRÁ najlepší ťah
 // (0.5 = asi každý druhý ťah, 0 = bráni sa vždy najlepšie). Figúru, ktorú
@@ -539,6 +537,12 @@ const STUPNE = [
 // najkratší mat + LIMIT_REZERVA.
 const LIMIT_NASOBOK = 2;
 const LIMIT_REZERVA = 4;
+// Čas ako v partii s prídavkom: na začiatku má hráč CAS_START sekúnd a za každý
+// zahraný ťah dostane CAS_PRIDAVOK sekúnd navyše. Hodiny bežia len vtedy, keď
+// je na ťahu. Tréning je pre začiatočníkov, preto je čas štedrý — o zvládnutí
+// rozhoduje hlavne limit ťahov; čas stráži len to, aby hráč nad ťahom nezaspal.
+const CAS_START = 60;
+const CAS_PRIDAVOK = 30;
 // Koľko úspešných pozícií za sebou treba, aby bol stupeň zvládnutý.
 // Toto číslo platí len pri skúšaní zo súboru na disku. Na webe ho určuje
 // databáza (funkcia technika_seria_na_zvladnutie v 10-technika.sql).
@@ -705,7 +709,7 @@ function kresliVyber() {
     `<button class="seg${i === stupen ? ' active' : ''}" data-stupen="${i}"><b>${s.nazov}</b><small>${s.kratko}</small></button>`
   ).join('');
   $('rules').innerHTML = STUPNE[stupen].popis +
-    ` Pozícia je zvládnutá, keď dáš mat v limite ťahov aj času. Stupeň je zvládnutý po ${POSTUP} úspešných pozíciách za sebou.`;
+    ` Pozícia je zvládnutá, keď dáš mat v limite ťahov a nevyprší ti čas. Čas beží ako v partii: na začiatku máš ${mmss(CAS_START * 1000)} a za každý ťah dostaneš ${CAS_PRIDAVOK} sekúnd navyše. Stupeň je zvládnutý po ${POSTUP} úspešných pozíciách za sebou.`;
   $('types').innerHTML = Object.entries(MATY).map(([k, m]) => {
     const [od, po] = m.stupne[stupen];
     const z = postup(k, stupen);
@@ -749,7 +753,8 @@ $('types').addEventListener('click', async e => {
    ========================================================= */
 // hra = jedna pozícia od štartu po koniec:
 //   typ, stupen, start (štartovacia pozícia), p (aktuálna pozícia),
-//   najkratsi (najkratší mat zo štartu), limit (ťahov), casMs / zostava (čas),
+//   najkratsi (najkratší mat zo štartu), limit (ťahov),
+//   casMs (koľko času hráč doteraz dostal: štart + prídavky) / zostava (koľko mu ostáva),
 //   tahy [{ kto, z, na, sach, mat, zdrzanie, remiza, cierny }],
 //   naTahu: 'hrac' | 'pocitac' | null, koniec: dôvod konca, opakovanie: nepočíta sa
 let hra = null;
@@ -761,7 +766,7 @@ function novaHra(typ, st, startPozicia) {
   if (!p) { toast('Nepodarilo sa pripraviť pozíciu. Skús to znova.'); return; }
   const najkratsi = MatEngine.matDo(typ, p);
   const limit = Math.max(Math.ceil(najkratsi * LIMIT_NASOBOK), najkratsi + LIMIT_REZERVA);
-  const casMs = limit * m.sekundNaTah * 1000;
+  const casMs = CAS_START * 1000;
   hra = {
     typ: typ, stupen: st, start: { wk: p.wk, bk: p.bk, f: p.f.slice() }, p: { wk: p.wk, bk: p.bk, f: p.f.slice() },
     najkratsi: najkratsi, limit: limit, casMs: casMs, zostava: casMs, odkedy: 0, zaciatok: performance.now(),
@@ -806,11 +811,12 @@ function tik() {
 function kresliCas() {
   if (!hra) return;
   const z = Math.max(0, zostavaTeraz());
-  const pomer = z / hra.casMs;
+  const pomer = Math.min(1, z / (CAS_START * 1000));
+  const malo = z < 10000;
   $('g-cas').textContent = '⏱ ' + mmss(z);
-  $('g-cas').classList.toggle('malo', pomer < 0.2);
+  $('g-cas').classList.toggle('malo', malo);
   $('timefill').style.width = (pomer * 100).toFixed(1) + '%';
-  $('timefill').classList.toggle('low', pomer < 0.2);
+  $('timefill').classList.toggle('low', malo);
   $('g-tahy').textContent = 'Ťahy: ' + hra.tahy.length + ' / ' + hra.limit;
 }
 
@@ -968,6 +974,8 @@ boardEl.addEventListener('lostpointercapture', e => pustenie(e, true));
 function zahraj(t) {
   const h = hra;
   zastavCas();
+  h.casMs += CAS_PRIDAVOK * 1000;                           // prídavok za zahraný ťah
+  h.zostava += CAS_PRIDAVOK * 1000;
   const pred = MatEngine.matDo(h.typ, h.p);                 // mat o koľko ťahov bol pred ťahom
   h.p = MatEngine.poTahuBieleho(h.p, t);
   h.posledny = { z: t.z, na: t.na };
@@ -1082,7 +1090,7 @@ function ukonci(dovod) {
     text = `Na túto pozíciu si mal ${tahov(h.limit)}, najkratší mat je ${tahov(h.najkratsi)}.`;
   } else if (dovod === 'cas') {
     v.textContent = 'Čas vypršal';
-    text = `Na túto pozíciu si mal ${mmss(h.casMs)}. Zahral si ${tahov(pocetTahov)}.`;
+    text = `Na začiatku si mal ${mmss(CAS_START * 1000)} a za každý ťah ${CAS_PRIDAVOK} sekúnd navyše. Zahral si ${tahov(pocetTahov)}.`;
   } else if (dovod === 'odchod') {
     v.textContent = 'Pozícia ukončená';
     text = 'Odišiel si zo stránky uprostred pozície. Počíta sa to ako neúspech.';
