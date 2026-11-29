@@ -498,6 +498,9 @@ body {
     <button class="sub-btn" id="matPrehladSubBtn" onclick="goMatPrehlad()" style="display:none;">
       <div class="sub-icon i-mat">♚</div>Prehľad matovania
     </button>
+    <button class="sub-btn" id="koncPrehladSubBtn" onclick="goKoncPrehlad()" style="display:none;">
+      <div class="sub-icon i-zkonc">♙</div>Prehľad základných koncoviek
+    </button>
     <button class="sub-btn" id="koncovkySubBtn" onclick="goKoncovky()" style="display:none;">
       <div class="sub-icon i-strategia">🔍</div>Analýza koncoviek
     </button>
@@ -727,6 +730,9 @@ async function initPage() {
   TechPristup.ma('koncovky', role).then(ok => {
     if (!ok) return;
     document.getElementById('btnZakKonc').style.display = 'flex';
+    if (role === 'trener' || role === 'hlavny_trener' || role === 'admin') {
+      document.getElementById('koncPrehladSubBtn').style.display = 'flex';
+    }
   });
   if (role === 'admin') {
     document.getElementById('adminSubBtn').style.display = 'flex';
@@ -939,6 +945,7 @@ function goVizPrehlad()   { location.href = 'vizualizacia-prehlad.html'; }
 function goMatovanie()    { location.href = 'matovanie.html'; }
 function goMatPrehlad()   { location.href = 'technika-prehlad.html'; }
 function goZakladneKoncovky() { location.href = 'zakladne-koncovky.html'; }
+function goKoncPrehlad()  { location.href = 'technika-prehlad.html?oblast=konc'; }
 
 // Odznak s počtom nesplnených zadaní. Splnenie sa vyhodnocuje rovnako ako na
 // stránke zadania.html: pri cieli na ELO podľa aktuálneho elo_<zručnosť>,

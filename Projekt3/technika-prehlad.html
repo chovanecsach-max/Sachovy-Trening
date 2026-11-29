@@ -75,18 +75,37 @@ td.hotovo { background: #f0fdf4; }
 .dobre { color: #166534; font-weight: bold; }
 .zle   { color: #b91c1c; font-weight: bold; }
 .poz-btn { padding: 4px 10px; font-size: 12px; background: #e0e7ff; color: #3730a3; border-radius: 8px; }
+td.priebeh { text-align: left; font-family: Consolas, monospace; font-size: 12px; color: #475569; max-width: 340px;
+             white-space: normal; word-break: break-word; }
+td.priebeh .chyba { color: #b91c1c; font-weight: bold; }
 
 /* Malá šachovnica so štartovacou pozíciou */
 #pozicia { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%);
-           background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); padding: 14px; width: min(92vw, 340px); }
+           background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); padding: 14px; width: min(92vw, 360px);
+           max-height: 94vh; overflow-y: auto; box-sizing: border-box; }
 #pozicia .hlava { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
                   font-weight: bold; font-size: 14px; }
 #pozicia .hlava button { padding: 4px 10px; font-size: 13px; }
 .mini { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr));
         width: 100%; aspect-ratio: 1 / 1; border: 4px solid #5b4636; border-radius: 6px; overflow: hidden; }
-.mini div { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.mini div { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; position: relative; }
 .mini .l { background: #f4e7c7; } .mini .d { background: #7a9b76; }
-.mini img { width: 86%; height: 86%; }
+.mini img { width: 86%; height: 86%; position: relative; z-index: 1; }
+.mini .sur { position: absolute; font-size: 9px; font-weight: bold; line-height: 1; opacity: .75; }
+.mini .sur.r { left: 2px; top: 2px; } .mini .sur.f { right: 2px; bottom: 1px; }
+.mini .l .sur { color: #7a9b76; } .mini .d .sur { color: #f4e7c7; }
+.mini .tah::after { content: ''; position: absolute; inset: 0; background: rgba(250, 204, 21, .45); }
+.mini .zly::after { content: ''; position: absolute; inset: 0; background: rgba(220, 38, 38, .45); }
+.nav { display: flex; gap: 6px; justify-content: center; margin: 8px 0 4px; }
+.nav button { padding: 6px 12px; font-size: 15px; min-width: 44px; }
+.nav button:disabled { opacity: .4; cursor: default; }
+.tahy { font-family: Consolas, monospace; font-size: 13px; line-height: 1.7; color: #334155; margin: 6px 0; }
+.tahy .p { cursor: pointer; padding: 1px 3px; border-radius: 4px; }
+.tahy .p:hover { background: #e2e8f0; }
+.tahy .p.aktual { background: #1e3a5f; color: #fff; }
+.tahy .p.chyba { color: #b91c1c; font-weight: bold; }
+.tahy .p.chyba.aktual { background: #b91c1c; color: #fff; }
+.tahy .c { color: #94a3b8; }
 #pozicia .fen { font-family: Consolas, monospace; font-size: 12px; color: #475569; word-break: break-all; margin: 8px 0; }
 #pozicia .info { font-size: 13px; color: #475569; margin-bottom: 6px; }
 #zatmenie { position: fixed; inset: 0; z-index: 29; background: rgba(15, 23, 42, .35); }
@@ -101,8 +120,8 @@ td.hotovo { background: #f0fdf4; }
 </head>
 <body>
 <div class="app">
-  <h1>♚ Prehľad matovania</h1>
-  <p class="subtitle">Kto ktorý mat zvládol – mat dámou, vežou a dvomi strelcami</p>
+  <h1 id="titul">Prehľad</h1>
+  <p class="subtitle" id="podtitul"></p>
 
   <div id="roleBanner" class="role-banner" hidden></div>
   <div id="pozorPristup" class="pozor" hidden></div>
@@ -162,27 +181,31 @@ td.hotovo { background: #f0fdf4; }
     <h3 id="dPosledneNadpis">Posledné pozície</h3>
     <div class="table-wrapper">
       <table>
-        <thead><tr><th class="vlavo">Kedy</th><th class="vlavo">Mat</th><th>Stupeň</th><th class="vlavo">Koniec</th>
-          <th>Ťahy</th><th>Najkratší mat</th><th>Oddialenie</th><th>Čas</th><th>Pozícia</th></tr></thead>
+        <thead id="dPosledneHlava"></thead>
         <tbody id="dTbody"></tbody>
       </table>
     </div>
-    <div class="legenda">
-      <b>Ťahy</b> – koľko ťahov hráč zahral a koľko ich mal k dispozícii.
-      <b>Najkratší mat</b> – na koľko ťahov sa dal dať mat zo štartovacej pozície pri najlepšej obrane.
-      <b>Oddialenie</b> – o koľko ťahov spolu hráč mat oddialil nepresnými ťahmi (0 = hral najkratšou cestou).
-      <b>Čas</b> – čas rozmýšľania hráča a jeho limit; hodiny bežia len vtedy, keď je hráč na ťahu.
-    </div>
+    <div class="legenda" id="dLegenda"></div>
   </section>
 </div>
 
 <div id="zatmenie" hidden></div>
 <div id="pozicia" hidden>
-  <div class="hlava"><span id="pNadpis">Štartovacia pozícia</span><button class="secondary" id="pZavriet">Zavrieť</button></div>
+  <div class="hlava"><span id="pNadpis">Pozícia</span><button class="secondary" id="pZavriet">Zavrieť</button></div>
   <div class="info" id="pInfo"></div>
   <div class="mini" id="pBoard"></div>
+  <div id="pPriebeh" hidden>
+    <div class="nav">
+      <button class="secondary" id="pZac" title="Začiatok">⏮</button>
+      <button class="secondary" id="pSpat" title="Ťah späť">◀</button>
+      <button class="secondary" id="pDalej" title="Ťah dopredu">▶</button>
+      <button class="secondary" id="pKon" title="Koniec">⏭</button>
+    </div>
+    <div class="tahy" id="pTahy"></div>
+    <div class="info" id="pTahInfo"></div>
+  </div>
   <div class="fen" id="pFen"></div>
-  <button class="secondary" id="pKopirovat">Skopírovať FEN</button>
+  <button class="secondary" id="pKopirovat">Skopírovať FEN štartovacej pozície</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -194,28 +217,89 @@ td.hotovo { background: #f0fdf4; }
 (window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-11-29';
 
 // Údaje pripravujú funkcie technika_prehlad a technika_hrac
-// (pozri 11-technika-prehlad.sql). Tréner vidí len hráčov zo skupín,
-// ku ktorým má prístup — stráži to databáza, nie táto stránka.
+// (pozri 11-technika-prehlad.sql a 12-koncovky.sql). Tréner vidí len hráčov
+// zo skupín, ku ktorým má prístup — stráži to databáza, nie táto stránka.
+//
+// Stránka slúži dvom tréningom („oblastiam“):
+//   technika-prehlad.html            — matovanie
+//   technika-prehlad.html?oblast=konc — základné koncovky
 
-// Témy v poradí stĺpcov. Keď pribudnú koncovky, pridajú sa sem.
-const TEMY = [
-  { kluc: 'mat-dama',    nazov: 'Mat dámou' },
-  { kluc: 'mat-veza',    nazov: 'Mat vežou' },
-  { kluc: 'mat-strelci', nazov: 'Mat dvomi strelcami' }
-];
-const STUPNE = [1, 2, 3];
 // Ako sa pozícia skončila (stĺpec koniec v technika_pokus)
-const KONIEC = [
-  { kluc: 'mat',    nazov: 'mat',               popis: 'Mat' },
-  { kluc: 'pat',    nazov: 'pat',               popis: 'Pat' },
-  { kluc: 'figura', nazov: 'stratená figúra',   popis: 'Stratená figúra' },
-  { kluc: 'tahy',   nazov: 'limit ťahov',       popis: 'Limit ťahov' },
-  { kluc: 'cas',    nazov: 'čas vypršal',       popis: 'Čas' },
-  { kluc: 'vzdal',  nazov: 'ukončil',           popis: 'Ukončil' },
-  { kluc: 'odchod', nazov: 'odišiel zo stránky', popis: 'Odišiel' }
-];
+const NAZVY_KONCA = {
+  mat: 'mat', pat: 'pat', figura: 'stratená figúra', premena: 'premenil pešiaka', zisk: 'získal pešiaka',
+  remiza: 'udržal remízu', chyba: 'chybný ťah', hodnotenie: 'nesprávne hodnotenie',
+  tahy: 'limit ťahov', cas: 'čas vypršal', vzdal: 'ukončil', odchod: 'odišiel zo stránky'
+};
+const OBLASTI = {
+  mat: {
+    titul: 'Prehľad matovania', ikona: '♚',
+    podtitul: 'Kto ktorý mat zvládol – mat dámou, vežou a dvomi strelcami',
+    kluc: 'matovanie', trening: 'Tréning matovania', menoTreningu: 'Matovanie',
+    stlpecTemy: 'Mat',
+    temy: [
+      { kluc: 'mat-dama',    nazov: 'Mat dámou' },
+      { kluc: 'mat-veza',    nazov: 'Mat vežou' },
+      { kluc: 'mat-strelci', nazov: 'Mat dvomi strelcami' }
+    ],
+    ulohy: false,                            // pri matovaní je úloha vždy „daj mat“
+    // stĺpce tabuľky „Ako pozície končili“
+    konce: [
+      { nazov: 'Mat', konce: ['mat'], dobre: true },
+      { nazov: 'Pat', konce: ['pat'] },
+      { nazov: 'Stratená figúra', konce: ['figura'] },
+      { nazov: 'Limit ťahov', konce: ['tahy'] },
+      { nazov: 'Čas', konce: ['cas'] },
+      { nazov: 'Ukončil', konce: ['vzdal'] },
+      { nazov: 'Odišiel', konce: ['odchod'] }
+    ],
+    najkratsi: 'Najkratší mat',
+    uspech: 'hráč dal mat v limite ťahov aj času',
+    neuspech: 'Neúspech je pat, stratená figúra, vyčerpaný limit ťahov, vypršaný čas, ukončenie aj odchod zo stránky uprostred pozície.',
+    legendaDetailu:
+      '<b>Ťahy</b> – koľko ťahov hráč zahral a koľko ich mal k dispozícii. ' +
+      '<b>Najkratší mat</b> – na koľko ťahov sa dal dať mat zo štartovacej pozície pri najlepšej obrane. ' +
+      '<b>Oddialenie</b> – o koľko ťahov spolu hráč mat oddialil nepresnými ťahmi (0 = hral najkratšou cestou). ' +
+      '<b>Čas</b> – čas rozmýšľania hráča a jeho limit; hodiny bežia len vtedy, keď je hráč na ťahu.'
+  },
+  konc: {
+    titul: 'Prehľad základných koncoviek', ikona: '♙',
+    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, dáma proti pešiakovi na predposlednom rade',
+    kluc: 'koncovky', trening: 'Základné koncovky', menoTreningu: 'Základné koncovky',
+    stlpecTemy: 'Koncovka',
+    temy: [
+      { kluc: 'konc-kpk',  nazov: 'Kráľ a pešiak proti kráľovi', kratko: 'K + P proti K' },
+      { kluc: 'konc-kqkp', nazov: 'Dáma proti pešiakovi', kratko: 'D proti P' }
+    ],
+    ulohy: true,                             // úloha „vyhraj“ alebo „udrž remízu“
+    konce: [
+      { nazov: 'Úspech', konce: ['premena', 'zisk', 'mat', 'remiza'], dobre: true },
+      { nazov: 'Chybný ťah', konce: ['chyba'] },
+      { nazov: 'Zlé hodnotenie', konce: ['hodnotenie'] },
+      { nazov: 'Limit ťahov', konce: ['tahy'] },
+      { nazov: 'Čas', konce: ['cas'] },
+      { nazov: 'Ukončil', konce: ['vzdal'] },
+      { nazov: 'Odišiel', konce: ['odchod'] }
+    ],
+    najkratsi: 'Najkratšia cesta',
+    uspech: 'hráč úlohu zvládol (vyhral alebo udržal remízu)',
+    neuspech: 'Neúspech je chybný ťah (prvý ťah, ktorý pokazil výsledok), nesprávne vlastné hodnotenie na 3. stupni, ' +
+              'vyčerpaný limit ťahov, vypršaný čas, ukončenie aj odchod zo stránky uprostred pozície.',
+    legendaDetailu:
+      '<b>Úloha</b> – „vyhraj“ (hráč má bielych) alebo „udrž remízu“ (hráč má čiernych). ' +
+      '<b>Ťahy</b> – koľko ťahov hráč zahral; pri výhre aj koľko ich mal k dispozícii. ' +
+      '<b>Najkratšia cesta</b> – pri výhre na koľko ťahov sa dalo pri najlepšej obrane premeniť pešiaka (kráľ a pešiak) alebo získať pešiaka (dáma proti pešiakovi). ' +
+      '<b>Oddialenie</b> – o koľko ťahov spolu hráč cieľ oddialil nepresnými ťahmi (0 = hral najkratšou cestou). ' +
+      '<b>Priebeh</b> – zahrané ťahy; <span class="dobre">!</span> = jediný ťah, ktorý výsledok držal, ' +
+      '<span class="zle">?</span> = ťah, ktorý výsledok pokazil. Tlačidlom <b>Ukázať</b> si pozíciu prejdeš ťah po ťahu – otvorí sa tesne pred chybou.'
+  }
+};
+const OBL = OBLASTI[new URLSearchParams(location.search).get('oblast') === 'konc' ? 'konc' : 'mat'];
+const TEMY = OBL.temy;
+const STUPNE = [1, 2, 3];
 const nazovTemy = k => (TEMY.find(t => t.kluc === k) || { nazov: k }).nazov;
-const nazovKonca = k => (KONIEC.find(x => x.kluc === k) || { nazov: k }).nazov;
+const nazovKonca = k => NAZVY_KONCA[k] || k;
+const nazovUlohy = u => u === 'remiza' ? 'udrž remízu' : 'vyhraj';
+document.title = OBL.titul;
 
 const USER_ROLE = sessionStorage.getItem('user_role') || '';
 const USER_NICK = sessionStorage.getItem('user_nick') || sessionStorage.getItem('user_name') || '';
@@ -268,7 +352,7 @@ async function load() {
     const tf = $('fSkupina').value;
     const r = await sbFetch('rpc/technika_prehlad', {
       method: 'POST',
-      body: JSON.stringify({ p_skupina: (tf && tf !== 'all') ? tf : null })
+      body: JSON.stringify({ p_skupina: (tf && tf !== 'all') ? tf : null, p_oblast: OBL === OBLASTI.konc ? 'konc' : 'mat' })
     });
     hraci = (r && r.hraci) || [];
     if (r && Number(r.treba) > 0) treba = Number(r.treba);
@@ -328,11 +412,11 @@ function render() {
   $('tbl').hidden = false;
 
   $('legenda').innerHTML =
-    `<b>✓</b> – stupeň je zvládnutý: hráč dal mat v limite ťahov aj času ${treba}-krát za sebou. ` +
+    `<b>✓</b> – stupeň je zvládnutý: ${OBL.uspech} ${treba}-krát za sebou. ` +
     `Raz zvládnutý stupeň ostáva zvládnutý. ` +
     `<b>2 / ${treba}</b> – koľko úspešných pozícií za sebou má hráč práve teraz. ` +
     `Malé čísla pod tým (napr. 7 z 12) – koľko pozícií zvládol zo všetkých, ktoré na stupni odohral. ` +
-    `Neúspech je pat, stratená figúra, vyčerpaný limit ťahov, vypršaný čas, ukončenie aj odchod zo stránky uprostred pozície. ` +
+    OBL.neuspech + ' ' +
     `Kliknutím na hráča otvoríš jeho posledné pozície.`;
   $('legenda').hidden = false;
 }
@@ -349,7 +433,7 @@ async function otvorDetail(userId) {
   setStatus('Načítavam...');
   window.scrollTo(0, 0);
   try {
-    const d = await sbFetch('rpc/technika_hrac', { method: 'POST', body: JSON.stringify({ p_user: userId }) });
+    const d = await sbFetch('rpc/technika_hrac', { method: 'POST', body: JSON.stringify({ p_user: userId, p_oblast: OBL === OBLASTI.konc ? 'konc' : 'mat' }) });
     if (detailUser !== userId) return;
     setStatus('');
     vykresliDetail(d || {});
@@ -363,36 +447,56 @@ let posledne = [];
 function vykresliDetail(d) {
   if (d.meno && d.meno !== '?') $('dMeno').textContent = d.meno;
 
-  // Ako pozície končili: riadok = téma a stupeň, stĺpce = konce
+  // Ako pozície končili: riadok = téma a stupeň (pri koncovkách aj úloha), stĺpce = konce
   const dovody = d.dovody || [];
-  $('dDovodyHlava').innerHTML = '<tr><th class="vlavo">Mat</th><th>Stupeň</th>' +
-    KONIEC.map(k => `<th>${escapeHtml(k.popis)}</th>`).join('') + '<th>Spolu</th></tr>';
+  const ulohy = OBL.ulohy ? ['vyhra', 'remiza'] : [null];
+  $('dDovodyHlava').innerHTML = `<tr><th class="vlavo">${OBL.stlpecTemy}</th><th>Stupeň</th>` +
+    (OBL.ulohy ? '<th class="vlavo">Úloha</th>' : '') +
+    OBL.konce.map(k => `<th>${escapeHtml(k.nazov)}</th>`).join('') + '<th>Spolu</th></tr>';
   let riadky = '';
-  for (const t of TEMY) for (const s of STUPNE) {
-    const moje = dovody.filter(x => x.tema === t.kluc && Number(x.stupen) === s);
+  for (const t of TEMY) for (const s of STUPNE) for (const u of ulohy) {
+    const moje = dovody.filter(x => x.tema === t.kluc && Number(x.stupen) === s && (!u || (x.uloha || 'vyhra') === u));
     if (!moje.length) continue;
     const spolu = moje.reduce((a, x) => a + Number(x.pocet), 0);
     riadky += `<tr><td class="vlavo">${escapeHtml(t.nazov)}</td><td>${s}.</td>` +
-      KONIEC.map(k => {
-        const x = moje.find(m => m.koniec === k.kluc);
-        if (!x) return '<td><span class="nic">–</span></td>';
-        return `<td class="${k.kluc === 'mat' ? 'dobre' : 'zle'}">${x.pocet}</td>`;
+      (u ? `<td class="vlavo">${nazovUlohy(u)}</td>` : '') +
+      OBL.konce.map(k => {
+        const n = moje.filter(m => k.konce.includes(m.koniec)).reduce((a, x) => a + Number(x.pocet), 0);
+        if (!n) return '<td><span class="nic">–</span></td>';
+        return `<td class="${k.dobre ? 'dobre' : 'zle'}">${n}</td>`;
       }).join('') + `<td><b>${spolu}</b></td></tr>`;
   }
+  const stlpcov = OBL.konce.length + 3 + (OBL.ulohy ? 1 : 0);
   $('dDovody').innerHTML = riadky ||
-    `<tr><td colspan="${KONIEC.length + 3}" class="empty">Hráč ešte neodohral žiadnu pozíciu.</td></tr>`;
+    `<tr><td colspan="${stlpcov}" class="empty">Hráč ešte neodohral žiadnu pozíciu.</td></tr>`;
 
   posledne = d.posledne || [];
   $('dPosledneNadpis').textContent = posledne.length >= 40 ? 'Posledných 40 pozícií' : 'Posledné pozície';
-  $('dTbody').innerHTML = posledne.map((p, i) =>
-    `<tr><td class="vlavo">${escapeHtml(kedy(p.kedy))}</td>` +
-    `<td class="vlavo">${escapeHtml(nazovTemy(p.tema))}</td><td>${p.stupen}.</td>` +
-    `<td class="vlavo ${p.uspech ? 'dobre' : 'zle'}">${escapeHtml(nazovKonca(p.koniec))}</td>` +
-    `<td>${p.tahy} / ${p.limit_tahov}</td><td>${p.najkratsi}</td>` +
-    `<td>${p.zdrzanie ? '+' + p.zdrzanie : '0'}</td>` +
-    `<td>${mmss(p.cas_ms)} / ${mmss(p.limit_ms)}</td>` +
-    `<td><button class="poz-btn" data-poz="${i}">Ukázať</button></td></tr>`
-  ).join('') || '<tr><td colspan="9" class="empty">Hráč ešte neodohral žiadnu pozíciu.</td></tr>';
+  $('dPosledneHlava').innerHTML = `<tr><th class="vlavo">Kedy</th><th class="vlavo">${OBL.stlpecTemy}</th><th>Stupeň</th>` +
+    (OBL.ulohy ? '<th class="vlavo">Úloha</th>' : '') +
+    `<th class="vlavo">Koniec</th><th>Ťahy</th><th>${OBL.najkratsi}</th><th>Oddialenie</th><th>Čas</th>` +
+    (OBL.ulohy ? '<th class="vlavo">Priebeh</th>' : '') + '<th>Pozícia</th></tr>';
+  $('dTbody').innerHTML = posledne.map((p, i) => {
+    const vyhra = (p.uloha || 'vyhra') === 'vyhra';
+    const tema = OBL.ulohy ? ((TEMY.find(t => t.kluc === p.tema) || {}).kratko || nazovTemy(p.tema)) : nazovTemy(p.tema);
+    return `<tr><td class="vlavo">${escapeHtml(kedy(p.kedy))}</td>` +
+      `<td class="vlavo">${escapeHtml(tema)}</td><td>${p.stupen}.</td>` +
+      (OBL.ulohy ? `<td class="vlavo">${nazovUlohy(p.uloha)}</td>` : '') +
+      `<td class="vlavo ${p.uspech ? 'dobre' : 'zle'}">${escapeHtml(nazovKonca(p.koniec))}</td>` +
+      `<td>${vyhra ? p.tahy + ' / ' + p.limit_tahov : p.tahy}</td>` +
+      `<td>${vyhra ? p.najkratsi : '<span class="nic">–</span>'}</td>` +
+      `<td>${vyhra ? (p.zdrzanie ? '+' + p.zdrzanie : '0') : '<span class="nic">–</span>'}</td>` +
+      `<td>${mmss(p.cas_ms)} / ${mmss(p.limit_ms)}</td>` +
+      (OBL.ulohy ? `<td class="priebeh">${priebehHtml(p.zapis)}</td>` : '') +
+      `<td><button class="poz-btn" data-poz="${i}">Ukázať</button></td></tr>`;
+  }).join('') || `<tr><td colspan="${OBL.ulohy ? 11 : 9}" class="empty">Hráč ešte neodohral žiadnu pozíciu.</td></tr>`;
+  $('dLegenda').innerHTML = OBL.legendaDetailu;
+}
+
+// Priebeh do tabuľky: chybný ťah (označený ?) červeno
+function priebehHtml(zapis) {
+  if (!zapis) return '<span class="nic">–</span>';
+  return escapeHtml(zapis).replace(/(\S+\?)/g, '<span class="chyba">$1</span>');
 }
 
 function ukazPrehlad() {
@@ -402,47 +506,145 @@ function ukazPrehlad() {
   setStatus('');
 }
 
-/* ===== Štartovacia pozícia na malej šachovnici ===== */
-function ukazPoziciu(p) {
-  const b = $('pBoard');
-  b.innerHTML = '';
-  const rady = String(p.fen || '').split(' ')[0].split('/');
+/* ===== Pozícia na malej šachovnici a priebeh ťah po ťahu ===== */
+// Rozloženie z FEN: pole (0 = a1 … 63 = h8) → písmeno figúry ('K', 'q' …)
+function zFen(fen) {
+  const kusy = {};
+  const rady = String(fen || '').split(' ')[0].split('/');
   for (let r = 0; r < 8; r++) {
     let stlpec = 0;
-    const bunky = [];
     for (const z of (rady[r] || '8')) {
-      if (z >= '1' && z <= '8') { for (let k = 0; k < Number(z); k++) bunky.push(''); }
-      else bunky.push(z);
-    }
-    for (stlpec = 0; stlpec < 8; stlpec++) {
-      const d = document.createElement('div');
-      d.className = ((r + stlpec) % 2 === 0) ? 'l' : 'd';
-      const z = bunky[stlpec] || '';
-      if (/^[KQRBNPkqrbnp]$/.test(z)) {
-        const img = document.createElement('img');
-        img.src = 'img/Pieces/' + (z === z.toUpperCase() ? 'w' : 'b') + z.toUpperCase() + '.svg';
-        img.alt = z;
-        d.appendChild(img);
-      }
-      b.appendChild(d);
+      if (z >= '1' && z <= '8') stlpec += Number(z);
+      else { kusy[stlpec + 8 * (7 - r)] = z; stlpec++; }
     }
   }
+  return kusy;
+}
+const POLE = t => 'abcdefgh'.indexOf(t[0]) + 8 * (Number(t[1]) - 1);
+const FIG = { D: 'Q', V: 'R', S: 'B', J: 'N' };
+
+// Prehrá priebeh (slovenská notácia zo stránky Základné koncovky) od štartovacej
+// pozície. Vracia zoznam polťahov { text, strana, z, na, kusy (rozloženie po ťahu),
+// chyba, jedine }. Pri ťahu, ktorému nerozumie, skončí.
+function prehraj(fen, zapis) {
+  const out = [];
+  if (!zapis) return out;
+  let kusy = zFen(fen);
+  let strana = String(fen).split(' ')[1] === 'b' ? 'b' : 'w';
+  for (const slovo of String(zapis).split(/\s+/)) {
+    if (!slovo || /^\d+\.$/.test(slovo) || slovo === '…' || slovo === '...') continue;
+    const cisty = slovo.replace(/[+#!?]+$/, '');
+    let m = cisty.match(/^([KD])?(x)?([a-h][1-8])([DVSJ])?$/), z = -1, na, typ, prem = '';
+    const velke = strana === 'w';
+    const hladaj = p => { for (const s in kusy) if (kusy[s] === p) return Number(s); return -1; };
+    if (m && m[1]) {                                    // kráľ alebo dáma
+      typ = m[1] === 'K' ? 'K' : 'Q';
+      na = POLE(m[3]);
+      z = hladaj(velke ? typ : typ.toLowerCase());
+    } else {
+      const k = m ? null : cisty.match(/^([a-h])x([a-h][1-8])([DVSJ])?$/);
+      if (!m && !k) break;
+      na = POLE(m ? m[3] : k[2]);
+      prem = (m ? m[4] : k[3]) || '';
+      const stlpec = m ? na & 7 : 'abcdefgh'.indexOf(k[1]);
+      const pesiak = velke ? 'P' : 'p';
+      for (const s in kusy) if (kusy[s] === pesiak && (Number(s) & 7) === stlpec) z = Number(s);
+      typ = 'P';
+    }
+    if (z < 0 || na < 0 || na > 63) break;
+    const nove = Object.assign({}, kusy);
+    let fig = nove[z];
+    delete nove[z];
+    if (prem) fig = velke ? FIG[prem] : FIG[prem].toLowerCase();
+    nove[na] = fig;
+    out.push({ text: slovo, strana: strana, z: z, na: na, kusy: nove,
+               chyba: /\?/.test(slovo), jedine: /!/.test(slovo) });
+    kusy = nove;
+    strana = strana === 'w' ? 'b' : 'w';
+  }
+  return out;
+}
+
+let okno = null;   // { p, start, tahy, i (koľko polťahov je zahraných), dole }
+function kresliMini(kusy, posledny, zly, dole) {
+  const b = $('pBoard');
+  b.innerHTML = '';
+  for (let i = 0; i < 64; i++) {
+    const riadok = i >> 3, stlp = i & 7;
+    const rad = dole === 'w' ? 7 - riadok : riadok;
+    const stlpec = dole === 'w' ? stlp : 7 - stlp;
+    const s = stlpec + 8 * rad;
+    const d = document.createElement('div');
+    d.className = (((stlpec + rad) & 1) ? 'l' : 'd') +
+      (posledny && (posledny.z === s || posledny.na === s) ? (zly ? ' zly' : ' tah') : '');
+    if (stlp === 0) d.insertAdjacentHTML('beforeend', `<span class="sur r">${rad + 1}</span>`);
+    if (riadok === 7) d.insertAdjacentHTML('beforeend', `<span class="sur f">${'abcdefgh'[stlpec]}</span>`);
+    const z = kusy[s] || '';
+    if (/^[KQRBNPkqrbnp]$/.test(z)) {
+      const img = document.createElement('img');
+      img.src = 'img/Pieces/' + (z === z.toUpperCase() ? 'w' : 'b') + z.toUpperCase() + '.svg';
+      img.alt = z;
+      d.appendChild(img);
+    }
+    b.appendChild(d);
+  }
+}
+function kresliOkno() {
+  const o = okno;
+  const posledny = o.i > 0 ? o.tahy[o.i - 1] : null;
+  kresliMini(posledny ? posledny.kusy : o.start, posledny, posledny && posledny.chyba, o.dole);
+  if (!o.tahy.length) return;
+  let html = '', cislo = 1;
+  o.tahy.forEach((t, k) => {
+    if (t.strana === 'w') html += `<span class="c">${cislo}.</span> `;
+    else if (k === 0) html += `<span class="c">${cislo}. …</span> `;
+    html += `<span class="p${k === o.i - 1 ? ' aktual' : ''}${t.chyba ? ' chyba' : ''}" data-i="${k + 1}">${escapeHtml(t.text)}</span> `;
+    if (t.strana === 'b') cislo++;
+  });
+  $('pTahy').innerHTML = html;
+  $('pZac').disabled = $('pSpat').disabled = o.i === 0;
+  $('pDalej').disabled = $('pKon').disabled = o.i === o.tahy.length;
+  const dalsi = o.tahy[o.i];
+  $('pTahInfo').textContent = o.i === 0 ? 'Štartovacia pozícia.'
+    : posledny.chyba ? 'Tento ťah pokazil výsledok.'
+    : dalsi && dalsi.chyba ? 'Pozícia pred chybou – ďalší ťah výsledok pokazil.'
+    : '';
+}
+function posun(i) {
+  if (!okno) return;
+  okno.i = Math.max(0, Math.min(okno.tahy.length, i));
+  kresliOkno();
+}
+
+function ukazPoziciu(p) {
+  const naTahu = String(p.fen || '').split(' ')[1] === 'b' ? 'čierny' : 'biely';
+  const tahy = OBL.ulohy ? prehraj(p.fen, p.zapis) : [];
+  const chyba = tahy.findIndex(t => t.chyba);
+  const dole = OBL.ulohy && p.uloha === 'remiza' ? 'b' : 'w';           // hráčove figúry dole, ako ich videl
+  okno = { p: p, start: zFen(p.fen), tahy: tahy, i: chyba >= 0 ? chyba : 0, dole: dole };
   $('pNadpis').textContent = nazovTemy(p.tema) + ', ' + p.stupen + '. stupeň';
-  $('pInfo').textContent = 'Biely na ťahu, najkratší mat: ' + p.najkratsi + '. Koniec: ' + nazovKonca(p.koniec) + '.';
+  $('pInfo').textContent = OBL.ulohy
+    ? `Úloha: ${nazovUlohy(p.uloha)} (hráč má ${p.uloha === 'remiza' ? 'čiernych' : 'bielych'}). Na začiatku je na ťahu ${naTahu}. ` +
+      `Koniec: ${nazovKonca(p.koniec)}.`
+    : 'Biely na ťahu, najkratší mat: ' + p.najkratsi + '. Koniec: ' + nazovKonca(p.koniec) + '.';
+  $('pPriebeh').hidden = !tahy.length;
   $('pFen').textContent = p.fen || '';
+  kresliOkno();
   $('pozicia').hidden = false; $('zatmenie').hidden = false;
 }
-function zavriPoziciu() { $('pozicia').hidden = true; $('zatmenie').hidden = true; }
+function zavriPoziciu() { $('pozicia').hidden = true; $('zatmenie').hidden = true; okno = null; }
 
 async function init() {
+  $('titul').textContent = OBL.ikona + ' ' + OBL.titul;
+  $('podtitul').textContent = OBL.podtitul;
   const ok = await refreshSession();
   if (!ok) { location.href = 'login.html'; return; }
   if (!STAFF.includes(sessionStorage.getItem('user_role') || '')) {
-    alert('Prehľad matovania je dostupný len pre trénerov a administrátorov.');
+    alert(OBL.titul + ' je dostupný len pre trénerov a administrátorov.');
     goHome();
     return;
   }
-  if (!await TechPristup.vyzaduj('matovanie', 'Tréning matovania')) return;   // kým sa pripravuje, len admin
+  if (!await TechPristup.vyzaduj(OBL.kluc, OBL.trening)) return;   // kým sa pripravuje, len admin
 
   const b = $('roleBanner');
   if (USER_ROLE === 'trener') {
@@ -457,12 +659,13 @@ async function init() {
   }
   b.hidden = false;
 
-  // Upozornenie, kým matovanie nevidia všetci hráči
-  const uroven = await TechPristup.uroven('matovanie');
+  // Upozornenie, kým tréning nevidia všetci hráči
+  const uroven = await TechPristup.uroven(OBL.kluc);
   if (uroven !== 'vsetci') {
+    const ho = OBL === OBLASTI.konc ? 'ich' : 'ho';
     $('pozorPristup').textContent = uroven === 'personal'
-      ? '⚠️ Matovanie zatiaľ vidia len tréneri a vybraní testeri. Hráči ho v menu nemajú.'
-      : '⚠️ Matovanie zatiaľ vidí len admin a vybraní testeri. Tréneri ani hráči ho v menu nemajú.';
+      ? `⚠️ ${OBL.menoTreningu} zatiaľ vidia len tréneri a vybraní testeri. Hráči ${ho} v menu nemajú.`
+      : `⚠️ ${OBL.menoTreningu} zatiaľ vidí len admin a vybraní testeri. Tréneri ani hráči ${ho} v menu nemajú.`;
     $('pozorPristup').hidden = false;
   }
 
@@ -481,12 +684,23 @@ async function init() {
     if (btn && posledne[Number(btn.dataset.poz)]) ukazPoziciu(posledne[Number(btn.dataset.poz)]);
   });
   $('pZavriet').addEventListener('click', zavriPoziciu);
+  $('pZac').addEventListener('click', () => posun(0));
+  $('pSpat').addEventListener('click', () => okno && posun(okno.i - 1));
+  $('pDalej').addEventListener('click', () => okno && posun(okno.i + 1));
+  $('pKon').addEventListener('click', () => okno && posun(okno.tahy.length));
+  $('pTahy').addEventListener('click', e => { const x = e.target.closest('[data-i]'); if (x) posun(Number(x.dataset.i)); });
+  document.addEventListener('keydown', e => {
+    if (!okno) return;
+    if (e.key === 'ArrowLeft') { posun(okno.i - 1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { posun(okno.i + 1); e.preventDefault(); }
+    else if (e.key === 'Escape') zavriPoziciu();
+  });
   $('zatmenie').addEventListener('click', zavriPoziciu);
   $('pKopirovat').addEventListener('click', async () => {
     const text = $('pFen').textContent;
     try { await navigator.clipboard.writeText(text); $('pKopirovat').textContent = 'Skopírované ✓'; }
     catch (e) { $('pKopirovat').textContent = 'Kopírovanie sa nepodarilo'; }
-    setTimeout(() => { $('pKopirovat').textContent = 'Skopírovať FEN'; }, 1800);
+    setTimeout(() => { $('pKopirovat').textContent = 'Skopírovať FEN štartovacej pozície'; }, 1800);
   });
 
   await load();
