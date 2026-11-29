@@ -105,6 +105,8 @@
   .seria{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accent-soft);color:var(--accent);
          border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;margin-bottom:10px}
   .seria.hotovo{background:var(--ok-soft);color:var(--ok)}
+  .neulozene{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
+  .neulozene .link{color:var(--bad);font-weight:700}
   .dots{white-space:nowrap}
   .dots i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#c3cfdc;margin-right:4px}
   .dots i.on{background:var(--ok)}
@@ -184,6 +186,8 @@
       <div class="verdict" id="v-verdikt"></div>
       <p id="v-text"></p>
       <div class="seria" id="v-seria"></div>
+      <p class="neulozene" id="v-ulozenie" hidden>Výsledok sa nepodarilo uložiť – skontroluj pripojenie na internet.
+        <button class="link" id="v-ulozit">Uložiť znova</button></p>
       <div class="row" id="v-tlacidla">
         <button class="primary" id="v-dalsia">Ďalšia pozícia</button>
         <button class="secondary" id="v-vyber">Späť na výber</button>
@@ -502,7 +506,7 @@ const MatEngine = (function () {
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-11-27';
+(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-11-28';
 
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
@@ -535,8 +539,13 @@ const STUPNE = [
 // najkratší mat + LIMIT_REZERVA.
 const LIMIT_NASOBOK = 2;
 const LIMIT_REZERVA = 4;
-// Koľko úspešných pozícií za sebou treba, aby bol stupeň zvládnutý
-const POSTUP = 3;
+// Koľko úspešných pozícií za sebou treba, aby bol stupeň zvládnutý.
+// Toto číslo platí len pri skúšaní zo súboru na disku. Na webe ho určuje
+// databáza (funkcia technika_seria_na_zvladnutie v 10-technika.sql).
+let POSTUP = 3;
+// Odchod zo stránky uprostred pozície sa počíta ako neúspech. Prvých pár
+// sekúnd bez jediného ťahu sa netrestá — rovnako ako v tréningu úloh.
+const MILOST_SEKUND = 10;
 // Ako dlho (ms) počítač „rozmýšľa“ nad ťahom kráľa
 const PAUZA_OBRANY = 450;
 
@@ -564,20 +573,91 @@ function zvuk(typ) { try { if (typeof playSound === 'function') playSound(typ); 
 
 /* =========================================================
    Postup hráča
-   Zatiaľ sa drží len v tomto prehliadači (pre každého prihláseného zvlášť).
-   Zápis do databázy, aby výsledky videl tréner, príde v ďalšom kroku.
+   Na webe sa každá odohraná pozícia zapíše do databázy (funkcia
+   technika_zapis — pozri 10-technika.sql) a postup sa odtiaľ aj číta, takže
+   ho hráč má na každom zariadení a vidí ho tréner. Do training_log sa
+   NEZAPISUJE a ELO sa nemení.
+   Pri skúšaní zo súboru na disku sa postup drží len v prehliadači.
    ========================================================= */
-let POSTUP_DATA = {};
-const kluc = () => 'matovanie-postup-' + (LOKALNE ? 'lokalne' : (sessionStorage.getItem('user_id') || 'neznamy'));
-function nacitajPostup() {
-  try { POSTUP_DATA = JSON.parse(localStorage.getItem(kluc()) || '{}') || {}; } catch (e) { POSTUP_DATA = {}; }
+// Názvy tém v databáze
+const TEMA = { dama: 'mat-dama', veza: 'mat-veza', strelci: 'mat-strelci' };
+
+let POSTUP_DATA = {};                   // { 'dama-1': { pokusy, uspechy, seria, zvladnute }, … }
+const KLUC_LOKALNE = 'matovanie-postup-lokalne';
+function nacitajPostupLokalne() {
+  try { POSTUP_DATA = JSON.parse(localStorage.getItem(KLUC_LOKALNE) || '{}') || {}; } catch (e) { POSTUP_DATA = {}; }
 }
-function ulozPostup() {
-  try { localStorage.setItem(kluc(), JSON.stringify(POSTUP_DATA)); } catch (e) {}
+function ulozPostupLokalne() {
+  try { localStorage.setItem(KLUC_LOKALNE, JSON.stringify(POSTUP_DATA)); } catch (e) {}
 }
 function postup(typ, st) {
   const k = typ + '-' + (st + 1);
   return POSTUP_DATA[k] || (POSTUP_DATA[k] = { pokusy: 0, uspechy: 0, seria: 0, zvladnute: false });
+}
+
+// Postup prihláseného hráča z databázy
+async function nacitajPostupZDatabazy() {
+  const r = await sbFetch('rpc/technika_moj_postup', { method: 'POST', body: '{}' });
+  if (!r || typeof r !== 'object') throw new Error('technika_moj_postup nevrátila postup');
+  if (Number(r.treba) > 0) POSTUP = Number(r.treba);
+  POSTUP_DATA = {};
+  for (const typ of Object.keys(TEMA)) {
+    const stupne = (r.temy || {})[TEMA[typ]] || {};
+    for (const st of Object.keys(stupne)) {
+      const z = stupne[st];
+      POSTUP_DATA[typ + '-' + st] = { pokusy: Number(z.pokusy) || 0, uspechy: Number(z.uspechy) || 0,
+                                      seria: Number(z.seria) || 0, zvladnute: !!z.zvladnute };
+    }
+  }
+}
+
+// Čo sa o odohranej pozícii posiela do databázy
+function teloVysledku(h, koniec, zostava) {
+  return {
+    p_tema: TEMA[h.typ], p_stupen: h.stupen + 1, p_koniec: koniec,
+    p_tahy: h.tahy.length, p_najkratsi: h.najkratsi, p_limit_tahov: h.limit,
+    p_cas_ms: Math.round(Math.min(h.casMs, Math.max(0, h.casMs - zostava))), p_limit_ms: h.casMs,
+    p_zdrzanie: h.tahy.reduce((s, t) => s + t.zdrzanie, 0),
+    p_fen: fen(h.start, h.typ)
+  };
+}
+
+// Zápis výsledku. Keď sa nepodarí (výpadok pripojenia), skúsi to ešte raz
+// a potom to hráčovi povie — vo výsledku pozície ostane možnosť uložiť znova.
+async function ulozVysledok(h) {
+  const telo = JSON.stringify(h.vysledok);
+  const upozornenie = $('v-ulozenie');
+  for (let pokus = 1; pokus <= 2; pokus++) {
+    try {
+      const r = await sbFetch('rpc/technika_zapis', { method: 'POST', body: telo });
+      h.ulozene = true;
+      if (r && typeof r === 'object') {
+        if (Number(r.treba) > 0) POSTUP = Number(r.treba);
+        POSTUP_DATA[h.typ + '-' + (h.stupen + 1)] = {
+          pokusy: Number(r.pokusy) || 0, uspechy: Number(r.uspechy) || 0,
+          seria: Number(r.seria) || 0, zvladnute: !!r.zvladnute
+        };
+        if (hra === h) {
+          kresliSeriu(h);
+          if (r.novo_zvladnute && !h.oznamene) {
+            h.oznamene = true;
+            toast(`${MATY[h.typ].nazov}: ${STUPNE[h.stupen].nazov} zvládnutý!`);
+          }
+        }
+      }
+      if (hra === h) upozornenie.hidden = true;
+      return true;
+    } catch (e) {
+      console.error('Zápis výsledku matovania zlyhal (pokus ' + pokus + '):', e);
+      if (pokus === 2) {
+        try { if (typeof reportPlayerError === 'function') reportPlayerError('technika_zapis zlyhal', e); } catch (e2) {}
+      } else {
+        await new Promise(res => setTimeout(res, 1500));
+      }
+    }
+  }
+  if (hra === h) upozornenie.hidden = false;
+  return false;
 }
 
 /* =========================================================
@@ -684,9 +764,10 @@ function novaHra(typ, st, startPozicia) {
   const casMs = limit * m.sekundNaTah * 1000;
   hra = {
     typ: typ, stupen: st, start: { wk: p.wk, bk: p.bk, f: p.f.slice() }, p: { wk: p.wk, bk: p.bk, f: p.f.slice() },
-    najkratsi: najkratsi, limit: limit, casMs: casMs, zostava: casMs, odkedy: 0,
+    najkratsi: najkratsi, limit: limit, casMs: casMs, zostava: casMs, odkedy: 0, zaciatok: performance.now(),
     tahy: [], naTahu: 'hrac', vybrane: -1, ciele: [], posledny: null, koniec: null,
-    zobrata: null, opakovanie: !!startPozicia
+    zobrata: null, opakovanie: !!startPozicia,
+    vysledok: null, ulozene: false, oznamene: false      // zápis do databázy
   };
   $('vysledok').hidden = true;
   vzdatReset();
@@ -967,9 +1048,11 @@ function ukonci(dovod) {
   const pocetTahov = h.tahy.length;
   const cas = mmss(h.casMs - Math.max(0, h.zostava));
 
-  let novoZvladnute = false, z = null;
+  // Postup sa prepočíta hneď tu, aby ho hráč videl bez čakania. Na webe potom
+  // príde odpoveď databázy a tá platí (napr. keď hráč trénuje na dvoch zariadeniach).
+  let novoZvladnute = false;
   if (!h.opakovanie) {
-    z = postup(h.typ, h.stupen);
+    const z = postup(h.typ, h.stupen);
     z.pokusy++;
     if (uspech) {
       z.uspechy++; z.seria++;
@@ -977,7 +1060,7 @@ function ukonci(dovod) {
     } else {
       z.seria = 0;
     }
-    ulozPostup();
+    if (LOKALNE) ulozPostupLokalne();
   }
 
   const v = $('v-verdikt');
@@ -1000,24 +1083,17 @@ function ukonci(dovod) {
   } else if (dovod === 'cas') {
     v.textContent = 'Čas vypršal';
     text = `Na túto pozíciu si mal ${mmss(h.casMs)}. Zahral si ${tahov(pocetTahov)}.`;
+  } else if (dovod === 'odchod') {
+    v.textContent = 'Pozícia ukončená';
+    text = 'Odišiel si zo stránky uprostred pozície. Počíta sa to ako neúspech.';
   } else {
     v.textContent = 'Pozícia ukončená';
     text = `Zahral si ${tahov(pocetTahov)}, najkratší mat je ${tahov(h.najkratsi)}.`;
   }
   $('v-text').textContent = text;
 
-  const s = $('v-seria');
-  if (h.opakovanie) {
-    s.className = 'seria';
-    s.textContent = 'Opakovanie tej istej pozície – do série sa nepočíta.';
-  } else {
-    const n = Math.min(z.seria, POSTUP);
-    const bodky = '<span class="dots">' + Array.from({ length: POSTUP }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') + '</span>';
-    s.className = 'seria' + (z.zvladnute ? ' hotovo' : '');
-    s.innerHTML = bodky + (z.zvladnute
-      ? `<span>${STUPNE[h.stupen].nazov} je zvládnutý ✓ (séria ${z.seria})</span>`
-      : `<span>Séria ${n} / ${POSTUP}` + (n ? ` – do zvládnutia stupňa ešte ${POSTUP - n}` : ` – na zvládnutie stupňa treba ${POSTUP} úspešné pozície za sebou`) + '</span>');
-  }
+  kresliSeriu(h);
+  $('v-ulozenie').hidden = true;
 
   $('v-partia').innerHTML = zapisPartie(h);
   const jeZdrzanie = h.tahy.some(t => t.zdrzanie > 0);
@@ -1030,10 +1106,52 @@ function ukonci(dovod) {
   $('g-stav').hidden = true;
   $('vysledok').hidden = false;
   kresli();
-  zvuk(uspech ? 'win' : 'loss');
-  if (novoZvladnute) toast(`${MATY[h.typ].nazov}: ${STUPNE[h.stupen].nazov} zvládnutý!`);
+  if (dovod !== 'odchod') zvuk(uspech ? 'win' : 'loss');
+  if (novoZvladnute) { h.oznamene = true; toast(`${MATY[h.typ].nazov}: ${STUPNE[h.stupen].nazov} zvládnutý!`); }
   $('v-tlacidla').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  if (!LOKALNE && !h.opakovanie) {
+    h.vysledok = teloVysledku(h, dovod, h.zostava);
+    if (dovod === 'odchod') {
+      // Stránka sa práve opúšťa: bežný zápis by prehliadač zrušil, preto ide
+      // cez sbZapisPriOdchode (player.js). Odpoveď sa už prečítať nedá.
+      try { sbZapisPriOdchode('rpc/technika_zapis', h.vysledok); h.ulozene = true; } catch (e) {}
+    } else {
+      ulozVysledok(h);
+    }
+  }
 }
+
+// Riadok so sériou vo výsledku pozície
+function kresliSeriu(h) {
+  const s = $('v-seria');
+  if (h.opakovanie) {
+    s.className = 'seria';
+    s.textContent = 'Opakovanie tej istej pozície – do série sa nepočíta.';
+    return;
+  }
+  const z = postup(h.typ, h.stupen);
+  const n = Math.min(z.seria, POSTUP);
+  const bodky = '<span class="dots">' + Array.from({ length: POSTUP }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') + '</span>';
+  s.className = 'seria' + (z.zvladnute ? ' hotovo' : '');
+  s.innerHTML = bodky + (z.zvladnute
+    ? `<span>${STUPNE[h.stupen].nazov} je zvládnutý ✓ (séria ${z.seria})</span>`
+    : `<span>Séria ${n} / ${POSTUP}` + (n ? ` – do zvládnutia stupňa ešte ${POSTUP - n}` : ` – na zvládnutie stupňa treba ${POSTUP} úspešné pozície za sebou`) + '</span>');
+}
+
+// Odchod zo stránky uprostred pozície (zatvorenie karty, obnovenie, návrat na
+// úvod) pozíciu ukončí ako neúspech. Inak by stačilo pred prehrou odísť a
+// séria by sa nikdy neprerušila.
+// Platí to aj vtedy, keď si prehliadač stránku nechá v pamäti (pri odchode cez
+// odkaz alebo tlačidlo Späť to robí bežne): keby sa na ten prípad čakalo, hráč,
+// ktorý sa už nevráti, by neúspech zapísaný nemal. Ak sa vráti, nájde pozíciu
+// ukončenú.
+window.addEventListener('pagehide', () => {
+  if (LOKALNE || !hra || hra.koniec || hra.opakovanie) return;
+  const trva = (performance.now() - hra.zaciatok) / 1000;
+  if (!hra.tahy.length && trva < MILOST_SEKUND) return;
+  ukonci('odchod');
+});
 
 // Zápis partie slovenskou notáciou (K, D, V, S) s vyznačeným zdržaním
 function zapisPartie(h) {
@@ -1070,7 +1188,7 @@ function pgn(h) {
   const datum = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
   const vysledok = h.koniec === 'mat' ? '1-0' : (h.koniec === 'pat' || h.koniec === 'figura') ? '1/2-1/2' : '*';
   const koniec = { mat: 'mat', pat: 'pat', figura: 'stratená figúra', tahy: 'limit ťahov vyčerpaný',
-                   cas: 'čas vypršal', vzdal: 'ukončené hráčom' }[h.koniec] || '';
+                   cas: 'čas vypršal', vzdal: 'ukončené hráčom', odchod: 'odchod zo stránky' }[h.koniec] || '';
   const tahy = h.tahy.map((t, i) => {
     let b = t.kto + nazovPola(t.na) + (t.mat ? '#' : t.sach ? '+' : '');
     if (t.zdrzanie > 0) b += ` {mat oddialený o ${tahov(t.zdrzanie)}}`;
@@ -1103,6 +1221,14 @@ async function skopiruj(text) {
 $('v-dalsia').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.stupen, null); });
 $('v-znova').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.stupen, hra.start); });
 $('v-vyber').addEventListener('click', naVyber);
+$('v-ulozit').addEventListener('click', async () => {
+  const h = hra;
+  if (!h || !h.vysledok || h.ulozene) return;
+  $('v-ulozit').disabled = true;
+  const ok = await ulozVysledok(h);
+  $('v-ulozit').disabled = false;
+  if (ok) toast('Výsledok je uložený.');
+});
 $('v-pgn').addEventListener('click', async () => {
   if (!hra) return;
   toast(await skopiruj(pgn(hra)) ? 'Partia je skopírovaná.' : 'Kopírovanie sa nepodarilo.');
@@ -1164,7 +1290,7 @@ async function init() {
   if (LOKALNE) {                                   // súbor z disku: bez prihlásenia
     pas.textContent = 'Testovací režim (súbor z disku): postup sa ukladá len do tohto prehliadača.';
     pas.hidden = false;
-    nacitajPostup();
+    nacitajPostupLokalne();
     kresliVyber();
     return;
   }
@@ -1175,9 +1301,15 @@ async function init() {
   if (!await vyzadujPlatnost()) return;
   if (!await smieVidiet()) { oznamPripravujeSa(); return; }   // kým sa pripravuje, len admin a testeri
   hlasPritomnost();
-  pas.textContent = 'Skúšobná prevádzka: postup sa zatiaľ ukladá len do tohto prehliadača, tréner ho ešte nevidí.';
-  pas.hidden = false;
-  nacitajPostup();
+  try {
+    await nacitajPostupZDatabazy();
+  } catch (e) {
+    console.error('Postup matovania sa nenačítal:', e);
+    pas.textContent = 'Postup sa nepodarilo načítať z databázy. Trénovať sa dá, ale výsledky sa možno neuložia – skús stránku načítať znova.';
+    pas.hidden = false;
+  }
+  // Postup zo skúšobnej verzie (z 27. 11. 2026) sa držal v prehliadači – už netreba.
+  try { localStorage.removeItem('matovanie-postup-' + (sessionStorage.getItem('user_id') || 'neznamy')); } catch (e) {}
   kresliVyber();
 }
 init();
