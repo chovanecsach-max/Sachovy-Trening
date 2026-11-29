@@ -168,6 +168,7 @@ body {
 .i-knihy     { background: #fee2e2; color: #b91c1c; }
 .i-viz       { background: #ecfeff; color: #0e7490; }
 .i-mat       { background: #e0e7ff; color: #3730a3; }
+.i-zkonc     { background: #dcfce7; color: #166534; }
 
 .nav-btn.nav-admin {
   background: #0f1117; color: #d4a843; border-color: #0f1117;
@@ -416,6 +417,10 @@ body {
     <button class="nav-btn" id="btnMat" onclick="goMatovanie()" style="display:none;">
       <div class="nav-icon i-mat">♚</div>
       Matovanie
+    </button>
+    <button class="nav-btn" id="btnZakKonc" onclick="goZakladneKoncovky()" style="display:none;">
+      <div class="nav-icon i-zkonc">♙</div>
+      Základné koncovky
     </button>
     <button class="nav-btn" id="btnTaktika" onclick="toggleTaktikaMenu()">
       <div class="nav-icon i-taktika">⚔</div>
@@ -717,6 +722,12 @@ async function initPage() {
       document.getElementById('matPrehladSubBtn').style.display = 'flex';
     }
   });
+  // Základné koncovky (kráľ a pešiak proti kráľovi…) — kto ich vidí, určuje
+  // riadok 'koncovky' v tabuľke nastavenia (a vybraní testeri hier)
+  TechPristup.ma('koncovky', role).then(ok => {
+    if (!ok) return;
+    document.getElementById('btnZakKonc').style.display = 'flex';
+  });
   if (role === 'admin') {
     document.getElementById('adminSubBtn').style.display = 'flex';
     document.getElementById('koncovkySubBtn').style.display = 'flex';
@@ -927,6 +938,7 @@ function goVizualizacia() { location.href = 'vizualizacia.html'; }
 function goVizPrehlad()   { location.href = 'vizualizacia-prehlad.html'; }
 function goMatovanie()    { location.href = 'matovanie.html'; }
 function goMatPrehlad()   { location.href = 'technika-prehlad.html'; }
+function goZakladneKoncovky() { location.href = 'zakladne-koncovky.html'; }
 
 // Odznak s počtom nesplnených zadaní. Splnenie sa vyhodnocuje rovnako ako na
 // stránke zadania.html: pri cieli na ELO podľa aktuálneho elo_<zručnosť>,
