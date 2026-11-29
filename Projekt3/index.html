@@ -167,6 +167,7 @@ body {
 .i-hry       { background: #fef3c7; color: #b45309; }
 .i-knihy     { background: #fee2e2; color: #b91c1c; }
 .i-viz       { background: #ecfeff; color: #0e7490; }
+.i-mat       { background: #e0e7ff; color: #3730a3; }
 
 .nav-btn.nav-admin {
   background: #0f1117; color: #d4a843; border-color: #0f1117;
@@ -412,6 +413,10 @@ body {
       <div class="nav-icon i-viz">👁️</div>
       Vizualizácia
     </button>
+    <button class="nav-btn" id="btnMat" onclick="goMatovanie()" style="display:none;">
+      <div class="nav-icon i-mat">♚</div>
+      Matovanie
+    </button>
     <button class="nav-btn" id="btnTaktika" onclick="toggleTaktikaMenu()">
       <div class="nav-icon i-taktika">⚔</div>
       Taktika
@@ -484,6 +489,9 @@ body {
     </button>
     <button class="sub-btn" id="vizPrehladSubBtn" onclick="goVizPrehlad()" style="display:none;">
       <div class="sub-icon i-viz">👁️</div>Prehľad vizualizácie
+    </button>
+    <button class="sub-btn" id="matPrehladSubBtn" onclick="goMatPrehlad()" style="display:none;">
+      <div class="sub-icon i-mat">♚</div>Prehľad matovania
     </button>
     <button class="sub-btn" id="koncovkySubBtn" onclick="goKoncovky()" style="display:none;">
       <div class="sub-icon i-strategia">🔍</div>Analýza koncoviek
@@ -606,9 +614,10 @@ body {
 <script src="js/knihy.js"></script>
 <script src="js/vizualizacia-pristup.js"></script>
 <script src="js/vizualizacia-zadania.js"></script>
+<script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-11-05';
+(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-11-29';
 
 // Hlavné menu: všetky tlačidlá v jednom rade; keď ich je viac než 9, v dvoch
 // rovnakých radoch. Tlačidlá sa zobrazujú postupne (Zadania, Súťaže, Hry sa
@@ -697,6 +706,15 @@ async function initPage() {
     document.getElementById('btnViz').style.display = 'flex';
     if (role === 'trener' || role === 'hlavny_trener' || role === 'admin') {
       document.getElementById('vizPrehladSubBtn').style.display = 'flex';
+    }
+  });
+  // Matovanie — kto ho vidí, určuje riadok 'matovanie' v tabuľke nastavenia
+  // (a vybraní testeri hier), pozri js/technika-pristup.js
+  TechPristup.ma('matovanie', role).then(ok => {
+    if (!ok) return;
+    document.getElementById('btnMat').style.display = 'flex';
+    if (role === 'trener' || role === 'hlavny_trener' || role === 'admin') {
+      document.getElementById('matPrehladSubBtn').style.display = 'flex';
     }
   });
   if (role === 'admin') {
@@ -907,6 +925,8 @@ function goKniha(kluc)    { location.href = 'kniha.html?kniha=' + encodeURICompo
 function goKnihyPrehlad() { location.href = 'kniha-prehlad.html'; }
 function goVizualizacia() { location.href = 'vizualizacia.html'; }
 function goVizPrehlad()   { location.href = 'vizualizacia-prehlad.html'; }
+function goMatovanie()    { location.href = 'matovanie.html'; }
+function goMatPrehlad()   { location.href = 'technika-prehlad.html'; }
 
 // Odznak s počtom nesplnených zadaní. Splnenie sa vyhodnocuje rovnako ako na
 // stránke zadania.html: pri cieli na ELO podľa aktuálneho elo_<zručnosť>,

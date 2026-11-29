@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prehľad matovania</title>
+<style>
+[hidden] { display: none !important; }
+body { font-family: Arial, sans-serif; background: #f4f4f6; margin: 0; padding: 12px; color: #111827; }
+.app { max-width: 1150px; margin: 0 auto; background: white; border-radius: 14px;
+       box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 20px; }
+h1 { margin: 0 0 6px 0; text-align: center; font-size: 26px; }
+h2 { margin: 0; font-size: 20px; }
+h3 { margin: 18px 0 8px; font-size: 16px; color: #1e3a5f; }
+.subtitle { text-align: center; color: #475569; margin: 0 0 18px 0; }
+
+.role-banner { padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; text-align: center; }
+.role-banner.trener        { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+.role-banner.hlavny_trener { background: #faf5ff; border: 1px solid #d8b4fe; color: #6b21a8; }
+.role-banner.admin         { background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; }
+.pozor { padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 14px;
+         background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+
+.filter-card { border: 1px solid #d1d5db; border-radius: 12px; padding: 14px; margin-bottom: 16px; background: #f8fafc; }
+.filter-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.filter-field { display: flex; flex-direction: column; gap: 4px; }
+.filter-field label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: bold; }
+select { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: white; min-width: 150px; }
+button { padding: 10px 16px; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-family: inherit; }
+.secondary { background: #e5e7eb; color: #111827; }
+
+.status { margin: 12px 0; padding: 10px; border-radius: 10px; border: 1px solid #d1d5db;
+          background: #f8fafc; color: #334155; font-size: 14px; }
+.status.error { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+
+/* Súhrn */
+.tiles { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; }
+.tile { flex: 1; min-width: 120px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; background: #fff; }
+.tile .n { font-size: 22px; font-weight: bold; line-height: 1.1; }
+.tile .l { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: bold; margin-top: 3px; }
+.tile.ok .n { color: #166534; }
+
+/* Tabuľka */
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #1e3a5f; color: white; padding: 8px 6px; text-align: center; font-size: 12px; white-space: nowrap; }
+th.tema { border-left: 2px solid #fff; border-bottom: 1px solid #47617f; }
+th.prvy, td.prvy { border-left: 2px solid #cbd5e1; }
+th.prvy { border-left-color: #fff; }
+th.vlavo, td.vlavo { text-align: left; }
+td { padding: 7px 6px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; text-align: center;
+     font-variant-numeric: tabular-nums; }
+#tbody tr { cursor: pointer; }
+#tbody tr:hover td { background: #f1f5f9; }
+tr.nehral td { color: #94a3b8; }
+td.meno { white-space: nowrap; font-weight: bold; color: #111827; }
+td.meno .skupina { display: block; font-weight: normal; font-size: 11px; color: #94a3b8; }
+tr.nehral td.meno { color: #64748b; font-weight: normal; }
+.zvl { font-size: 16px; font-weight: bold; color: #166534; }
+.ser { font-size: 14px; font-weight: bold; color: #1e3a5f; }
+td.hotovo { background: #f0fdf4; }
+.slabo { display: block; font-size: 11px; color: #94a3b8; font-weight: normal; white-space: nowrap; }
+.nic { color: #cbd5e1; }
+.empty { text-align: center; color: #64748b; font-style: italic; padding: 30px; }
+
+.legenda { margin-top: 16px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px;
+           background: #f8fafc; font-size: 13px; color: #475569; line-height: 1.6; }
+.legenda b { color: #111827; }
+
+/* Detail hráča */
+.detail-hlava { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+                padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
+.detail-hlava .slabo { display: block; font-size: 13px; margin-top: 3px; }
+#vDetail table td, #vDetail table th { padding: 6px 8px; }
+.dobre { color: #166534; font-weight: bold; }
+.zle   { color: #b91c1c; font-weight: bold; }
+.poz-btn { padding: 4px 10px; font-size: 12px; background: #e0e7ff; color: #3730a3; border-radius: 8px; }
+
+/* Malá šachovnica so štartovacou pozíciou */
+#pozicia { position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%);
+           background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); padding: 14px; width: min(92vw, 340px); }
+#pozicia .hlava { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+                  font-weight: bold; font-size: 14px; }
+#pozicia .hlava button { padding: 4px 10px; font-size: 13px; }
+.mini { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr));
+        width: 100%; aspect-ratio: 1 / 1; border: 4px solid #5b4636; border-radius: 6px; overflow: hidden; }
+.mini div { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.mini .l { background: #f4e7c7; } .mini .d { background: #7a9b76; }
+.mini img { width: 86%; height: 86%; }
+#pozicia .fen { font-family: Consolas, monospace; font-size: 12px; color: #475569; word-break: break-all; margin: 8px 0; }
+#pozicia .info { font-size: 13px; color: #475569; margin-bottom: 6px; }
+#zatmenie { position: fixed; inset: 0; z-index: 29; background: rgba(15, 23, 42, .35); }
+
+@media (max-width: 640px) {
+  body { padding: 6px; } .app { padding: 12px; }
+  h1 { font-size: 21px; }
+  .filter-field, .filter-row button { flex: 1 1 100%; }
+  select { min-width: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>♚ Prehľad matovania</h1>
+  <p class="subtitle">Kto ktorý mat zvládol – mat dámou, vežou a dvomi strelcami</p>
+
+  <div id="roleBanner" class="role-banner" hidden></div>
+  <div id="pozorPristup" class="pozor" hidden></div>
+
+  <div class="filter-card">
+    <div class="filter-row">
+      <div class="filter-field" id="groupField">
+        <label>Skupina</label>
+        <select id="fSkupina"></select>
+      </div>
+      <div class="filter-field">
+        <label>Zoradiť</label>
+        <select id="fZoradit">
+          <option value="meno">Podľa mena</option>
+          <option value="zvladnute">Podľa zvládnutých stupňov</option>
+          <option value="pokusy">Podľa počtu pozícií</option>
+          <option value="aktivita">Podľa poslednej aktivity</option>
+        </select>
+      </div>
+      <button class="secondary" onclick="goHome()">Späť do menu</button>
+    </div>
+  </div>
+
+  <div id="status" class="status">Načítavam...</div>
+
+  <!-- ===== TABUĽKA HRÁČOV ===== -->
+  <section id="vPrehlad">
+    <div class="tiles" id="tiles" hidden>
+      <div class="tile"><div class="n" id="tHraci">0</div><div class="l">Hráčov</div></div>
+      <div class="tile"><div class="n" id="tTrenovali">0</div><div class="l">Už trénovali</div></div>
+      <div class="tile"><div class="n" id="tStupne">0</div><div class="l">Zvládnutých stupňov</div></div>
+      <div class="tile ok"><div class="n" id="tVsetko">0</div><div class="l">Zvládli všetko</div></div>
+    </div>
+    <div class="table-wrapper">
+      <table id="tbl" hidden>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty" class="empty" hidden></div>
+    </div>
+    <div id="legenda" class="legenda" hidden></div>
+  </section>
+
+  <!-- ===== DETAIL HRÁČA ===== -->
+  <section id="vDetail" hidden>
+    <div class="detail-hlava">
+      <h2><span id="dMeno"></span><span class="slabo" id="dPopis"></span></h2>
+      <button class="secondary" id="dSpat">← Všetci hráči</button>
+    </div>
+    <h3>Ako pozície končili</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead id="dDovodyHlava"></thead>
+        <tbody id="dDovody"></tbody>
+      </table>
+    </div>
+    <h3 id="dPosledneNadpis">Posledné pozície</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th class="vlavo">Kedy</th><th class="vlavo">Mat</th><th>Stupeň</th><th class="vlavo">Koniec</th>
+          <th>Ťahy</th><th>Najkratší mat</th><th>Oddialenie</th><th>Čas</th><th>Pozícia</th></tr></thead>
+        <tbody id="dTbody"></tbody>
+      </table>
+    </div>
+    <div class="legenda">
+      <b>Ťahy</b> – koľko ťahov hráč zahral a koľko ich mal k dispozícii.
+      <b>Najkratší mat</b> – na koľko ťahov sa dal dať mat zo štartovacej pozície pri najlepšej obrane.
+      <b>Oddialenie</b> – o koľko ťahov spolu hráč mat oddialil nepresnými ťahmi (0 = hral najkratšou cestou).
+      <b>Čas</b> – čas rozmýšľania hráča a jeho limit; hodiny bežia len vtedy, keď je hráč na ťahu.
+    </div>
+  </section>
+</div>
+
+<div id="zatmenie" hidden></div>
+<div id="pozicia" hidden>
+  <div class="hlava"><span id="pNadpis">Štartovacia pozícia</span><button class="secondary" id="pZavriet">Zavrieť</button></div>
+  <div class="info" id="pInfo"></div>
+  <div class="mini" id="pBoard"></div>
+  <div class="fen" id="pFen"></div>
+  <button class="secondary" id="pKopirovat">Skopírovať FEN</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script src="js/player.js"></script>
+<script src="js/technika-pristup.js"></script>
+<script>
+// ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
+(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-11-29';
+
+// Údaje pripravujú funkcie technika_prehlad a technika_hrac
+// (pozri 11-technika-prehlad.sql). Tréner vidí len hráčov zo skupín,
+// ku ktorým má prístup — stráži to databáza, nie táto stránka.
+
+// Témy v poradí stĺpcov. Keď pribudnú koncovky, pridajú sa sem.
+const TEMY = [
+  { kluc: 'mat-dama',    nazov: 'Mat dámou' },
+  { kluc: 'mat-veza',    nazov: 'Mat vežou' },
+  { kluc: 'mat-strelci', nazov: 'Mat dvomi strelcami' }
+];
+const STUPNE = [1, 2, 3];
+// Ako sa pozícia skončila (stĺpec koniec v technika_pokus)
+const KONIEC = [
+  { kluc: 'mat',    nazov: 'mat',               popis: 'Mat' },
+  { kluc: 'pat',    nazov: 'pat',               popis: 'Pat' },
+  { kluc: 'figura', nazov: 'stratená figúra',   popis: 'Stratená figúra' },
+  { kluc: 'tahy',   nazov: 'limit ťahov',       popis: 'Limit ťahov' },
+  { kluc: 'cas',    nazov: 'čas vypršal',       popis: 'Čas' },
+  { kluc: 'vzdal',  nazov: 'ukončil',           popis: 'Ukončil' },
+  { kluc: 'odchod', nazov: 'odišiel zo stránky', popis: 'Odišiel' }
+];
+const nazovTemy = k => (TEMY.find(t => t.kluc === k) || { nazov: k }).nazov;
+const nazovKonca = k => (KONIEC.find(x => x.kluc === k) || { nazov: k }).nazov;
+
+const USER_ROLE = sessionStorage.getItem('user_role') || '';
+const USER_NICK = sessionStorage.getItem('user_nick') || sessionStorage.getItem('user_name') || '';
+const STAFF     = ['trener', 'hlavny_trener', 'admin'];
+
+let hraci = [];          // riadky z technika_prehlad
+let treba = 3;           // koľko úspešných za sebou treba na zvládnutie stupňa (posiela databáza)
+let viacSkupin = false;  // ukazovať pri hráčovi aj skupinu
+let detailUser = null;
+
+const $ = id => document.getElementById(id);
+function goHome() { location.href = 'index.html'; }
+
+function setStatus(text, type = '') {
+  const s = $('status');
+  s.textContent = text;
+  s.className = 'status' + (type ? ' ' + type : '');
+  s.hidden = !text;
+}
+
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function kedy(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric', year: 'numeric' }) + ' ' +
+         d.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+}
+function predDnami(ts) {
+  if (!ts) return '';
+  const dni = Math.floor((Date.now() - new Date(ts).getTime()) / 86400000);
+  if (dni <= 0) return 'dnes';
+  if (dni === 1) return 'včera';
+  return 'pred ' + dni + ' dňami';
+}
+
+// Počet zvládnutých stupňov hráča (zo všetkých tém)
+function zvladnutych(h) {
+  let n = 0;
+  for (const t of TEMY) for (const s of STUPNE) {
+    const z = ((h.temy || {})[t.kluc] || {})[s];
+    if (z && z.zvladnute) n++;
+  }
+  return n;
+}
+
+async function load() {
+  setStatus('Načítavam...');
+  $('tbl').hidden = true; $('empty').hidden = true; $('tiles').hidden = true; $('legenda').hidden = true;
+  try {
+    const tf = $('fSkupina').value;
+    const r = await sbFetch('rpc/technika_prehlad', {
+      method: 'POST',
+      body: JSON.stringify({ p_skupina: (tf && tf !== 'all') ? tf : null })
+    });
+    hraci = (r && r.hraci) || [];
+    if (r && Number(r.treba) > 0) treba = Number(r.treba);
+  } catch (e) {
+    console.error(e);
+    setStatus('Prehľad sa nepodarilo načítať: ' + (e.message || e), 'error');
+    return;
+  }
+  viacSkupin = new Set(hraci.map(h => h.skupina)).size > 1;
+  setStatus('');
+  if (!hraci.length) {
+    $('empty').textContent = 'V tejto skupine nie sú žiadni hráči.';
+    $('empty').hidden = false;
+    return;
+  }
+  render();
+}
+
+function render() {
+  const sposob = $('fZoradit').value;
+  const zoznam = hraci.slice();
+  if (sposob === 'zvladnute') zoznam.sort((a, b) => zvladnutych(b) - zvladnutych(a) || b.uspechy - a.uspechy);
+  else if (sposob === 'pokusy') zoznam.sort((a, b) => b.pokusy - a.pokusy);
+  else if (sposob === 'aktivita') zoznam.sort((a, b) => String(b.naposledy || '').localeCompare(String(a.naposledy || '')));
+  // 'meno' = poradie z databázy (priezvisko, meno)
+
+  const vsetkych = TEMY.length * STUPNE.length;
+  $('tHraci').textContent = hraci.length;
+  $('tTrenovali').textContent = hraci.filter(h => h.pokusy > 0).length;
+  $('tStupne').textContent = hraci.reduce((s, h) => s + zvladnutych(h), 0);
+  $('tVsetko').textContent = hraci.filter(h => zvladnutych(h) === vsetkych).length;
+  $('tiles').hidden = false;
+
+  $('thead').innerHTML =
+    '<tr><th class="vlavo" rowspan="2">Hráč</th>' +
+    TEMY.map(t => `<th class="tema" colspan="${STUPNE.length}">${escapeHtml(t.nazov)}</th>`).join('') +
+    '<th class="prvy" rowspan="2">Pozícií</th><th rowspan="2">Naposledy</th></tr>' +
+    '<tr>' + TEMY.map(() => STUPNE.map((s, i) => `<th class="${i === 0 ? 'prvy' : ''}">${s}. stupeň</th>`).join('')).join('') + '</tr>';
+
+  $('tbody').innerHTML = zoznam.map(h => {
+    const skupina = viacSkupin && h.skupina_meno ? `<span class="skupina">${escapeHtml(h.skupina_meno)}</span>` : '';
+    let bunky = '';
+    for (const t of TEMY) STUPNE.forEach((s, i) => {
+      const z = ((h.temy || {})[t.kluc] || {})[s];
+      const prvy = i === 0 ? ' prvy' : '';
+      if (!z || !z.pokusy) { bunky += `<td class="${prvy.trim()}"><span class="nic">–</span></td>`; return; }
+      const pocty = `<span class="slabo">${z.uspechy} z ${z.pokusy}</span>`;
+      bunky += z.zvladnute
+        ? `<td class="hotovo${prvy}"><span class="zvl">✓</span>${pocty}</td>`
+        : `<td class="${prvy.trim()}"><span class="ser">${Math.min(z.seria, treba)} / ${treba}</span>${pocty}</td>`;
+    });
+    return `<tr class="${h.pokusy ? '' : 'nehral'}" data-user="${escapeHtml(h.user_id)}">` +
+           `<td class="meno vlavo">${escapeHtml(h.meno)}${skupina}</td>${bunky}` +
+           `<td class="prvy">${h.pokusy || '<span class="nic">–</span>'}</td>` +
+           `<td>${h.naposledy ? escapeHtml(predDnami(h.naposledy)) : '<span class="nic">–</span>'}</td></tr>`;
+  }).join('');
+  $('tbl').hidden = false;
+
+  $('legenda').innerHTML =
+    `<b>✓</b> – stupeň je zvládnutý: hráč dal mat v limite ťahov aj času ${treba}-krát za sebou. ` +
+    `Raz zvládnutý stupeň ostáva zvládnutý. ` +
+    `<b>2 / ${treba}</b> – koľko úspešných pozícií za sebou má hráč práve teraz. ` +
+    `Malé čísla pod tým (napr. 7 z 12) – koľko pozícií zvládol zo všetkých, ktoré na stupni odohral. ` +
+    `Neúspech je pat, stratená figúra, vyčerpaný limit ťahov, vypršaný čas, ukončenie aj odchod zo stránky uprostred pozície. ` +
+    `Kliknutím na hráča otvoríš jeho posledné pozície.`;
+  $('legenda').hidden = false;
+}
+
+/* ===== Detail hráča ===== */
+async function otvorDetail(userId) {
+  detailUser = userId;
+  const h = hraci.find(x => x.user_id === userId);
+  $('vPrehlad').hidden = true;
+  $('vDetail').hidden = false;
+  $('dMeno').textContent = h ? h.meno : '';
+  $('dPopis').textContent = h && h.skupina_meno ? 'skupina ' + h.skupina_meno : '';
+  $('dDovody').innerHTML = ''; $('dTbody').innerHTML = '';
+  setStatus('Načítavam...');
+  window.scrollTo(0, 0);
+  try {
+    const d = await sbFetch('rpc/technika_hrac', { method: 'POST', body: JSON.stringify({ p_user: userId }) });
+    if (detailUser !== userId) return;
+    setStatus('');
+    vykresliDetail(d || {});
+  } catch (e) {
+    console.error(e);
+    setStatus('Detail hráča sa nepodarilo načítať: ' + (e.message || e), 'error');
+  }
+}
+
+let posledne = [];
+function vykresliDetail(d) {
+  if (d.meno && d.meno !== '?') $('dMeno').textContent = d.meno;
+
+  // Ako pozície končili: riadok = téma a stupeň, stĺpce = konce
+  const dovody = d.dovody || [];
+  $('dDovodyHlava').innerHTML = '<tr><th class="vlavo">Mat</th><th>Stupeň</th>' +
+    KONIEC.map(k => `<th>${escapeHtml(k.popis)}</th>`).join('') + '<th>Spolu</th></tr>';
+  let riadky = '';
+  for (const t of TEMY) for (const s of STUPNE) {
+    const moje = dovody.filter(x => x.tema === t.kluc && Number(x.stupen) === s);
+    if (!moje.length) continue;
+    const spolu = moje.reduce((a, x) => a + Number(x.pocet), 0);
+    riadky += `<tr><td class="vlavo">${escapeHtml(t.nazov)}</td><td>${s}.</td>` +
+      KONIEC.map(k => {
+        const x = moje.find(m => m.koniec === k.kluc);
+        if (!x) return '<td><span class="nic">–</span></td>';
+        return `<td class="${k.kluc === 'mat' ? 'dobre' : 'zle'}">${x.pocet}</td>`;
+      }).join('') + `<td><b>${spolu}</b></td></tr>`;
+  }
+  $('dDovody').innerHTML = riadky ||
+    `<tr><td colspan="${KONIEC.length + 3}" class="empty">Hráč ešte neodohral žiadnu pozíciu.</td></tr>`;
+
+  posledne = d.posledne || [];
+  $('dPosledneNadpis').textContent = posledne.length >= 40 ? 'Posledných 40 pozícií' : 'Posledné pozície';
+  $('dTbody').innerHTML = posledne.map((p, i) =>
+    `<tr><td class="vlavo">${escapeHtml(kedy(p.kedy))}</td>` +
+    `<td class="vlavo">${escapeHtml(nazovTemy(p.tema))}</td><td>${p.stupen}.</td>` +
+    `<td class="vlavo ${p.uspech ? 'dobre' : 'zle'}">${escapeHtml(nazovKonca(p.koniec))}</td>` +
+    `<td>${p.tahy} / ${p.limit_tahov}</td><td>${p.najkratsi}</td>` +
+    `<td>${p.zdrzanie ? '+' + p.zdrzanie : '0'}</td>` +
+    `<td>${mmss(p.cas_ms)} / ${mmss(p.limit_ms)}</td>` +
+    `<td><button class="poz-btn" data-poz="${i}">Ukázať</button></td></tr>`
+  ).join('') || '<tr><td colspan="9" class="empty">Hráč ešte neodohral žiadnu pozíciu.</td></tr>';
+}
+
+function ukazPrehlad() {
+  detailUser = null;
+  $('vDetail').hidden = true;
+  $('vPrehlad').hidden = false;
+  setStatus('');
+}
+
+/* ===== Štartovacia pozícia na malej šachovnici ===== */
+function ukazPoziciu(p) {
+  const b = $('pBoard');
+  b.innerHTML = '';
+  const rady = String(p.fen || '').split(' ')[0].split('/');
+  for (let r = 0; r < 8; r++) {
+    let stlpec = 0;
+    const bunky = [];
+    for (const z of (rady[r] || '8')) {
+      if (z >= '1' && z <= '8') { for (let k = 0; k < Number(z); k++) bunky.push(''); }
+      else bunky.push(z);
+    }
+    for (stlpec = 0; stlpec < 8; stlpec++) {
+      const d = document.createElement('div');
+      d.className = ((r + stlpec) % 2 === 0) ? 'l' : 'd';
+      const z = bunky[stlpec] || '';
+      if (/^[KQRBNPkqrbnp]$/.test(z)) {
+        const img = document.createElement('img');
+        img.src = 'img/Pieces/' + (z === z.toUpperCase() ? 'w' : 'b') + z.toUpperCase() + '.svg';
+        img.alt = z;
+        d.appendChild(img);
+      }
+      b.appendChild(d);
+    }
+  }
+  $('pNadpis').textContent = nazovTemy(p.tema) + ', ' + p.stupen + '. stupeň';
+  $('pInfo').textContent = 'Biely na ťahu, najkratší mat: ' + p.najkratsi + '. Koniec: ' + nazovKonca(p.koniec) + '.';
+  $('pFen').textContent = p.fen || '';
+  $('pozicia').hidden = false; $('zatmenie').hidden = false;
+}
+function zavriPoziciu() { $('pozicia').hidden = true; $('zatmenie').hidden = true; }
+
+async function init() {
+  const ok = await refreshSession();
+  if (!ok) { location.href = 'login.html'; return; }
+  if (!STAFF.includes(sessionStorage.getItem('user_role') || '')) {
+    alert('Prehľad matovania je dostupný len pre trénerov a administrátorov.');
+    goHome();
+    return;
+  }
+  if (!await TechPristup.vyzaduj('matovanie', 'Tréning matovania')) return;   // kým sa pripravuje, len admin
+
+  const b = $('roleBanner');
+  if (USER_ROLE === 'trener') {
+    b.textContent = `🧑‍🏫 Tréner ${USER_NICK} — moji hráči`;
+    b.className = 'role-banner trener';
+  } else if (USER_ROLE === 'hlavny_trener') {
+    b.textContent = `👑 Hlavný tréner ${USER_NICK} — všetci hráči`;
+    b.className = 'role-banner hlavny_trener';
+  } else {
+    b.textContent = '🔧 Admin — všetci hráči';
+    b.className = 'role-banner admin';
+  }
+  b.hidden = false;
+
+  // Upozornenie, kým matovanie nevidia všetci hráči
+  const uroven = await TechPristup.uroven('matovanie');
+  if (uroven !== 'vsetci') {
+    $('pozorPristup').textContent = uroven === 'personal'
+      ? '⚠️ Matovanie zatiaľ vidia len tréneri a vybraní testeri. Hráči ho v menu nemajú.'
+      : '⚠️ Matovanie zatiaľ vidí len admin a vybraní testeri. Tréneri ani hráči ho v menu nemajú.';
+    $('pozorPristup').hidden = false;
+  }
+
+  // Výber skupiny sa zobrazí každému, kto má prístup k viac než jednej
+  if (!await naplnVyberSkupin($('fSkupina'))) $('groupField').hidden = true;
+
+  $('fSkupina').addEventListener('change', () => { ukazPrehlad(); load(); });
+  $('fZoradit').addEventListener('change', () => { if (hraci.length) render(); });
+  $('tbody').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-user]');
+    if (tr) otvorDetail(tr.dataset.user);
+  });
+  $('dSpat').addEventListener('click', ukazPrehlad);
+  $('dTbody').addEventListener('click', e => {
+    const btn = e.target.closest('[data-poz]');
+    if (btn && posledne[Number(btn.dataset.poz)]) ukazPoziciu(posledne[Number(btn.dataset.poz)]);
+  });
+  $('pZavriet').addEventListener('click', zavriPoziciu);
+  $('zatmenie').addEventListener('click', zavriPoziciu);
+  $('pKopirovat').addEventListener('click', async () => {
+    const text = $('pFen').textContent;
+    try { await navigator.clipboard.writeText(text); $('pKopirovat').textContent = 'Skopírované ✓'; }
+    catch (e) { $('pKopirovat').textContent = 'Kopírovanie sa nepodarilo'; }
+    setTimeout(() => { $('pKopirovat').textContent = 'Skopírovať FEN'; }, 1800);
+  });
+
+  await load();
+}
+
+init();
+</script>
+</body>
+</html>
