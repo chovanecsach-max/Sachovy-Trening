@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Základné koncovky – kráľ a pešiak proti kráľovi</title>
+<title>Základné koncovky</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f1117">
 <link rel="apple-touch-icon" href="ikona-180.png">
@@ -656,6 +656,1025 @@ const KpkUlohy = (function (E) {
   return { kluc: kluc, vyhravajuce: vyhravajuce, remizove: remizove, obrana: obrana, utok: utok,
            prehraj: prehraj, nahodnaUloha: nahodnaUloha, STUPNE: STUPNE, BEZ_SKUSKY: BEZ_SKUSKY, STROP_REMIZA: STROP_REMIZA };
 })(KpkEngine);
+
+// ============================================================================
+//  KqkpEngine — pravidlá a riešenia koncovky dáma + kráľ proti kráľovi a
+//  pešiakovi na predposlednom rade
+// ----------------------------------------------------------------------------
+//  Biely má kráľa a dámu, čierny kráľa a pešiaka na 2. rade (pešiak ide dole,
+//  premieňa sa na 1. rade). Riešenia hovoria pre každú pozíciu s bielym na
+//  ťahu, či biely vyhrá, a ak áno, za koľko ťahov najskôr ZÍSKA PEŠIAKA tak,
+//  aby to bola výhra (dáma ostane, nie je pat), alebo dá mat. 0 = remíza.
+//  Zvyšok (mat dámou proti kráľovi) sa trénuje zvlášť.
+//
+//  Keď čierny premení pešiaka, úloha sa končí: riešenia vedia, či potom biely
+//  vyhrá (napr. novú dámu hneď zoberie, alebo jazdca, ktorý nedáva vidličku).
+//
+//  Polia sú čísla 0–63: pole = stĺpec + 8 × rad (a1 = 0, h8 = 63).
+//  Pozícia je objekt { wk, wq, bk, p, nova }:
+//    wk, wq — biely kráľ a dáma (wq = -1, keď dámu čierny zobral)
+//    bk, p  — čierny kráľ a pešiak (p = -1, keď pešiak zmizol)
+//    nova   — premenená čierna figúra { pole, fig: 'Q' | 'N' } alebo null
+//
+//  Riešenia: 1 bajt na pozíciu (pešiak na stĺpcoch a–d, ostatné sú zrkadlom):
+//    bity 0–4  biely na ťahu: 0 remíza, 1–30 biely vyhrá za toľko ťahov, 31 vyhrá čierny
+//    bit 5     čierny na ťahu premení na dámu → biely vyhrá
+//    bit 6     čierny na ťahu premení na jazdca → biely vyhrá
+// ============================================================================
+const KqkpEngine = (function () {
+  'use strict';
+
+  const VELKOST = 1 << 20;
+  const F = s => s & 7, R = s => s >> 3;
+
+  const SUSEDIA = [], SKOKY = [], LUCE = [];
+  const ADJ = new Uint8Array(64 * 64);
+  for (let s = 0; s < 64; s++) {
+    const k = [], n = [], l = [];
+    for (let dr = -1; dr <= 1; dr++) for (let df = -1; df <= 1; df++) {
+      if (!df && !dr) continue;
+      const x = F(s) + df, y = R(s) + dr;
+      if (x >= 0 && x < 8 && y >= 0 && y < 8) { k.push(x + 8 * y); ADJ[s * 64 + x + 8 * y] = 1; }
+      const luc = [];
+      let xx = F(s) + df, yy = R(s) + dr;
+      while (xx >= 0 && xx < 8 && yy >= 0 && yy < 8) { luc.push(xx + 8 * yy); xx += df; yy += dr; }
+      if (luc.length) l.push(luc);
+    }
+    for (const [df, dr] of [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]]) {
+      const x = F(s) + df, y = R(s) + dr;
+      if (x >= 0 && x < 8 && y >= 0 && y < 8) n.push(x + 8 * y);
+    }
+    SUSEDIA.push(k); SKOKY.push(n); LUCE.push(l);
+  }
+  const MEDZI = new Array(64 * 64).fill(null);
+  for (let a = 0; a < 64; a++) for (const luc of LUCE[a]) for (let i = 0; i < luc.length; i++) MEDZI[a * 64 + luc[i]] = luc.slice(0, i);
+
+  // Stoja polia vedľa seba?
+  const vedla = (a, b) => ADJ[a * 64 + b] === 1;
+  // Napáda dáma z poľa q pole s? b1–b3 sú polia, ktoré cestu zatarasia (-1 = nič)
+  function damaNapada(q, s, b1, b2, b3) {
+    if (q < 0) return false;
+    const m = MEDZI[q * 64 + s];
+    if (m === null) return false;
+    for (let i = 0; i < m.length; i++) { const x = m[i]; if (x === b1 || x === b2 || x === b3) return false; }
+    return true;
+  }
+  // Napáda čierny pešiak z poľa p pole s? (pešiak ide dole)
+  const pesiakNapada = (p, s) => p >= 0 && R(s) === R(p) - 1 && (F(s) - F(p) === 1 || F(s) - F(p) === -1);
+  const jazdecNapada = (n, s) => SKOKY[n].indexOf(s) >= 0;
+
+  const novePole = p => p.nova ? p.nova.pole : -1;
+  // Je čierny kráľ v šachu (od dámy)?
+  function vSachuCierny(p) { return damaNapada(p.wq, p.bk, p.wk, p.p, novePole(p)); }
+  // Je biely kráľ v šachu (od pešiaka alebo novej figúry)?
+  function vSachuBiely(p) {
+    if (pesiakNapada(p.p, p.wk)) return true;
+    if (p.nova) return p.nova.fig === 'N' ? jazdecNapada(p.nova.pole, p.wk) : damaNapada(p.nova.pole, p.wk, p.bk, p.wq, -1);
+    return false;
+  }
+
+  // Je to pozícia, akú riešenia poznajú? naTahu = 'w' alebo 'b'
+  function platna(p, naTahu) {
+    if (R(p.p) !== 1 || p.wq < 0 || p.nova) return false;
+    if (p.wk === p.wq || p.wk === p.bk || p.wk === p.p || p.wq === p.bk || p.wq === p.p || p.bk === p.p) return false;
+    if (vedla(p.wk, p.bk)) return false;
+    if (pesiakNapada(p.p, p.wk)) return false;            // biely kráľ v šachu od pešiaka
+    if (naTahu === 'w' && vSachuCierny(p)) return false;  // čierny by bol v šachu a nebol na ťahu
+    return true;
+  }
+
+  // ─── Ťahy ──────────────────────────────────────────────────────────────────
+  // Biely: [{ kto: 'K' | 'Q', z, na, berie }] — berie = zoberie pešiaka
+  function tahyBieleho(p) {
+    const out = [];
+    const sus = SUSEDIA[p.wk];
+    for (let k = 0; k < sus.length; k++) {
+      const n = sus[k];
+      if (n === p.wq || vedla(p.bk, n) || pesiakNapada(p.p, n)) continue;
+      out.push({ kto: 'K', z: p.wk, na: n, berie: n === p.p });
+    }
+    if (p.wq >= 0) {
+      const luce = LUCE[p.wq];
+      for (let k = 0; k < luce.length; k++) {
+        const luc = luce[k];
+        for (let j = 0; j < luc.length; j++) {
+          const n = luc[j];
+          if (n === p.wk || n === p.bk) break;
+          out.push({ kto: 'Q', z: p.wq, na: n, berie: n === p.p });
+          if (n === p.p) break;
+        }
+      }
+    }
+    return out;
+  }
+
+  // Čierny: [{ kto: 'K' | 'P', z, na, berie, premena }] — berie = zoberie dámu,
+  // premena = 'Q' | 'N' (premena na vežu a strelca nie je pre čierneho nikdy
+  // lepšia než na dámu, preto sa neponúka)
+  function tahyCierneho(p) {
+    const out = [];
+    const sus = SUSEDIA[p.bk];
+    for (let k = 0; k < sus.length; k++) {
+      const n = sus[k];
+      if (n === p.p || vedla(p.wk, n)) continue;
+      if (n !== p.wq && damaNapada(p.wq, n, p.wk, p.p, -1)) continue;   // pole kráľa sa uvoľní
+      out.push({ kto: 'K', z: p.bk, na: n, berie: n === p.wq, premena: '' });
+    }
+    if (p.p >= 0) {
+      const s0 = p.p - 8;
+      if (s0 !== p.wk && s0 !== p.wq && s0 !== p.bk && !damaNapada(p.wq, p.bk, p.wk, s0, -1)) {
+        out.push({ kto: 'P', z: p.p, na: s0, berie: false, premena: 'Q' });
+        out.push({ kto: 'P', z: p.p, na: s0, berie: false, premena: 'N' });
+      }
+      for (const df of [-1, 1]) {
+        const x = F(s0) + df;
+        if (x < 0 || x > 7 || s0 + df !== p.wq) continue;
+        out.push({ kto: 'P', z: p.p, na: s0 + df, berie: true, premena: 'Q' });
+        out.push({ kto: 'P', z: p.p, na: s0 + df, berie: true, premena: 'N' });
+      }
+    }
+    return out;
+  }
+
+  function poTahuBieleho(p, t) {
+    const q = { wk: p.wk, wq: p.wq, bk: p.bk, p: p.p, nova: null };
+    if (t.kto === 'K') q.wk = t.na; else q.wq = t.na;
+    if (t.berie) q.p = -1;
+    return q;
+  }
+  function poTahuCierneho(p, t) {
+    const q = { wk: p.wk, wq: p.wq, bk: p.bk, p: p.p, nova: null };
+    if (t.kto === 'K') q.bk = t.na;
+    else { q.p = -1; q.nova = { pole: t.na, fig: t.premena }; }
+    if (t.berie) q.wq = -1;
+    return q;
+  }
+
+  // Po zobratí pešiaka (čierny na ťahu, biely má K + D):
+  //   'vyhra' — dáma ostala, čierny má ťah (alebo je mat) → mat dámou je istý
+  //   'pat'   — čierny nemá ťah a nie je v šachu
+  //   'dama'  — čierny kráľ dámu zoberie
+  function poZisku(p) {
+    if (vedla(p.bk, p.wq) && !vedla(p.wk, p.wq)) return 'dama';
+    const sus = SUSEDIA[p.bk];
+    for (let k = 0; k < sus.length; k++) {
+      const n = sus[k];
+      if (n === p.wq || vedla(p.wk, n)) continue;
+      if (damaNapada(p.wq, n, p.wk, -1, -1)) continue;
+      return 'vyhra';
+    }
+    return damaNapada(p.wq, p.bk, p.wk, -1, -1) ? 'vyhra' : 'pat';
+  }
+
+  // ─── Riešenia ──────────────────────────────────────────────────────────────
+  function index(p) {
+    let wk = p.wk, wq = p.wq, bk = p.bk, f = F(p.p);
+    if (f > 3) { wk ^= 7; wq ^= 7; bk ^= 7; f = 7 - f; }
+    return (f << 18) | (wk << 12) | (wq << 6) | bk;
+  }
+  function pozicia(i) {
+    return { wk: (i >> 12) & 63, wq: (i >> 6) & 63, bk: i & 63, p: 8 + (i >> 18), nova: null };
+  }
+
+  let TAB = null;
+  function nastavTabulku(pole) {
+    if (!pole || pole.length !== VELKOST) throw new Error('Riešenia koncovky dáma proti pešiakovi majú nesprávnu veľkosť.');
+    TAB = pole;
+  }
+  function maTabulku() { return !!TAB; }
+
+  // Biely na ťahu: za koľko ťahov najskôr získa pešiaka (alebo dá mat)? 0 = nevyhrá
+  function vyhraZa(p) { const v = TAB[index(p)] & 31; return v === 31 ? 0 : v; }
+  // Čierny na ťahu premení pešiaka na fig ('Q' | 'N'): vyhrá potom biely?
+  function premenaVyhra(p, fig) { return (TAB[index(p)] & (fig === 'Q' ? 32 : 64)) !== 0; }
+
+  // Čierny na ťahu (pešiak aj dáma na šachovnici). Vracia { tahy, pat, mat, vyhra, n }:
+  //   tahy  — ťahy čierneho; každý má biely (true = biely potom vyhrá),
+  //           h (koľko ťahov bielemu ešte treba; 0 = už je rozhodnuté)
+  //           a pri koncových ťahoch vysledok: 'dama' (čierny zobral dámu),
+  //           'premena' (pešiak sa premenil, biely nevyhrá), 'premena-prehra'
+  //           (premenil sa, ale biely vyhrá)
+  //   pat / mat — čierny nemá ťah
+  //   vyhra — biely vyhrá proti každej obrane;  n — najviac ťahov bieleho
+  function stavCierneho(p) {
+    const tahy = tahyCierneho(p);
+    const sach = vSachuCierny(p);
+    if (!tahy.length) return { tahy: tahy, pat: !sach, mat: sach, vyhra: sach, n: 0 };
+    let max = 0, remiza = false;
+    for (let k = 0; k < tahy.length; k++) {
+      const t = tahy[k];
+      if (t.berie) { t.biely = false; t.h = 0; t.vysledok = 'dama'; }
+      else if (t.kto === 'K') { const w = vyhraZa(poTahuCierneho(p, t)); t.biely = w > 0; t.h = w; }
+      else { t.biely = premenaVyhra(p, t.premena); t.h = 0; t.vysledok = t.biely ? 'premena-prehra' : 'premena'; }
+      if (!t.biely) remiza = true; else if (t.h > max) max = t.h;
+    }
+    return { tahy: tahy, pat: false, mat: false, vyhra: !remiza, n: remiza ? 0 : max };
+  }
+
+  // Biely na ťahu. Vracia { tahy, vyhra, n }:
+  //   tahy — ťahy bieleho; každý má biely (true = týmto ťahom výhru drží),
+  //          h (za koľko ťahov vrátane tohto získa pešiaka), pri zobratí pešiaka
+  //          vysledok ('vyhra' | 'pat' | 'dama'), inak pat / mat po ťahu
+  //   vyhra — biely má vyhrávajúci ťah;  n — najkratšia cesta
+  function stavBieleho(p) {
+    const tahy = tahyBieleho(p);
+    let min = 0;
+    for (let k = 0; k < tahy.length; k++) {
+      const t = tahy[k];
+      if (t.berie) {
+        t.vysledok = poZisku(poTahuBieleho(p, t));
+        t.biely = t.vysledok === 'vyhra'; t.h = t.biely ? 1 : 0;
+      } else {
+        const s = stavCierneho(poTahuBieleho(p, t));
+        t.biely = s.vyhra; t.h = s.vyhra ? s.n + 1 : 0; t.pat = s.pat; t.mat = s.mat;
+      }
+      if (t.biely && (min === 0 || t.h < min)) min = t.h;
+    }
+    return { tahy: tahy, vyhra: min > 0, n: min };
+  }
+
+  return {
+    VELKOST: VELKOST, SUSEDIA: SUSEDIA,
+    vedla: vedla, damaNapada: damaNapada, pesiakNapada: pesiakNapada, jazdecNapada: jazdecNapada,
+    vSachuCierny: vSachuCierny, vSachuBiely: vSachuBiely, platna: platna,
+    tahyBieleho: tahyBieleho, tahyCierneho: tahyCierneho, poTahuBieleho: poTahuBieleho, poTahuCierneho: poTahuCierneho,
+    poZisku: poZisku, index: index, pozicia: pozicia, nastavTabulku: nastavTabulku, maTabulku: maTabulku,
+    vyhraZa: vyhraZa, premenaVyhra: premenaVyhra, stavCierneho: stavCierneho, stavBieleho: stavBieleho
+  };
+})();
+
+// ============================================================================
+//  KqkpUlohy — výber pozícií a hra počítača v koncovke dáma proti pešiakovi
+//  na predposlednom rade
+// ----------------------------------------------------------------------------
+//  Úloha je buď „vyhraj“ (hráč má bieleho: dámu a kráľa, pozícia je vyhraná,
+//  cieľ je získať pešiaka alebo dať mat), alebo „udrž remízu“ (hráč má
+//  čierneho kráľa a pešiaka, pozícia je remízová).
+//
+//  ROZHODUJÚCE MIESTO = hráč je na ťahu, má na výber aspoň dva ťahy a výsledok
+//  drží len jeden z nich. Podľa počtu takých miest sa pozície delia na stupne.
+//  Pozície bez jediného rozhodujúceho miesta sa nezaraďujú — sú triviálne.
+// ============================================================================
+const KqkpUlohy = (function (E) {
+  'use strict';
+
+  const kluc = (p, naTahu) => naTahu + ':' + p.wk + ',' + p.wq + ',' + p.bk + ',' + p.p;
+  const polia = t => t.z * 64 + t.na;
+
+  // Ťahy bieleho, ktoré držia výhru.
+  function vyhravajuce(p) {
+    const s = E.stavBieleho(p);
+    const dobre = s.tahy.filter(t => t.biely);
+    return { stav: s, tahy: dobre, pocet: dobre.length, vsetkych: s.tahy.length };
+  }
+  // Ťahy čierneho, ktoré držia remízu (premena na dámu a jazdca na to isté
+  // pole sa ráta ako jeden ťah — líši sa len výberom figúry).
+  function remizove(p) {
+    const s = E.stavCierneho(p);
+    const dobre = s.tahy.filter(t => !t.biely);
+    return { stav: s, tahy: dobre, pocet: new Set(dobre.map(polia)).size, vsetkych: new Set(s.tahy.map(polia)).size };
+  }
+
+  // ─── Počítač bráni (čierny proti vyhranej pozícii hráča) ───────────────────
+  // Hrá ťah, po ktorom zisk pešiaka trvá najdlhšie; medzi rovnakými vyberá
+  // náhodne. Pešiaka premení, len keď nemá inú možnosť. Keby mal ťah, ktorým
+  // remizuje (hráč predtým chyboval), zahrá ten.
+  function obrana(p, nahoda) {
+    const s = E.stavCierneho(p);
+    if (!s.tahy.length) return null;
+    const vyber = z => z[Math.floor(nahoda() * z.length)];
+    const rem = s.tahy.filter(t => !t.biely);
+    if (rem.length) {
+      const dama = rem.filter(t => t.berie && t.kto === 'K');
+      if (dama.length) return vyber(dama);
+      const berie = rem.filter(t => t.berie && t.premena === 'Q');
+      if (berie.length) return vyber(berie);
+      const prem = rem.filter(t => t.kto === 'P');
+      if (prem.length) return prem.find(t => t.premena === 'Q') || prem[0];
+      return vyber(rem);
+    }
+    const najdlhsie = s.tahy.filter(t => t.h === s.n);
+    const kral = najdlhsie.filter(t => t.kto === 'K');
+    if (kral.length) return vyber(kral);
+    return najdlhsie.find(t => t.premena === 'Q') || najdlhsie[0];
+  }
+
+  // ─── Počítač útočí (biely v remízovej pozícii) ─────────────────────────────
+  // Vyhrať sa nedá, preto hľadá ťah, ktorý hráča čo najviac preskúša: najradšej
+  // taký, po ktorom má čierny jediný ťah kráľom na remízu, a to v pozícii,
+  // ktorá v tejto partii ešte nebola. Dámu nedáva, premenu pešiaka dovolí a
+  // pat dá, len keď nemá inú možnosť.
+  // Vracia { tah, skuska } — skuska = ťah postavil hráča pred nové rozhodujúce miesto.
+  function utok(p, videne, nahoda) {
+    const s = E.stavBieleho(p);
+    if (!s.tahy.length) return null;
+    let naj = null;
+    for (const t of s.tahy) {
+      let body = nahoda();
+      let skuska = false;
+      if (t.berie) {
+        body -= 3000;                                     // zobratie pešiaka tu dáva pat alebo dámu – až nakoniec
+      } else {
+        const dalsia = E.poTahuBieleho(p, t);
+        const c = E.stavCierneho(dalsia);
+        const rem = c.tahy.filter(x => !x.biely);
+        const remPolia = new Set(rem.map(polia)).size, vsetky = new Set(c.tahy.map(polia)).size;
+        const visi = c.tahy.some(x => x.berie);
+        const premena = rem.some(x => x.kto === 'P');
+        const nova = !videne.has(kluc(dalsia, 'b'));
+        skuska = nova && remPolia === 1 && vsetky > 1 && rem[0].kto === 'K' && !rem[0].berie;
+        if (skuska) body += 1000;
+        if (nova) body += 100;
+        if (visi) body -= 5000;
+        if (premena) body -= 800;
+        if (c.pat) body -= 300;
+        body += (vsetky - remPolia) * 10 - remPolia;
+      }
+      if (!naj || body > naj.body) naj = { tah: t, skuska: skuska, body: body };
+    }
+    return { tah: naj.tah, skuska: naj.skuska };
+  }
+
+  // Po koľkých ťahoch počítača bez novej skúšky sa remíza uzná
+  const BEZ_SKUSKY = 3;
+  // Najviac toľkoto ťahov hráča v úlohe na remízu
+  const STROP_REMIZA = 25;
+
+  // ─── Odhad náročnosti ──────────────────────────────────────────────────────
+  // Prehrá pozíciu od prvého ťahu hráča: hráč hrá správne, počítač podľa svojich
+  // pravidiel. Vracia { kriticke, tahov, prve } — počet rozhodujúcich miest,
+  // počet ťahov hráča a či je rozhodujúce hneď prvé rozhodnutie.
+  function prehraj(p, typ, nahoda) {
+    let kriticke = 0, tahov = 0, prve = false;
+    if (typ === 'vyhra') {
+      for (; tahov < 60; ) {
+        const v = vyhravajuce(p);
+        if (!v.pocet) return null;                       // nemalo by nastať
+        if (v.pocet === 1 && v.vsetkych > 1) { kriticke++; if (tahov === 0) prve = true; }
+        let naj = [];
+        for (const x of v.tahy) { if (!naj.length || x.h < naj[0].h) naj = [x]; else if (x.h === naj[0].h) naj.push(x); }
+        const t = naj[Math.floor(nahoda() * naj.length)];
+        tahov++;
+        if (t.berie || t.mat) break;                     // pešiak získaný alebo mat
+        p = E.poTahuBieleho(p, t);
+        const o = obrana(p, nahoda);
+        if (!o || o.berie) return null;
+        if (o.kto === 'P') break;                         // nútená premena – biely vyhrá
+        p = E.poTahuCierneho(p, o);
+      }
+      return { kriticke: kriticke, tahov: tahov, prve: prve };
+    }
+    const videne = new Set();
+    let bez = 0;
+    for (; tahov < STROP_REMIZA; ) {
+      videne.add(kluc(p, 'b'));
+      const r = remizove(p);
+      if (r.stav.pat) break;
+      if (!r.pocet) return null;
+      if (r.pocet === 1 && r.vsetkych > 1 && r.tahy[0].kto === 'K' && !r.tahy[0].berie) {
+        kriticke++; if (tahov === 0) prve = true;
+      }
+      const koniec = r.tahy.find(t => t.berie) || r.tahy.find(t => t.kto === 'P');
+      const t = koniec || r.tahy[Math.floor(nahoda() * r.tahy.length)];
+      tahov++;
+      if (koniec) break;                                  // zobral dámu alebo premenil
+      p = E.poTahuCierneho(p, t);
+      const u = utok(p, videne, nahoda);
+      if (!u || u.tah.berie) break;
+      bez = u.skuska ? 0 : bez + 1;
+      p = E.poTahuBieleho(p, u.tah);
+      if (bez >= BEZ_SKUSKY) break;
+    }
+    return { kriticke: kriticke, tahov: tahov, prve: prve };
+  }
+
+  // ─── Náhodná úloha ─────────────────────────────────────────────────────────
+  // Hranice stupňov podľa počtu rozhodujúcich miest [od, do]. Pri výhre na
+  // 3. stupni je to inak: dáma má väčšinou veľa dobrých ťahov, takže jediný
+  // správny ťah je zriedkavý. Úloha „vyhraj“ na 3. stupni je preto buď
+  //   • dlhá technika — pešiak na stĺpci b, d, e alebo g, biely kráľ ďaleko,
+  //     najkratšia cesta k zisku pešiaka aspoň DLHA_TECHNIKA ťahov (treba ju
+  //     zvládnuť v limite ťahov), alebo
+  //   • pešiak na stĺpci a, c, f alebo h a biely kráľ dosť blízko na výhru,
+  //     s 2–7 rozhodujúcimi miestami.
+  // Hráč tak pri hodnotení musí posúdiť aj to, kde stojí biely kráľ.
+  const STUPNE = [[1, 1], [2, 3], [4, 7]];
+  // Dlhšie úlohy sa nezaraďujú (počet ťahov hráča pri správnej hre)
+  const NAJVIAC_TAHOV = 16;
+  const DLHA_TECHNIKA = 10, NAJVIAC_TECHNIKA = 26;
+  // Na remízu sa hodí len pešiak na stĺpci a, c, f alebo h (inde dáma vyhrá)
+  const STLPCE_REMIZA = [0, 2, 5, 7], STLPCE_STRED = [1, 3, 4, 6];
+
+  // Vracia { p, naTahu, typ, hrac, kriticke, tahov, najkratsi } alebo null.
+  //   naTahu — kto je na ťahu v zadanej pozícii ('w' / 'b')
+  //   typ    — 'vyhra' (hráč má bieleho) alebo 'remiza' (hráč má čierneho)
+  // Na 1. a 2. stupni je vždy na ťahu hráč. Na 3. stupni môže byť na ťahu aj
+  // súper — hráč tam najprv sám určuje výsledok, takže strana na ťahu nesmie
+  // nič prezradiť.
+  function nahodnaUloha(stupen, nahoda, chcemTyp) {
+    nahoda = nahoda || Math.random;
+    const r = n => Math.floor(nahoda() * n);
+    // Typ úlohy sa určí vopred a hľadá sa pozícia k nemu, aby sa na 3. stupni
+    // nedalo výsledok uhádnuť podľa toho, čo je častejšie.
+    const typ = chcemTyp || (nahoda() < 0.5 ? 'vyhra' : 'remiza');
+    const hrac = typ === 'vyhra' ? 'w' : 'b';
+    const technika = stupen === 3 && typ === 'vyhra' && nahoda() < 0.5;
+    const hranice = technika ? [0, 99] : (stupen === 3 && typ === 'vyhra') ? [2, 7] : STUPNE[stupen - 1];
+    const najviac = technika ? NAJVIAC_TECHNIKA : NAJVIAC_TAHOV;
+    for (let pokus = 0; pokus < 300000; pokus++) {
+      const naTahu = stupen < 3 ? hrac : (nahoda() < 0.5 ? 'w' : 'b');
+      const stlpec = technika ? STLPCE_STRED[r(4)] : (typ === 'remiza' || stupen === 3) ? STLPCE_REMIZA[r(4)] : r(8);
+      const p = { wk: r(64), wq: r(64), bk: r(64), p: 8 + stlpec, nova: null };
+      if (!E.platna(p, naTahu)) continue;
+      if (E.vSachuCierny(p)) continue;                    // nezačíname šachom
+      const vyhrane = naTahu === 'w' ? E.vyhraZa(p) > 0 : E.stavCierneho(p).vyhra;
+      if (vyhrane !== (typ === 'vyhra')) continue;
+      // pozícia, v ktorej sa rozhoduje hráč
+      let q = p;
+      if (naTahu !== hrac) {
+        if (hrac === 'w') {                               // začína čierny (počítač bráni)
+          const o = obrana(p, nahoda);
+          if (!o || o.berie || o.kto === 'P') continue;
+          q = E.poTahuCierneho(p, o);
+        } else {                                          // začína biely (počítač útočí)
+          const u = utok(p, new Set([kluc(p, 'w')]), nahoda);
+          if (!u || u.tah.berie) continue;
+          q = E.poTahuBieleho(p, u.tah);
+          if (E.stavCierneho(q).pat) continue;
+        }
+      }
+      if (typ === 'vyhra') {
+        const n = E.vyhraZa(q);
+        if (n < 2) continue;                              // zisk pešiaka hneď prvým ťahom nie je úloha
+        if (technika && n < DLHA_TECHNIKA) continue;
+        if (stupen === 1) { const v = vyhravajuce(q); if (!(v.pocet === 1 && v.vsetkych > 1)) continue; }
+      } else {
+        const c = E.stavCierneho(q);
+        // dámu zobrať alebo pešiaka premeniť hneď – triviálne
+        if (c.tahy.some(t => t.berie || (t.kto === 'P' && !t.biely))) continue;
+        if (stupen === 1) { const rr = remizove(q); if (!(rr.pocet === 1 && rr.vsetkych > 1)) continue; }
+      }
+      const a = prehraj(q, typ, nahoda);
+      if (!a || a.kriticke < hranice[0] || a.kriticke > hranice[1] || a.tahov > najviac) continue;
+      if (stupen === 1 && !a.prve) continue;              // na 1. stupni rozhoduje hneď prvý ťah
+      return { p: p, naTahu: naTahu, typ: typ, hrac: hrac, kriticke: a.kriticke, tahov: a.tahov,
+               najkratsi: typ === 'vyhra' ? E.vyhraZa(q) : 0, technika: technika };
+    }
+    return null;
+  }
+
+  return { kluc: kluc, vyhravajuce: vyhravajuce, remizove: remizove, obrana: obrana, utok: utok,
+           prehraj: prehraj, nahodnaUloha: nahodnaUloha, STUPNE: STUPNE, BEZ_SKUSKY: BEZ_SKUSKY, STROP_REMIZA: STROP_REMIZA };
+})(KqkpEngine);
+
+// ============================================================================
+//  Rozbalenie dát zbalených programom gzip (riešenia väčších koncoviek sa v
+//  databáze držia zbalené, aby boli menšie). Prehliadač to vie sám
+//  (DecompressionStream); tento kód je náhrada pre staršie prehliadače.
+//  Postup podľa normy RFC 1951 / 1952.
+// ============================================================================
+const Rozbal = (function () {
+  'use strict';
+  const LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+  const LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+  const DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073,
+                 4097, 6145, 8193, 12289, 16385, 24577];
+  const DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+  const PORADIE = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+
+  function strom(dlzky, n) {
+    const count = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(n);
+    for (let i = 0; i < n; i++) count[dlzky[i]]++;
+    count[0] = 0;
+    for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    for (let i = 0; i < n; i++) if (dlzky[i]) sym[offs[dlzky[i]]++] = i;
+    return { count: count, sym: sym };
+  }
+
+  // Rozbalí čistý tok deflate do poľa dĺžky dlzka
+  function inflate(src, start, dlzka) {
+    const out = new Uint8Array(dlzka);
+    let op = 0, pos = start, buf = 0, cnt = 0;
+    function bity(n) {
+      while (cnt < n) {
+        if (pos >= src.length) throw new Error('dáta sú neúplné');
+        buf |= src[pos++] << cnt; cnt += 8;
+      }
+      const v = buf & ((1 << n) - 1);
+      buf >>>= n; cnt -= n;
+      return v;
+    }
+    function kod(h) {
+      let code = 0, first = 0, index = 0;
+      for (let len = 1; len < 16; len++) {
+        code |= bity(1);
+        const c = h.count[len];
+        if (code - c < first) return h.sym[index + (code - first)];
+        index += c; first += c; first <<= 1; code <<= 1;
+      }
+      throw new Error('dáta sú poškodené');
+    }
+    let fixL = null, fixD = null;
+    let posledny;
+    do {
+      posledny = bity(1);
+      const typ = bity(2);
+      if (typ === 0) {                                   // nezbalený blok
+        buf = 0; cnt = 0;
+        if (pos + 4 > src.length) throw new Error('dáta sú neúplné');
+        const len = src[pos] | (src[pos + 1] << 8);
+        pos += 4;
+        if (pos + len > src.length || op + len > dlzka) throw new Error('dáta sú poškodené');
+        out.set(src.subarray(pos, pos + len), op); pos += len; op += len;
+        continue;
+      }
+      let L, D;
+      if (typ === 1) {
+        if (!fixL) {
+          const d = new Uint8Array(288);
+          for (let i = 0; i < 288; i++) d[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
+          fixL = strom(d, 288);
+          fixD = strom(new Uint8Array(30).fill(5), 30);
+        }
+        L = fixL; D = fixD;
+      } else if (typ === 2) {
+        const hlit = bity(5) + 257, hdist = bity(5) + 1, hclen = bity(4) + 4;
+        const dk = new Uint8Array(19);
+        for (let i = 0; i < hclen; i++) dk[PORADIE[i]] = bity(3);
+        const K = strom(dk, 19);
+        const d = new Uint8Array(hlit + hdist);
+        for (let i = 0; i < hlit + hdist; ) {
+          const s = kod(K);
+          if (s < 16) { d[i++] = s; continue; }
+          let opak = 0, hod = 0;
+          if (s === 16) { if (!i) throw new Error('dáta sú poškodené'); hod = d[i - 1]; opak = 3 + bity(2); }
+          else if (s === 17) opak = 3 + bity(3);
+          else opak = 11 + bity(7);
+          if (i + opak > hlit + hdist) throw new Error('dáta sú poškodené');
+          while (opak--) d[i++] = hod;
+        }
+        L = strom(d.subarray(0, hlit), hlit);
+        D = strom(d.subarray(hlit), hdist);
+      } else throw new Error('dáta sú poškodené');
+      for (;;) {
+        let s = kod(L);
+        if (s < 256) { if (op >= dlzka) throw new Error('dáta sú dlhšie, ako majú byť'); out[op++] = s; continue; }
+        if (s === 256) break;
+        s -= 257;
+        if (s >= 29) throw new Error('dáta sú poškodené');
+        const len = LBASE[s] + bity(LEXT[s]);
+        const ds = kod(D);
+        if (ds >= 30) throw new Error('dáta sú poškodené');
+        const dist = DBASE[ds] + bity(DEXT[ds]);
+        if (dist > op || op + len > dlzka) throw new Error('dáta sú poškodené');
+        for (let k = 0; k < len; k++) { out[op] = out[op - dist]; op++; }
+      }
+    } while (!posledny);
+    if (op !== dlzka) throw new Error('dáta sú kratšie, ako majú byť');
+    return out;
+  }
+
+  // Rozbalí súbor gzip (hlavička, tok deflate, na konci dĺžka)
+  function gunzip(src) {
+    if (src.length < 18 || src[0] !== 0x1f || src[1] !== 0x8b || src[2] !== 8) throw new Error('nie je to formát gzip');
+    const flg = src[3];
+    let pos = 10;
+    if (flg & 4) pos += 2 + (src[pos] | (src[pos + 1] << 8));
+    if (flg & 8) { while (src[pos++] !== 0) {} }
+    if (flg & 16) { while (src[pos++] !== 0) {} }
+    if (flg & 2) pos += 2;
+    const n = src.length;
+    const dlzka = (src[n - 4] | (src[n - 3] << 8) | (src[n - 2] << 16) | (src[n - 1] << 24)) >>> 0;
+    return inflate(src, pos, dlzka);
+  }
+
+  // Rozbalí – najprv to skúsi prehliadač sám, inak tento kód.
+  async function rozbal(src) {
+    if (typeof DecompressionStream === 'function' && typeof Blob === 'function' && typeof Response === 'function') {
+      try {
+        const tok = new Blob([src]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Uint8Array(await new Response(tok).arrayBuffer());
+      } catch (e) { /* skúsi sa náhrada nižšie */ }
+    }
+    return gunzip(src);
+  }
+
+  return { gunzip: gunzip, rozbal: rozbal };
+})();
+
+// ============================================================================
+//  Pravidlá jednotlivých koncoviek pre stránku zakladne-koncovky.html
+// ----------------------------------------------------------------------------
+//  Stránka je pre všetky koncovky rovnaká (výber, hodiny, šachovnica, zápis
+//  výsledku). Čím sa koncovky líšia — figúry, ťahy, hodnotenie ťahov, ťah
+//  počítača, zápis ťahov a texty na konci — je tu, pre každú koncovku zvlášť,
+//  s rovnakým rozhraním:
+//
+//    kluc, nazov, popis, ikony        — karta na výbere
+//    tema                             — názov pre zápis výsledku do databázy
+//    riesenia                         — kľúč riešení v databáze (technika_riesenia)
+//    maTabulku(), nastavTabulku(b)    — riešenia
+//    nahodnaUloha(stupen, nahoda)     — zadanie { p, naTahu, typ, hrac, najkratsi, … }
+//    figury(p), sach(p)               — čo nakresliť
+//    tahyZPola(p, hrac, pole)         — ťahy hráča z poľa (premena = treba vybrať figúru)
+//    hracovTah(hra, tah, figura)      — ťah hráča a jeho posúdenie
+//    pocitacovTah(hra, nahoda)        — ťah počítača
+//    sprava(hra, cas)                 — text na konci úlohy
+//    stropSkusok (nepovinné)          — po koľkých rozhodujúcich miestach sa
+//                                       úloha na remízu uzná (podľa stupňa)
+//
+//  Ťah hráča aj počítača vracia { p, polotah, posledny, koniec, dovod, ukazka, skuska }:
+//    p        — pozícia po ťahu
+//    polotah  — zápis ťahu { strana, sk, en, hrac, jedine, chyba, zdrzanie }
+//    koniec   — null alebo ako sa úloha skončila: 'premena' | 'zisk' | 'mat' (výhra),
+//               'remiza' (remíza udržaná), 'chyba' (ťah pokazil výsledok)
+//    dovod    — podrobnosť ku koncu (text vyberie sprava)
+//    ukazka   — po chybe: { p: pozícia pred chybou, zle: ťah hráča, dobre: správne ťahy }
+//    skuska   — ťah počítača postavil hráča pred nové rozhodujúce miesto
+// ============================================================================
+const KoncPomoc = (function () {
+  'use strict';
+  const pl = (n, one, few, many) => n === 1 ? one : (n >= 2 && n <= 4 ? few : many);
+  return {
+    pl: pl,
+    tahov: n => n + ' ' + pl(n, 'ťah', 'ťahy', 'ťahov'),
+    nazovPola: s => 'abcdefgh'[s & 7] + ((s >> 3) + 1),
+    SK: { K: 'K', Q: 'D', R: 'V', B: 'S', N: 'J', P: '' },     // slovenské písmená figúr
+    EN: { K: 'K', Q: 'Q', R: 'R', B: 'B', N: 'N', P: '' },
+    MENO_NA: { Q: 'dámu', R: 'vežu', B: 'strelca', N: 'jazdca' },
+    // Text, ktorý sa pri koncoch „udržal remízu tak dlho“ opakuje v každej koncovke
+    remizaVseobecne: {
+      udrzane: 'Súper ťa už nemá čím preskúšať a pozícia je stále remízová.',
+      strop: 'Remízu si udržal dosť dlho – súper to vzdáva.'
+    },
+    // FEN zadania z rozloženia { pole: 'K' | 'k' | 'P' | … }
+    fen: (kusy, naTahu) => {
+      let out = '';
+      for (let rad = 7; rad >= 0; rad--) {
+        let prazdne = 0;
+        for (let stlpec = 0; stlpec < 8; stlpec++) {
+          const z = kusy[stlpec + 8 * rad] || '';
+          if (!z) { prazdne++; continue; }
+          if (prazdne) { out += prazdne; prazdne = 0; }
+          out += z;
+        }
+        if (prazdne) out += prazdne;
+        if (rad) out += '/';
+      }
+      return out + ' ' + naTahu + ' - - 0 1';
+    }
+  };
+})();
+
+
+/* =========================================================================
+   KRÁĽ A PEŠIAK PROTI KRÁĽOVI
+   Pozícia { wk, bk, p, nova } — p = pole bieleho pešiaka (-1 po premene alebo
+   zobratí), nova = premenená biela figúra { pole, fig }
+   ========================================================================= */
+const PravidlaKpk = (function (E, U, P) {
+  'use strict';
+  const { nazovPola, SK, tahov } = P;
+
+  function zapisBieleho(p, t, fig, vysledok) {
+    // vysledok premeny: 'vyhra' | 'berie' | 'pat' | 'slaba' | ''
+    const pole = nazovPola(t.na);
+    if (t.kto === 'K') return { sk: 'K' + pole, en: 'K' + pole };
+    if (fig) {
+      const sach = (fig === 'Q' || fig === 'R') && E.figuraNapada(fig, t.na, p.bk, p.wk);
+      const mat = sach && vysledok === 'vyhra' && !E.SUSEDIA[p.bk].some(n => !E.vedla(p.wk, n) && !E.figuraNapada(fig, t.na, n, p.wk));
+      const z = mat ? '#' : sach ? '+' : '';
+      return { sk: pole + SK[fig] + z, en: pole + '=' + fig + z };
+    }
+    const z = E.pesiakNapada(t.na, p.bk) ? '+' : '';
+    return { sk: pole + z, en: pole + z };
+  }
+  function zapisCierneho(t) {
+    const x = 'K' + (t.berie ? 'x' : '') + nazovPola(t.na);
+    return { sk: x, en: x };
+  }
+  // zoznam ťahov bez opakovania (premena na dámu a vežu je jeden ťah)
+  function jedinecne(tahy) {
+    const out = [];
+    for (const t of tahy) if (!out.some(x => x.z === t.z && x.na === t.na)) out.push({ z: t.z, na: t.na, kto: t.kto, premena: t.premena });
+    return out;
+  }
+  const polotah = (strana, zapis, hrac, navyse) => Object.assign({ strana: strana, sk: zapis.sk, en: zapis.en, hrac: hrac }, navyse || {});
+
+  return {
+    kluc: 'kpk', nazov: 'Kráľ a pešiak proti kráľovi', popis: 'opozícia, kľúčové polia, pravidlo štvorca, krajný pešiak',
+    ikony: ['wK', 'wP', 'bK'], tema: 'konc-kpk', riesenia: 'kpk', pgnNazov: 'K + P proti K',
+    cesta: 'najkratšia cesta k premene', ciel: 'premenu', oddialenie: 'premena oddialená',
+    hracText: { w: 'hráš bielymi', b: 'hráš čiernym kráľom' },
+    volbyPremeny: ['Q', 'R', 'B', 'N'], farbaPremeny: 'w',
+    STROP_REMIZA: U.STROP_REMIZA, BEZ_SKUSKY: U.BEZ_SKUSKY,
+    maTabulku: () => E.maTabulku(),
+    nastavTabulku: b => E.nastavTabulku(b),
+    nahodnaUloha: (stupen, nahoda) => U.nahodnaUloha(stupen, nahoda),
+    klucPozicie: (p, naTahu) => U.kluc(p, naTahu),
+    kopia: p => ({ wk: p.wk, bk: p.bk, p: p.p, nova: p.nova || null }),
+
+    figury(p) {
+      const out = [{ pole: p.wk, fig: 'wK' }, { pole: p.bk, fig: 'bK' }];
+      if (p.p >= 0) out.push({ pole: p.p, fig: 'wP' });
+      if (p.nova) out.push({ pole: p.nova.pole, fig: 'w' + p.nova.fig });
+      return out;
+    },
+    sach: p => (p.p >= 0 && E.vSachu(p)) ? p.bk : -1,
+
+    // Ťahy hráča z poľa s (premeny na to isté pole sú zlúčené do jedného cieľa)
+    tahyZPola(p, hrac, s) {
+      if (hrac === 'w') {
+        const out = [];
+        for (const t of E.tahyBieleho(p)) {
+          if (t.z !== s || out.some(x => x.na === t.na)) continue;
+          out.push({ z: t.z, na: t.na, kto: t.kto, premena: !!t.premena });
+        }
+        return out;
+      }
+      return s === p.bk ? E.tahyCierneho(p).map(t => ({ z: t.z, na: t.na, kto: 'K', berie: t.berie, premena: false })) : [];
+    },
+
+    hracovTah(h, t, fig) {
+      const pred = h.p;
+      if (h.uloha.hrac === 'w') {                         // úloha „vyhraj“
+        const v = U.vyhravajuce(pred);
+        const jedine = v.pocet === 1 && v.vsetkych > 1;
+        const dobre = jedinecne(v.tahy);
+        const ukazka = { p: pred, zle: { z: t.z, na: t.na }, dobre: dobre };
+        if (fig) {                                        // premena
+          const vysl = E.poPremene(pred, t.na, fig);
+          const p = { wk: pred.wk, bk: pred.bk, p: -1, nova: { pole: t.na, fig: fig } };
+          const z = zapisBieleho(pred, t, fig, vysl);
+          if (vysl === 'vyhra') return { p: p, polotah: polotah('w', z, true, { jedine: jedine }), koniec: 'premena' };
+          return { p: p, polotah: polotah('w', z, true, { chyba: true }), koniec: 'chyba', dovod: vysl, ukazka: ukazka };
+        }
+        const tah = { kto: t.kto, z: t.z, na: t.na, premena: '' };
+        const po = E.poTahuBieleho(pred, tah);
+        const c = E.stavCierneho(po);
+        const z = zapisBieleho(pred, tah, '', '');
+        if (!c.vyhra) {
+          return { p: po, polotah: polotah('w', z, true, { chyba: true }), koniec: 'chyba',
+                   dovod: c.pat ? 'pat' : c.tahy.some(x => x.berie) ? 'pesiak' : 'remiza', ukazka: ukazka };
+        }
+        return { p: po, polotah: polotah('w', z, true, { jedine: jedine, zdrzanie: Math.max(0, c.n + 1 - v.stav.n) }), koniec: null };
+      }
+      // úloha „udrž remízu“ – hráč má čierneho kráľa
+      const r = U.remizove(pred);
+      const jedine = r.pocet === 1 && r.vsetkych > 1 && !r.tahy[0].berie;
+      const z = zapisCierneho(t);
+      if (t.berie) return { p: { wk: pred.wk, bk: t.na, p: -1, nova: null }, polotah: polotah('b', z, true, {}), koniec: 'remiza', dovod: 'pesiak' };
+      const po = E.poTahuCierneho(pred, t);
+      if (E.vyhraZa(po) > 0) {
+        return { p: po, polotah: polotah('b', z, true, { chyba: true }), koniec: 'chyba', dovod: 'prehra',
+                 ukazka: { p: pred, zle: { z: t.z, na: t.na }, dobre: r.tahy.map(x => ({ z: x.z, na: x.na, kto: 'K' })) } };
+      }
+      return { p: po, polotah: polotah('b', z, true, { jedine: jedine }), koniec: null };
+    },
+
+    pocitacovTah(h, nahoda) {
+      if (h.uloha.hrac === 'w') {                         // počítač bráni čiernym kráľom
+        const o = U.obrana(h.p, nahoda);
+        if (!o) return { p: h.p, koniec: 'chyba', dovod: 'pat' };       // (nenastane – pat sa zachytí pri ťahu hráča)
+        return { p: E.poTahuCierneho(h.p, o), polotah: polotah('b', zapisCierneho(o), false), posledny: { z: o.z, na: o.na } };
+      }
+      const u = U.utok(h.p, h.videne, nahoda);             // počítač útočí bielymi
+      if (!u) return { p: h.p, koniec: 'remiza', dovod: 'pat-biely' };  // biely nemá ťah
+      const t = u.tah;
+      if (t.premena) {                                    // premena, ktorá nevyhráva
+        const vysl = E.poPremene(h.p, t.na, t.premena);
+        return { p: { wk: h.p.wk, bk: h.p.bk, p: -1, nova: { pole: t.na, fig: t.premena } },
+                 polotah: polotah('w', zapisBieleho(h.p, t, t.premena, vysl), false), posledny: { z: t.z, na: t.na },
+                 koniec: 'remiza', dovod: 'premena-' + vysl };
+      }
+      const p = E.poTahuBieleho(h.p, t);
+      const out = { p: p, polotah: polotah('w', zapisBieleho(h.p, t, '', ''), false), posledny: { z: t.z, na: t.na }, skuska: u.skuska };
+      if (!E.tahyCierneho(p).length) { out.koniec = 'remiza'; out.dovod = 'pat'; }
+      return out;
+    },
+
+    popisTahu: (t, hrac) => hrac === 'w'
+      ? (t.kto === 'K' ? 'K' + nazovPola(t.na) : nazovPola(t.na) + (t.premena ? SK[t.premena] : ''))
+      : 'K' + nazovPola(t.na),
+
+    fen(u) {
+      const k = {}; k[u.p.wk] = 'K'; k[u.p.bk] = 'k'; k[u.p.p] = 'P';
+      return P.fen(k, u.naTahu);
+    },
+
+    sprava(h, cas) {
+      const u = h.uloha;
+      if (h.koniec === 'premena') {
+        return { verdikt: '✓ Vyhraté!',
+                 text: `Pešiak je bezpečne premenený ${h.tahyHraca}. ťahom za ${cas}. Najkratšia cesta bola ${tahov(u.najkratsi)}. Zvyšok je mat ${h.p.nova && h.p.nova.fig === 'Q' ? 'dámou' : 'vežou'}.` };
+      }
+      if (h.koniec === 'remiza') {
+        const text = Object.assign({
+          pesiak: 'Zobral si pešiaka – samotný kráľ už vyhrať nemôže.',
+          pat: 'Pat – nemáš žiadny ťah a nie si v šachu.',
+          'pat-biely': 'Pat – biely nemá žiadny ťah.',
+          'premena-berie': 'Biely premenil pešiaka, ale novú figúru mu kráľ hneď zoberie.',
+          'premena-pat': 'Biely premenil pešiaka, ale je z toho pat.',
+          'premena-slaba': 'Biely premenil pešiaka na ľahkú figúru, a tou sa mat dať nedá.'
+        }, P.remizaVseobecne)[h.dovod] || 'Pozícia je remízová.';
+        return { verdikt: '✓ Remíza udržaná', text: text + ` Čas ${cas}.` };
+      }
+      if (u.typ === 'vyhra') {
+        return { verdikt: 'Výhra je preč', text: ({
+          pat: 'Po tvojom ťahu je to pat – čierny kráľ nemá ťah a nie je v šachu.',
+          pesiak: 'Po tvojom ťahu čierny kráľ zoberie pešiaka.',
+          remiza: 'Po tvojom ťahu už čierny remízu udrží.',
+          berie: 'Novú figúru ti kráľ hneď zoberie.',
+          slaba: 'Kráľom a ľahkou figúrou sa mat dať nedá.'
+        }[h.dovod] || 'Po tvojom ťahu je to remíza.') };
+      }
+      return { verdikt: 'Tento ťah prehráva', text: 'Po tvojom ťahu biely vyhrá.' };
+    }
+  };
+})(KpkEngine, KpkUlohy, KoncPomoc);
+
+
+/* =========================================================================
+   DÁMA PROTI PEŠIAKOVI NA PREDPOSLEDNOM RADE
+   Pozícia { wk, wq, bk, p, nova } — pozri KqkpEngine
+   ========================================================================= */
+const PravidlaKqkp = (function (E, U, P) {
+  'use strict';
+  const { nazovPola, SK, EN, tahov } = P;
+  const polotah = (strana, zapis, hrac, navyse) => Object.assign({ strana: strana, sk: zapis.sk, en: zapis.en, hrac: hrac }, navyse || {});
+
+  // Zápis ťahu bieleho (kráľ alebo dáma); po = pozícia po ťahu
+  function zapisBieleho(t, po) {
+    const sach = E.vSachuCierny(po);
+    let mat = false;
+    if (sach) {
+      const c = E.tahyCierneho(po);
+      mat = !c.length;
+    }
+    const z = mat ? '#' : sach ? '+' : '';
+    const x = (t.berie ? 'x' : '') + nazovPola(t.na);
+    return { sk: SK[t.kto] + x + z, en: EN[t.kto] + x + z };
+  }
+  // Zápis ťahu čierneho (kráľ alebo pešiak s premenou)
+  function zapisCierneho(t, po) {
+    if (t.kto === 'K') { const x = 'K' + (t.berie ? 'x' : '') + nazovPola(t.na); return { sk: x, en: x }; }
+    const z = E.vSachuBiely(po) ? '+' : '';
+    const od = t.berie ? 'abcdefgh'[t.z & 7] + 'x' : '';
+    return { sk: od + nazovPola(t.na) + SK[t.premena] + z, en: od + nazovPola(t.na) + '=' + EN[t.premena] + z };
+  }
+  const zoznam = tahy => {
+    const out = [];
+    for (const t of tahy) if (!out.some(x => x.z === t.z && x.na === t.na && (x.premena || '') === (t.premena || ''))) out.push({ z: t.z, na: t.na, kto: t.kto, premena: t.premena || '' });
+    return out;
+  };
+
+  return {
+    kluc: 'kqkp', nazov: 'Dáma proti pešiakovi na predposlednom rade',
+    popis: 'šachy dámou, kráľ pred pešiakom, priblíženie kráľa, pat pri krajnom a strelcovom pešiakovi',
+    ikony: ['wK', 'wQ', 'bK', 'bP'], tema: 'konc-kqkp', riesenia: 'kqkp', pgnNazov: 'D proti P na 7. rade',
+    cesta: 'najkratšia cesta k zisku pešiaka', ciel: 'zisk pešiaka', oddialenie: 'zisk pešiaka oddialený',
+    hracText: { w: 'hráš bielymi', b: 'hráš čiernymi' },
+    volbyPremeny: ['Q', 'N'], farbaPremeny: 'b',
+    STROP_REMIZA: U.STROP_REMIZA, BEZ_SKUSKY: U.BEZ_SKUSKY,
+    // Dáma vie čierneho šachmi skúšať stále znova – úloha na remízu sa uzná,
+    // keď hráč prešiel najviac rozhodujúcich miest, koľko sľubuje stupeň.
+    stropSkusok: [1, 3, 7],
+    maTabulku: () => E.maTabulku(),
+    nastavTabulku: b => E.nastavTabulku(b),
+    nahodnaUloha: (stupen, nahoda) => U.nahodnaUloha(stupen, nahoda),
+    klucPozicie: (p, naTahu) => U.kluc(p, naTahu),
+    kopia: p => ({ wk: p.wk, wq: p.wq, bk: p.bk, p: p.p, nova: p.nova || null }),
+
+    figury(p) {
+      const out = [{ pole: p.wk, fig: 'wK' }, { pole: p.bk, fig: 'bK' }];
+      if (p.wq >= 0) out.push({ pole: p.wq, fig: 'wQ' });
+      if (p.p >= 0) out.push({ pole: p.p, fig: 'bP' });
+      if (p.nova) out.push({ pole: p.nova.pole, fig: 'b' + p.nova.fig });
+      return out;
+    },
+    sach: p => E.vSachuCierny(p) ? p.bk : E.vSachuBiely(p) ? p.wk : -1,
+
+    // Ťahy hráča z poľa s (premena na dámu a jazdca je jeden cieľ)
+    tahyZPola(p, hrac, s) {
+      const out = [];
+      const tahy = hrac === 'w' ? E.tahyBieleho(p) : E.tahyCierneho(p);
+      for (const t of tahy) {
+        if (t.z !== s || out.some(x => x.na === t.na)) continue;
+        out.push({ z: t.z, na: t.na, kto: t.kto, berie: t.berie, premena: !!t.premena });
+      }
+      return out;
+    },
+
+    hracovTah(h, t, fig) {
+      const pred = h.p;
+      if (h.uloha.hrac === 'w') {                         // úloha „vyhraj“
+        const v = U.vyhravajuce(pred);
+        const jedine = v.pocet === 1 && v.vsetkych > 1;
+        const m = v.stav.tahy.find(x => x.z === t.z && x.na === t.na);
+        const po = E.poTahuBieleho(pred, m);
+        const z = zapisBieleho(m, po);
+        const ukazka = { p: pred, zle: { z: t.z, na: t.na }, dobre: zoznam(v.tahy) };
+        if (m.berie) {                                    // zobral pešiaka
+          if (m.vysledok === 'vyhra') return { p: po, polotah: polotah('w', z, true, { jedine: jedine }), koniec: 'zisk' };
+          return { p: po, polotah: polotah('w', z, true, { chyba: true }), koniec: 'chyba', dovod: 'zisk-' + m.vysledok, ukazka: ukazka };
+        }
+        if (!m.biely) {
+          const c = E.stavCierneho(po);
+          const dovod = c.pat ? 'pat' : c.tahy.some(x => x.berie) ? 'dama'
+                      : c.tahy.some(x => x.kto === 'P' && !x.biely) ? 'premena' : 'remiza';
+          return { p: po, polotah: polotah('w', z, true, { chyba: true }), koniec: 'chyba', dovod: dovod, ukazka: ukazka };
+        }
+        if (m.mat) return { p: po, polotah: polotah('w', z, true, { jedine: jedine }), koniec: 'mat' };
+        return { p: po, polotah: polotah('w', z, true, { jedine: jedine, zdrzanie: Math.max(0, m.h - v.stav.n) }), koniec: null };
+      }
+      // úloha „udrž remízu“ – hráč má čierneho kráľa a pešiaka
+      const r = U.remizove(pred);
+      const jedine = r.pocet === 1 && r.vsetkych > 1 && r.tahy[0].kto === 'K' && !r.tahy[0].berie;
+      const m = r.stav.tahy.find(x => x.z === t.z && x.na === t.na && (x.premena || '') === (fig || ''));
+      const po = E.poTahuCierneho(pred, m);
+      const z = zapisCierneho(m, po);
+      if (m.biely) {
+        return { p: po, polotah: polotah('b', z, true, { chyba: true }), koniec: 'chyba',
+                 dovod: m.kto === 'P' ? 'premena-prehra' : 'prehra',
+                 ukazka: { p: pred, zle: { z: t.z, na: t.na }, dobre: zoznam(r.tahy) } };
+      }
+      if (m.berie) return { p: po, polotah: polotah('b', z, true, {}), koniec: 'remiza', dovod: 'dama' };
+      if (m.kto === 'P') return { p: po, polotah: polotah('b', z, true, {}), koniec: 'remiza', dovod: 'premena' };
+      return { p: po, polotah: polotah('b', z, true, { jedine: jedine }), koniec: null };
+    },
+
+    pocitacovTah(h, nahoda) {
+      if (h.uloha.hrac === 'w') {                         // počítač bráni čiernymi
+        const o = U.obrana(h.p, nahoda);
+        if (!o) return { p: h.p, koniec: 'chyba', dovod: 'pat' };       // (nenastane – mat a pat sa zachytia pri ťahu hráča)
+        const po = E.poTahuCierneho(h.p, o);
+        const out = { p: po, polotah: polotah('b', zapisCierneho(o, po), false), posledny: { z: o.z, na: o.na } };
+        if (o.kto === 'P' || o.berie) {                    // musel premeniť (výhru bieleho to nezmení)
+          out.koniec = o.biely ? 'zisk' : 'chyba'; out.dovod = o.biely ? 'nutena-premena' : 'remiza';
+        }
+        return out;
+      }
+      const u = U.utok(h.p, h.videne, nahoda);             // počítač útočí bielymi
+      if (!u) return { p: h.p, koniec: 'remiza', dovod: 'pat-biely' };
+      const t = u.tah;
+      const po = E.poTahuBieleho(h.p, t);
+      const out = { p: po, polotah: polotah('w', zapisBieleho(t, po), false), posledny: { z: t.z, na: t.na }, skuska: u.skuska };
+      if (t.berie) {
+        const v = E.poZisku(po);
+        out.koniec = v === 'vyhra' ? 'chyba' : 'remiza';
+        out.dovod = 'zisk-' + v;
+      } else if (E.stavCierneho(po).pat) { out.koniec = 'remiza'; out.dovod = 'pat'; }
+      return out;
+    },
+
+    popisTahu: (t, hrac) => hrac === 'w'
+      ? SK[t.kto] + nazovPola(t.na)
+      : (t.kto === 'K' ? 'K' + nazovPola(t.na) : nazovPola(t.na) + SK[t.premena]),
+
+    fen(u) {
+      const k = {}; k[u.p.wk] = 'K'; k[u.p.wq] = 'Q'; k[u.p.bk] = 'k'; k[u.p.p] = 'p';
+      return P.fen(k, u.naTahu);
+    },
+
+    sprava(h, cas) {
+      const u = h.uloha;
+      if (h.koniec === 'zisk' && h.dovod === 'nutena-premena') {
+        return { verdikt: '✓ Vyhraté!',
+                 text: `Čierny už musel premeniť pešiaka, ale proti tvojej dáme mu to nepomôže – biely vyhrá. Zahral si ${tahov(h.tahyHraca)} za ${cas}.` };
+      }
+      if (h.koniec === 'zisk') {
+        return { verdikt: '✓ Pešiak získaný!',
+                 text: `Pešiaka si získal ${h.tahyHraca}. ťahom za ${cas}. Najkratšia cesta bola ${tahov(u.najkratsi)}. Zvyšok je mat dámou.` };
+      }
+      if (h.koniec === 'mat') {
+        return { verdikt: '✓ Mat!', text: `Mat ${h.tahyHraca}. ťahom za ${cas}. Najkratšia cesta k výhre bola ${tahov(u.najkratsi)}.` };
+      }
+      if (h.koniec === 'remiza') {
+        const text = Object.assign({
+          pat: 'Pat – nemáš žiadny ťah a nie si v šachu.',
+          'pat-biely': 'Pat – biely nemá žiadny ťah.',
+          premena: 'Pešiak sa premenil a biely už vyhrať nemôže.',
+          dama: 'Zobral si dámu – biely už vyhrať nemôže.',
+          'zisk-pat': 'Biely zobral pešiaka, ale je z toho pat.',
+          'zisk-dama': 'Biely zobral pešiaka, ale ty mu zoberieš dámu.'
+        }, P.remizaVseobecne)[h.dovod] || 'Pozícia je remízová.';
+        return { verdikt: '✓ Remíza udržaná', text: text + ` Čas ${cas}.` };
+      }
+      if (u.typ === 'vyhra') {
+        return { verdikt: 'Výhra je preč', text: ({
+          pat: 'Po tvojom ťahu je to pat – čierny nemá ťah a nie je v šachu.',
+          premena: 'Po tvojom ťahu čierny premení pešiaka a výhra je preč.',
+          dama: 'Po tvojom ťahu čierny zoberie dámu.',
+          remiza: 'Po tvojom ťahu už čierny remízu udrží.',
+          'zisk-pat': 'Zobral si pešiaka, ale je z toho pat.',
+          'zisk-dama': 'Zobral si pešiaka, ale čierny kráľ ti zoberie dámu.'
+        }[h.dovod] || 'Po tvojom ťahu je to remíza.') };
+      }
+      return { verdikt: 'Tento ťah prehráva',
+               text: h.dovod === 'premena-prehra' ? 'Po tejto premene biely vyhrá.' : 'Po tvojom ťahu biely vyhrá.' };
+    }
+  };
+})(KqkpEngine, KqkpUlohy, KoncPomoc);
 </script>
 
 <script>
@@ -665,25 +1684,19 @@ const KpkUlohy = (function (E) {
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
    ========================================================= */
-// Koncovky. Zatiaľ jedna; ďalšie pribudnú ako ďalšie karty.
-//   tema     — pod akým názvom sa výsledky zapisujú do databázy
-//   riesenia — pod akým kľúčom sú v databáze uložené riešenia (tabuľka
-//              technika_riesenia; nahráva ich skript 13-riesenia-kpk.sql)
-const KONCOVKY = {
-  kpk: { nazov: 'Kráľ a pešiak proti kráľovi', popis: 'opozícia, kľúčové polia, pravidlo štvorca, krajný pešiak',
-         figury: ['wK', 'wP', 'bK'], tema: 'konc-kpk', riesenia: 'kpk' }
-};
+// Koncovky v poradí kariet. Čím sa líšia, je v pravidlách (PravidlaKpk, PravidlaKqkp).
+const KONCOVKY = { kpk: PravidlaKpk, kqkp: PravidlaKqkp };
 // Stupne. Koľko rozhodujúcich miest (jediný ťah drží výsledok) pozícia má,
-// určuje KpkUlohy.STUPNE: 1. stupeň jedno, 2. stupeň 2–3, 3. stupeň 4–7.
+// určujú pravidlá koncovky: 1. stupeň jedno, 2. stupeň 2–3, 3. stupeň viac.
 const STUPNE = [
   { nazov: '1. stupeň', kratko: 'jeden rozhodujúci ťah',
     popis: 'Rozhoduje hneď prvý ťah – výsledok drží len jeden. Úloha povie, či máš vyhrať, alebo udržať remízu.' },
   { nazov: '2. stupeň', kratko: '2–3 rozhodujúce ťahy',
     popis: 'Jediný správny ťah treba nájsť dva- až trikrát. Úloha povie, či máš vyhrať, alebo udržať remízu.' },
   { nazov: '3. stupeň', kratko: 'najprv ohodnoť sám',
-    popis: 'Najprv sám určíš, či biely vyhrá, alebo je to remíza. Potom to dokážeš hrou – jediný správny ťah treba nájsť štyri- až sedemkrát.' }
+    popis: 'Najprv sám určíš, či biely vyhrá, alebo je to remíza. Potom to dokážeš hrou – úlohy sú dlhšie a náročnejšie.' }
 ];
-// Úloha „vyhraj“: limit ťahov = najkratšia cesta k premene × LIMIT_NASOBOK,
+// Úloha „vyhraj“: limit ťahov = najkratšia cesta × LIMIT_NASOBOK,
 // najmenej najkratšia cesta + LIMIT_REZERVA.
 const LIMIT_NASOBOK = 2;
 const LIMIT_REZERVA = 4;
@@ -708,14 +1721,9 @@ const PAUZA_POCITACA = 500;
    Základné pomôcky
    ========================================================= */
 const $ = id => document.getElementById(id);
-const E = KpkEngine, U = KpkUlohy;
-const pl = (n, one, few, many) => n === 1 ? one : (n >= 2 && n <= 4 ? few : many);
-const tahov = n => n + ' ' + pl(n, 'ťah', 'ťahy', 'ťahov');
-const nazovPola = s => 'abcdefgh'[s & 7] + ((s >> 3) + 1);
+const { tahov, nazovPola, SK, MENO_NA } = KoncPomoc;
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const LOKALNE = location.protocol === 'file:';
-const SK = { K: 'K', Q: 'D', R: 'V', B: 'S', N: 'J' };          // slovenské písmená figúr
-const MENO_NA = { Q: 'dámu', R: 'vežu', B: 'strelca', N: 'jazdca' };
 
 let toastTimer = null;
 function toast(text) {
@@ -729,8 +1737,9 @@ function zvuk(typ) { try { if (typeof playSound === 'function') playSound(typ); 
 /* =========================================================
    Postup hráča
    Každá odohraná pozícia sa zapíše do databázy (funkcia technika_zapis —
-   pozri 12-koncovky.sql) a postup sa odtiaľ aj číta, takže ho hráč má na
-   každom zariadení. Do training_log sa NEZAPISUJE a ELO sa nemení.
+   pozri 12-koncovky.sql a 14-koncovky-dama.sql) a postup sa odtiaľ aj číta,
+   takže ho hráč má na každom zariadení. Do training_log sa NEZAPISUJE a ELO
+   sa nemení.
    ========================================================= */
 let POSTUP_DATA = {};                   // { 'kpk-1': { pokusy, uspechy, seria, zvladnute }, … }
 function postup(koncovka, st) {
@@ -770,14 +1779,14 @@ function zapisText(h) {
 // Úloha „udrž remízu“ nemá limit ťahov ani najkratšiu cestu: ako limit sa
 // posiela strop, po ktorom súper remízu vzdáva, a najkratšia cesta je 0.
 function teloVysledku(h, koniec) {
-  const u = h.uloha, vyhra = u.typ === 'vyhra';
+  const M = KONCOVKY[h.koncovka], u = h.uloha, vyhra = u.typ === 'vyhra';
   return {
-    p_tema: KONCOVKY.kpk.tema, p_stupen: h.stupen + 1, p_koniec: koniec,
+    p_tema: M.tema, p_stupen: h.stupen + 1, p_koniec: koniec,
     p_tahy: h.tahyHraca, p_najkratsi: vyhra ? u.najkratsi : 0,
-    p_limit_tahov: vyhra ? h.limit : U.STROP_REMIZA,
+    p_limit_tahov: vyhra ? h.limit : M.STROP_REMIZA,
     p_cas_ms: Math.round(Math.min(h.casMs, Math.max(0, h.casMs - h.zostava))), p_limit_ms: h.casMs,
     p_zdrzanie: h.polotahy.reduce((s, t) => s + (t.zdrzanie > 0 ? t.zdrzanie : 0), 0),
-    p_fen: fenUlohy(u),
+    p_fen: M.fen(u),
     p_uloha: u.typ,
     p_zapis: zapisText(h) || null
   };
@@ -794,7 +1803,7 @@ async function ulozVysledok(h) {
       h.ulozene = true;
       if (r && typeof r === 'object') {
         if (Number(r.treba) > 0) POSTUP = Number(r.treba);
-        POSTUP_DATA['kpk-' + (h.stupen + 1)] = {
+        POSTUP_DATA[h.koncovka + '-' + (h.stupen + 1)] = {
           pokusy: Number(r.pokusy) || 0, uspechy: Number(r.uspechy) || 0,
           seria: Number(r.seria) || 0, zvladnute: !!r.zvladnute
         };
@@ -802,7 +1811,7 @@ async function ulozVysledok(h) {
           kresliSeriu(h);
           if (r.novo_zvladnute && !h.oznamene) {
             h.oznamene = true;
-            toast(`${KONCOVKY.kpk.nazov}: ${STUPNE[h.stupen].nazov} zvládnutý!`);
+            toast(`${KONCOVKY[h.koncovka].nazov}: ${STUPNE[h.stupen].nazov} zvládnutý!`);
           }
         }
       }
@@ -822,29 +1831,34 @@ async function ulozVysledok(h) {
 }
 
 /* =========================================================
-   Riešenia koncovky
+   Riešenia koncoviek
    Tabuľka, ktorá pre každú pozíciu hovorí výsledok pri najlepšej hre. Nie je
    súčasťou stránky ani súborom na webe: je uložená v databáze a databáza ju
    vydá len prihlásenému, ktorý má k základným koncovkám prístup (funkcia
-   technika_riesenia_nacitaj — pozri 12-koncovky.sql). Stránka si ju vypýta
-   raz po otvorení a drží ju len v pamäti.
+   technika_riesenia_nacitaj). Väčšie riešenia sú v databáze zbalené.
+   Stránka si ich vypýta raz po otvorení a drží ich len v pamäti.
    ========================================================= */
-let nacitavanie = null;
-function nacitajTabulku() {
-  if (E.maTabulku()) return Promise.resolve();
-  if (nacitavanie) return nacitavanie;
-  nacitavanie = (async () => {
+const nacitavanie = {};
+function nacitajTabulku(kluc) {
+  const M = KONCOVKY[kluc];
+  if (M.maTabulku()) return Promise.resolve();
+  if (nacitavanie[kluc]) return nacitavanie[kluc];
+  nacitavanie[kluc] = (async () => {
     const r = await sbFetch('rpc/technika_riesenia_nacitaj', {
-      method: 'POST', body: JSON.stringify({ p_kluc: KONCOVKY.kpk.riesenia })
+      method: 'POST', body: JSON.stringify({ p_kluc: M.riesenia })
     });
     if (!r || typeof r.data !== 'string') throw new Error('databáza riešenia nevrátila');
     const bin = atob(r.data);
     if (Number(r.bajtov) !== bin.length) throw new Error('riešenia prišli neúplné');
-    const pole = new Uint8Array(bin.length);
+    let pole = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) pole[i] = bin.charCodeAt(i);
-    E.nastavTabulku(pole);
-  })().catch(e => { nacitavanie = null; throw e; });
-  return nacitavanie;
+    if (r.format === 'gzip') {
+      pole = await Rozbal.rozbal(pole);
+      if (r.rozbalene && Number(r.rozbalene) !== pole.length) throw new Error('riešenia sa nerozbalili celé');
+    }
+    M.nastavTabulku(pole);
+  })().catch(e => { delete nacitavanie[kluc]; throw e; });
+  return nacitavanie[kluc];
 }
 
 /* =========================================================
@@ -872,7 +1886,7 @@ function kresliVyber() {
     const stav = z.zvladnute ? '<span class="tstav hotovo">✓ zvládnuté</span>'
                : z.pokusy    ? `<span class="tstav">séria ${Math.min(z.seria, POSTUP)} / ${POSTUP}</span>` : '';
     return `<button class="tcard" data-koncovka="${k}">
-      <span class="ticon">${m.figury.map(f => `<img src="img/Pieces/${f}.svg" alt="">`).join('')}</span>
+      <span class="ticon">${m.ikony.map(f => `<img src="img/Pieces/${f}.svg" alt="">`).join('')}</span>
       <span class="tbody"><span class="tname">${m.nazov}</span><br><span class="tdesc">${m.popis}</span></span>
       ${stav}
     </button>`;
@@ -889,9 +1903,10 @@ $('stupne').addEventListener('click', e => {
 $('types').addEventListener('click', async e => {
   const c = e.target.closest('.tcard');
   if (!c || c.disabled) return;
+  const kluc = c.dataset.koncovka;
   c.disabled = true;
   try {
-    await nacitajTabulku();
+    await nacitajTabulku(kluc);
   } catch (err) {
     c.disabled = false;
     toast('Riešenia sa nepodarilo načítať z databázy. Skús to znova.');
@@ -899,31 +1914,33 @@ $('types').addEventListener('click', async e => {
     return;
   }
   c.disabled = false;
-  novaHra(stupen, null);
+  novaHra(kluc, stupen, null);
 });
 
 /* =========================================================
    Hra
    ========================================================= */
 // hra = jedna úloha od zadania po koniec:
-//   stupen, uloha (zadanie z KpkUlohy.nahodnaUloha: p, naTahu, typ, hrac, kriticke, tahov, najkratsi),
-//   p (aktuálna pozícia { wk, bk, p }; p.p = -1 po premene alebo zobratí pešiaka),
+//   koncovka (kľúč v KONCOVKY), stupen, uloha (zadanie: p, naTahu, typ, hrac, najkratsi),
+//   p (aktuálna pozícia — tvar určujú pravidlá koncovky),
 //   casMs (koľko času hráč doteraz dostal: štart + prídavky) / zostava (koľko mu ostáva),
-//   nova (premenená figúra { pole, fig } alebo null),
 //   faza: 'hodnotenie' | 'hra' | 'koniec',   naTahu: 'hrac' | 'pocitac' | null,
+//   strana: kto je na ťahu na šachovnici ('w' / 'b'),
 //   orient: kto je dole ('w' / 'b'),  polotahy: zápis partie,  ukazka: čo ukázať po chybe
 let hra = null;
 let casovac = null;
+const M = () => KONCOVKY[hra.koncovka];
 
-function novaHra(st, zadana) {
-  const u = zadana || U.nahodnaUloha(st + 1);
+function novaHra(koncovka, st, zadana) {
+  const K = KONCOVKY[koncovka];
+  const u = zadana || K.nahodnaUloha(st + 1, Math.random);
   if (!u) { toast('Nepodarilo sa pripraviť pozíciu. Skús to znova.'); return; }
   const hodnoti = st === 2 && !zadana;                    // na 3. stupni najprv vlastné hodnotenie
   let limit = 0;
   if (u.typ === 'vyhra') limit = Math.max(Math.ceil(u.najkratsi * LIMIT_NASOBOK), u.najkratsi + LIMIT_REZERVA);
   const casMs = (CAS_START + (hodnoti ? SEKUND_NA_HODNOTENIE : 0)) * 1000;
   hra = {
-    stupen: st, uloha: u, p: { wk: u.p.wk, bk: u.p.bk, p: u.p.p }, nova: null,
+    koncovka: koncovka, stupen: st, uloha: u, p: K.kopia(u.p),
     faza: hodnoti ? 'hodnotenie' : 'hra', naTahu: null, strana: u.naTahu,
     orient: hodnoti ? 'w' : u.hrac,
     limit: limit, casMs: casMs, zostava: casMs, odkedy: 0, zaciatok: performance.now(),
@@ -931,7 +1948,7 @@ function novaHra(st, zadana) {
     vybrane: -1, ciele: [], posledny: null, koniec: null, dovod: '', ukazka: null,
     opakovanie: !!zadana
   };
-  hra.videne.add(U.kluc(hra.p, hra.strana));
+  hra.videne.add(K.klucPozicie(hra.p, hra.strana));
   $('vysledok').hidden = true;
   $('premena').hidden = true;
   $('g-stav').hidden = false;
@@ -955,18 +1972,18 @@ function novaHra(st, zadana) {
 
 // Začiatok samotnej hry (po zadaní, na 3. stupni po správnom hodnotení)
 function zacniHru() {
-  const h = hra, u = h.uloha;
+  const h = hra, u = h.uloha, K = M();
   h.faza = 'hra';
   $('hodnotenie').hidden = true;
   $('g-stav').hidden = false;
   if (h.orient !== u.hrac) { h.orient = u.hrac; postavSachovnicu(h.orient); }
   const ciel = u.typ === 'vyhra'
-    ? `<span class="typ vyhra">Vyhraj</span>Hráš bielymi · najkratšia cesta k premene: <b>${tahov(u.najkratsi)}</b>`
-    : `<span class="typ remiza">Udrž remízu</span>Hráš čiernym kráľom`;
+    ? `<span class="typ vyhra">Vyhraj</span>Hráš bielymi · ${K.cesta}: <b>${tahov(u.najkratsi)}</b>`
+    : `<span class="typ remiza">Udrž remízu</span>${K.hracText.b.charAt(0).toUpperCase() + K.hracText.b.slice(1)}`;
   $('g-uloha').innerHTML = ciel + (h.opakovanie ? ' · <i>opakovanie, nepočíta sa</i>' : '');
   if (u.naTahu === u.hrac) {
     h.naTahu = 'hrac';
-    stav(u.hrac === 'w' ? 'Si na ťahu – hráš bielymi.' : 'Si na ťahu – hráš čiernym kráľom.');
+    stav('Si na ťahu – ' + K.hracText[u.hrac] + '.');
     kresli();
     spustiCas();
   } else {
@@ -1041,25 +2058,23 @@ function postavSachovnicu(orient) {
   }
 }
 
-// Ktorá figúra stojí na poli v pozícii p? ('wK', 'wP', 'bK', 'wQ' … alebo '')
-function figuraV(p, nova, s) {
-  if (s === p.wk) return 'wK';
-  if (s === p.bk) return 'bK';
-  if (p.p >= 0 && s === p.p) return 'wP';
-  if (nova && s === nova.pole) return 'w' + nova.fig;
-  return '';
+// Ktorá figúra stojí na poli s v pozícii p? ('wK', 'wP', 'bK', 'wQ' … alebo '')
+function figuraV(p, s) {
+  const f = M().figury(p).find(x => x.pole === s);
+  return f ? f.fig : '';
 }
 
 function kresli() {
   if (!hra) return;
   const uk = hra.koniec && hra.ukazka ? hra.ukazka : null;   // po chybe: pozícia pred chybou
   const p = uk ? uk.p : hra.p;
-  const nova = uk ? null : hra.nova;
+  const mapa = {};
+  for (const f of M().figury(p)) mapa[f.pole] = f.fig;
   const mojaFarba = hra.uloha.hrac;
-  const sach = !uk && p.p >= 0 && E.vSachu(p);
+  const sach = uk ? -1 : M().sach(p);
   for (let s = 0; s < 64; s++) {
     const d = policka[s];
-    const fig = figuraV(p, nova, s);
+    const fig = mapa[s] || '';
     let img = d.querySelector('img');
     if (fig) {
       if (!img) { img = document.createElement('img'); img.draggable = false; d.appendChild(img); }
@@ -1072,7 +2087,7 @@ function kresli() {
     d.classList.toggle('ciel', hra.ciele.some(c => c.na === s));
     d.classList.toggle('t-z', !uk && !!hra.posledny && hra.posledny.z === s);
     d.classList.toggle('t-na', !uk && !!hra.posledny && hra.posledny.na === s);
-    d.classList.toggle('sach', sach && s === p.bk);
+    d.classList.toggle('sach', sach === s);
     d.classList.toggle('zle-z', !!uk && uk.zle.z === s);
     d.classList.toggle('zle-na', !!uk && uk.zle.na === s);
     d.classList.toggle('dobre-z', !!uk && uk.dobre.some(t => t.z === s));
@@ -1082,21 +2097,9 @@ function kresli() {
   kresliCas();
 }
 
-// Ťahy hráča z poľa s (premeny na to isté pole sú zlúčené do jedného cieľa)
-function tahyZPola(s) {
-  const h = hra;
-  if (h.uloha.hrac === 'w') {
-    const vsetky = E.tahyBieleho(h.p).filter(t => t.z === s);
-    const out = [];
-    for (const t of vsetky) if (!out.some(x => x.na === t.na)) out.push({ z: t.z, na: t.na, kto: t.kto, premena: !!t.premena });
-    return out;
-  }
-  return s === h.p.bk ? E.tahyCierneho(h.p).map(t => ({ z: t.z, na: t.na, berie: t.berie })) : [];
-}
-
 function vyber(s) {
   hra.vybrane = s;
-  hra.ciele = tahyZPola(s);
+  hra.ciele = M().tahyZPola(hra.p, hra.uloha.hrac, s);
   kresli();
 }
 function zrusVyber() {
@@ -1132,7 +2135,7 @@ boardEl.addEventListener('pointerdown', e => {
   e.preventDefault();
   try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
   const s = Number(d.dataset.pole);
-  if (figuraV(hra.p, hra.nova, s).charAt(0) === hra.uloha.hrac) {
+  if (figuraV(hra.p, s).charAt(0) === hra.uloha.hrac) {
     stlacene = { pole: s, x: e.clientX, y: e.clientY, tahane: false, boloVybrane: hra.vybrane === s, id: e.pointerId };
     vyber(s);
     stav('');
@@ -1154,7 +2157,7 @@ window.addEventListener('pointermove', e => {
     const r = policka[stlacene.pole].getBoundingClientRect();
     duch.style.width = r.width + 'px';
     duch.style.height = r.height + 'px';
-    duch.innerHTML = `<img src="img/Pieces/${figuraV(hra.p, hra.nova, stlacene.pole)}.svg" alt="">`;
+    duch.innerHTML = `<img src="img/Pieces/${figuraV(hra.p, stlacene.pole)}.svg" alt="">`;
     duch.style.display = 'block';
     policka[stlacene.pole].classList.add('zdvihnuta');
   }
@@ -1182,42 +2185,19 @@ window.addEventListener('pointerup', e => pustenie(e, false));
 window.addEventListener('pointercancel', e => pustenie(e, true));
 boardEl.addEventListener('lostpointercapture', e => pustenie(e, true));
 
-/* --- zápis ťahov --- */
-function zapisBieleho(p, t, fig, vysledok) {
-  // vysledok premeny: 'vyhra' | 'berie' | 'pat' | 'slaba' | ''
-  const pole = nazovPola(t.na);
-  if (t.kto === 'K') return { sk: 'K' + pole, en: 'K' + pole };
-  if (fig) {
-    const sach = (fig === 'Q' || fig === 'R') && E.figuraNapada(fig, t.na, p.bk, p.wk);
-    const mat = sach && vysledok === 'vyhra' && !E.SUSEDIA[p.bk].some(n => !E.vedla(p.wk, n) && !E.figuraNapada(fig, t.na, n, p.wk));
-    const z = mat ? '#' : sach ? '+' : '';
-    return { sk: pole + SK[fig] + z, en: pole + '=' + fig + z };
-  }
-  const z = E.pesiakNapada(t.na, p.bk) ? '+' : '';
-  return { sk: pole + z, en: pole + z };
-}
-function zapisCierneho(t) {
-  const x = 'K' + (t.berie ? 'x' : '') + nazovPola(t.na);
-  return { sk: x, en: x };
-}
-function pridajPolotah(strana, zapis, hrac, navyse) {
-  hra.polotahy.push(Object.assign({ strana: strana, sk: zapis.sk, en: zapis.en, hrac: hrac }, navyse || {}));
-}
-
 /* --- ťah hráča --- */
 function zahraj(t) {
-  const h = hra;
+  const h = hra, K = M();
   h.vybrane = -1; h.ciele = [];
-  if (h.uloha.hrac === 'w' && t.premena) {                 // pešiak ide na posledný rad: najprv výber figúry
-    $('premena-volby').innerHTML = ['Q', 'R', 'B', 'N'].map(f =>
-      `<button data-fig="${f}" title="${MENO_NA[f]}"><img src="img/Pieces/w${f}.svg" alt="${SK[f]}"></button>`).join('');
+  if (t.premena) {                                        // pešiak ide na posledný rad: najprv výber figúry
+    $('premena-volby').innerHTML = K.volbyPremeny.map(f =>
+      `<button data-fig="${f}" title="${MENO_NA[f]}"><img src="img/Pieces/${K.farbaPremeny}${f}.svg" alt="${SK[f]}"></button>`).join('');
     $('premena').hidden = false;
     h.cakaPremena = t;
     kresli();
     return;
   }
-  if (h.uloha.hrac === 'w') tahBielehoHraca(t, '');
-  else tahCiernehoHraca(t);
+  tahHraca(t, '');
 }
 $('premena-volby').addEventListener('click', e => {
   const b = e.target.closest('button[data-fig]');
@@ -1225,132 +2205,56 @@ $('premena-volby').addEventListener('click', e => {
   const t = hra.cakaPremena;
   hra.cakaPremena = null;
   $('premena').hidden = true;
-  tahBielehoHraca(t, b.dataset.fig);
+  tahHraca(t, b.dataset.fig);
 });
 
-// Hráč má bieleho (úloha „vyhraj“)
-function tahBielehoHraca(t, fig) {
-  const h = hra;
+function tahHraca(t, fig) {
+  const h = hra, K = M();
   zastavCas();
   h.casMs += CAS_PRIDAVOK * 1000;                           // prídavok za zahraný ťah
   h.zostava += CAS_PRIDAVOK * 1000;
-  const pred = { wk: h.p.wk, bk: h.p.bk, p: h.p.p };
-  const v = U.vyhravajuce(pred);                            // ťahy, ktoré výhru držia
-  const jedine = v.pocet === 1 && v.vsetkych > 1;
-  const predtym = v.stav.n;
   h.tahyHraca++;
   h.posledny = { z: t.z, na: t.na };
-
-  if (fig) {                                                // premena
-    const vysl = E.poPremene(pred, t.na, fig);
-    pridajPolotah('w', zapisBieleho(pred, t, fig, vysl), true, { jedine: jedine && vysl === 'vyhra', chyba: vysl !== 'vyhra' });
-    h.p = { wk: pred.wk, bk: pred.bk, p: -1 };
-    h.nova = { pole: t.na, fig: fig };
-    if (vysl === 'vyhra') { ukonci('premena'); return; }
-    h.dovod = vysl;                                         // 'berie' | 'pat' | 'slaba'
-    h.ukazka = { p: pred, zle: { z: t.z, na: t.na }, dobre: jedinecne(v.tahy) };
-    ukonci('chyba');
+  const r = K.hracovTah(h, t, fig);
+  h.polotahy.push(r.polotah);
+  h.p = r.p;
+  h.strana = h.strana === 'w' ? 'b' : 'w';
+  h.videne.add(K.klucPozicie(h.p, h.strana));
+  if (r.koniec) {
+    h.dovod = r.dovod || '';
+    h.ukazka = r.ukazka || null;
+    ukonci(r.koniec);
     return;
   }
-
-  const po = E.poTahuBieleho(pred, t);
-  const c = E.stavCierneho(po);
-  if (!c.vyhra) {                                           // výhra je preč
-    pridajPolotah('w', zapisBieleho(pred, t, '', ''), true, { chyba: true });
-    h.p = po;
-    h.dovod = c.pat ? 'pat' : c.tahy.some(x => x.berie) ? 'pesiak' : 'remiza';
-    h.ukazka = { p: pred, zle: { z: t.z, na: t.na }, dobre: jedinecne(v.tahy) };
-    ukonci('chyba');
-    return;
+  if (h.uloha.typ === 'vyhra' && h.tahyHraca >= h.limit) { ukonci('tahy'); return; }
+  if (h.uloha.typ === 'remiza') {
+    // Pri niektorých koncovkách vie počítač hráča skúšať stále znova; úloha
+    // sa uzná, keď hráč prešiel toľko rozhodujúcich miest, koľko sľubuje stupeň.
+    const strop = K.stropSkusok ? K.stropSkusok[h.stupen] : 0;
+    if (strop && h.polotahy.filter(x => x.hrac && x.jedine).length >= strop) { h.dovod = 'udrzane'; ukonci('remiza'); return; }
+    if (h.tahyHraca >= K.STROP_REMIZA) { h.dovod = 'strop'; ukonci('remiza'); return; }
   }
-  pridajPolotah('w', zapisBieleho(pred, t, '', ''), true, { jedine: jedine, zdrzanie: Math.max(0, c.n + 1 - predtym) });
-  h.p = po;
-  h.strana = 'b';
-  if (h.tahyHraca >= h.limit) { ukonci('tahy'); return; }
   h.naTahu = 'pocitac';
   stav('');
   kresli();
   setTimeout(() => tahPocitaca(h), PAUZA_POCITACA);
-}
-
-// Hráč má čierneho kráľa (úloha „udrž remízu“)
-function tahCiernehoHraca(t) {
-  const h = hra;
-  zastavCas();
-  h.casMs += CAS_PRIDAVOK * 1000;                           // prídavok za zahraný ťah
-  h.zostava += CAS_PRIDAVOK * 1000;
-  const pred = { wk: h.p.wk, bk: h.p.bk, p: h.p.p };
-  const r = U.remizove(pred);
-  const jedine = r.pocet === 1 && r.vsetkych > 1 && !r.tahy[0].berie;
-  h.tahyHraca++;
-  h.posledny = { z: t.z, na: t.na };
-
-  if (t.berie) {                                            // pešiak zobratý – remíza
-    pridajPolotah('b', zapisCierneho(t), true, {});
-    h.p = { wk: pred.wk, bk: t.na, p: -1 };
-    h.dovod = 'pesiak';
-    ukonci('remiza');
-    return;
-  }
-  const po = E.poTahuCierneho(pred, t);
-  if (E.vyhraZa(po) > 0) {                                  // po tomto ťahu biely vyhrá
-    pridajPolotah('b', zapisCierneho(t), true, { chyba: true });
-    h.p = po;
-    h.dovod = 'prehra';
-    h.ukazka = { p: pred, zle: { z: t.z, na: t.na }, dobre: r.tahy.map(x => ({ z: x.z, na: x.na })) };
-    ukonci('chyba');
-    return;
-  }
-  pridajPolotah('b', zapisCierneho(t), true, { jedine: jedine });
-  h.p = po;
-  h.strana = 'w';
-  h.videne.add(U.kluc(po, 'w'));
-  if (h.tahyHraca >= U.STROP_REMIZA) { h.dovod = 'strop'; ukonci('remiza'); return; }
-  h.naTahu = 'pocitac';
-  stav('');
-  kresli();
-  setTimeout(() => tahPocitaca(h), PAUZA_POCITACA);
-}
-
-// zoznam ťahov bez opakovania (premena na dámu a vežu je jeden ťah)
-function jedinecne(tahy) {
-  const out = [];
-  for (const t of tahy) if (!out.some(x => x.z === t.z && x.na === t.na)) out.push({ z: t.z, na: t.na, kto: t.kto, premena: t.premena });
-  return out;
 }
 
 /* --- ťah počítača --- */
 function tahPocitaca(h) {
   if (hra !== h || h.koniec) return;
-  if (h.uloha.hrac === 'w') {                               // počítač bráni čiernym kráľom
-    const o = U.obrana(h.p, Math.random);
-    if (!o) { h.dovod = 'pat'; ukonci('chyba'); return; }   // (nenastane – pat sa zachytí pri ťahu hráča)
-    pridajPolotah('b', zapisCierneho(o), false, {});
-    h.posledny = { z: o.z, na: o.na };
-    h.p = E.poTahuCierneho(h.p, o);
-    h.strana = 'w';
-  } else {                                                  // počítač útočí bielymi
-    const u = U.utok(h.p, h.videne, Math.random);
-    if (!u) { h.dovod = 'pat-biely'; ukonci('remiza'); return; }     // biely nemá ťah
-    const t = u.tah;
-    h.posledny = { z: t.z, na: t.na };
-    if (t.premena) {                                        // premena, ktorá nevyhráva
-      const vysl = E.poPremene(h.p, t.na, t.premena);
-      pridajPolotah('w', zapisBieleho(h.p, t, t.premena, vysl), false, {});
-      h.nova = { pole: t.na, fig: t.premena };
-      h.p = { wk: h.p.wk, bk: h.p.bk, p: -1 };
-      h.dovod = 'premena-' + vysl;
-      ukonci('remiza');
-      return;
-    }
-    pridajPolotah('w', zapisBieleho(h.p, t, '', ''), false, {});
-    h.p = E.poTahuBieleho(h.p, t);
-    h.strana = 'b';
-    h.videne.add(U.kluc(h.p, 'b'));
-    h.bezSkusky = u.skuska ? 0 : h.bezSkusky + 1;
-    if (!E.tahyCierneho(h.p).length) { h.dovod = 'pat'; ukonci('remiza'); return; }
-    if (h.bezSkusky >= U.BEZ_SKUSKY) { h.dovod = 'udrzane'; ukonci('remiza'); return; }
+  const K = M();
+  const r = K.pocitacovTah(h, Math.random);
+  if (r.polotah) h.polotahy.push(r.polotah);
+  if (r.posledny) h.posledny = r.posledny;
+  h.p = r.p;
+  if (r.polotah) {
+    h.strana = h.strana === 'w' ? 'b' : 'w';
+    h.videne.add(K.klucPozicie(h.p, h.strana));
   }
+  if (r.skuska !== undefined) h.bezSkusky = r.skuska ? 0 : h.bezSkusky + 1;
+  if (r.koniec) { h.dovod = r.dovod || ''; ukonci(r.koniec); return; }
+  if (h.uloha.typ === 'remiza' && h.bezSkusky >= K.BEZ_SKUSKY) { h.dovod = 'udrzane'; ukonci('remiza'); return; }
   h.naTahu = 'hrac';
   kresli();
   spustiCas();
@@ -1389,14 +2293,20 @@ $('g-vzdat').addEventListener('click', () => {
 
 /* =========================================================
    Koniec úlohy
-   koniec: premena | remiza (úspech)  ·  chyba | hodnotenie | tahy | cas | vzdal | odchod (neúspech)
+   koniec: premena | zisk | mat | remiza (úspech)
+           chyba | hodnotenie | tahy | cas | vzdal | odchod (neúspech)
    ========================================================= */
-const zoznamTahov = (tahy, biely) => tahy.map(t =>
-  biely ? (t.kto === 'K' ? 'K' + nazovPola(t.na) : nazovPola(t.na) + (t.premena ? SK[t.premena] : '')) : 'K' + nazovPola(t.na)).join(', ');
+const USPECH = ['premena', 'zisk', 'mat', 'remiza'];
+function zoznamTahov(h, tahy) {
+  const K = M(), texty = [];
+  for (const t of tahy) { const x = K.popisTahu(t, h.uloha.hrac); if (!texty.includes(x)) texty.push(x); }
+  return texty;
+}
 
 function ukonci(koniec) {
   const h = hra;
   if (!h || h.koniec) return;
+  const K = M();
   zastavCas();
   h.koniec = koniec;
   h.faza = 'koniec';
@@ -1405,7 +2315,7 @@ function ukonci(koniec) {
   zrusTahanie();
   $('premena').hidden = true;
   $('hodnotenie').hidden = true;
-  const uspech = koniec === 'premena' || koniec === 'remiza';
+  const uspech = USPECH.includes(koniec);
   const u = h.uloha;
   const cas = mmss(h.casMs - Math.max(0, h.zostava));
 
@@ -1413,7 +2323,7 @@ function ukonci(koniec) {
   // odpoveď databázy a tá platí (napr. keď hráč trénuje na dvoch zariadeniach).
   let novoZvladnute = false;
   if (!h.opakovanie) {
-    const z = postup('kpk', h.stupen);
+    const z = postup(h.koncovka, h.stupen);
     z.pokusy++;
     if (uspech) {
       z.uspechy++; z.seria++;
@@ -1425,57 +2335,33 @@ function ukonci(koniec) {
 
   const v = $('v-verdikt');
   v.className = 'verdict ' + (uspech ? 'ok' : 'bad');
-  let text = '';
-  const spravne = h.ukazka && h.ukazka.dobre.length
-    ? ' Správne bolo ' + zoznamTahov(h.ukazka.dobre, u.hrac === 'w') + (h.ukazka.dobre.length > 1 ? ' (ktorýkoľvek z nich).' : '.') +
-      ' Na šachovnici je pozícia pred chybou: červenou tvoj ťah, zelenou správny.'
-    : '';
-  if (koniec === 'premena') {
-    v.textContent = '✓ Vyhraté!';
-    text = `Pešiak je bezpečne premenený ${h.tahyHraca}. ťahom za ${cas}. Najkratšia cesta bola ${tahov(u.najkratsi)}. Zvyšok je mat ${h.nova.fig === 'Q' ? 'dámou' : 'vežou'}.`;
-  } else if (koniec === 'remiza') {
-    v.textContent = '✓ Remíza udržaná';
-    text = {
-      pesiak: 'Zobral si pešiaka – samotný kráľ už vyhrať nemôže.',
-      pat: 'Pat – nemáš žiadny ťah a nie si v šachu.',
-      'pat-biely': 'Pat – biely nemá žiadny ťah.',
-      udrzane: 'Súper ťa už nemá čím preskúšať a pozícia je stále remízová.',
-      strop: 'Remízu si udržal dosť dlho – súper to vzdáva.',
-      'premena-berie': 'Biely premenil pešiaka, ale novú figúru mu kráľ hneď zoberie.',
-      'premena-pat': 'Biely premenil pešiaka, ale je z toho pat.',
-      'premena-slaba': 'Biely premenil pešiaka na ľahkú figúru, a tou sa mat dať nedá.',
-      'premena-vyhra': ''
-    }[h.dovod] || 'Pozícia je remízová.';
-    text += ` Čas ${cas}.`;
-  } else if (koniec === 'chyba' && u.typ === 'vyhra') {
-    v.textContent = 'Výhra je preč';
-    text = ({
-      pat: 'Po tvojom ťahu je to pat – čierny kráľ nemá ťah a nie je v šachu.',
-      pesiak: 'Po tvojom ťahu čierny kráľ zoberie pešiaka.',
-      remiza: 'Po tvojom ťahu už čierny remízu udrží.',
-      berie: 'Novú figúru ti kráľ hneď zoberie.',
-      slaba: 'Kráľom a ľahkou figúrou sa mat dať nedá.'
-    }[h.dovod] || 'Po tvojom ťahu je to remíza.') + spravne;
-  } else if (koniec === 'chyba') {
-    v.textContent = 'Tento ťah prehráva';
-    text = 'Po tvojom ťahu biely vyhrá.' + spravne;
+  let verdikt = '', text = '';
+  if (USPECH.includes(koniec) || koniec === 'chyba') {
+    const s = K.sprava(h, cas);
+    verdikt = s.verdikt; text = s.text;
+    if (koniec === 'chyba' && h.ukazka && h.ukazka.dobre.length) {
+      const zoz = zoznamTahov(h, h.ukazka.dobre);
+      text += ' Správne bolo ' + zoz.join(', ') + (zoz.length > 1 ? ' (ktorýkoľvek z nich).' : '.') +
+              ' Na šachovnici je pozícia pred chybou: červenou tvoj ťah, zelenou správny.';
+    }
   } else if (koniec === 'hodnotenie') {
-    v.textContent = 'Nesprávne hodnotenie';
+    verdikt = 'Nesprávne hodnotenie';
     text = (u.typ === 'vyhra' ? 'Biely v tejto pozícii vyhrá.' : 'Táto pozícia je remízová.') +
            ' Skús si ju zahrať cez „Skúsiť túto pozíciu znova“.';
   } else if (koniec === 'tahy') {
-    v.textContent = 'Limit ťahov vyčerpaný';
-    text = `Výhru si nepustil, ale na premenu si mal ${tahov(h.limit)} a najkratšia cesta je ${tahov(u.najkratsi)}.`;
+    verdikt = 'Limit ťahov vyčerpaný';
+    text = `Výhru si nepustil, ale na ${K.ciel} si mal ${tahov(h.limit)} a najkratšia cesta je ${tahov(u.najkratsi)}.`;
   } else if (koniec === 'cas') {
-    v.textContent = 'Čas vypršal';
+    verdikt = 'Čas vypršal';
     text = `Na začiatku si mal ${mmss(CAS_START * 1000 + (h.stupen === 2 && !h.opakovanie ? SEKUND_NA_HODNOTENIE * 1000 : 0))} a za každý ťah ${CAS_PRIDAVOK} sekúnd navyše.`;
   } else if (koniec === 'odchod') {
-    v.textContent = 'Úloha ukončená';
+    verdikt = 'Úloha ukončená';
     text = 'Odišiel si zo stránky uprostred úlohy. Počíta sa to ako neúspech.';
   } else {
-    v.textContent = 'Úloha ukončená';
-    text = u.typ === 'vyhra' ? `Pozícia bola vyhraná, najkratšia cesta k premene je ${tahov(u.najkratsi)}.` : 'Pozícia bola remízová.';
+    verdikt = 'Úloha ukončená';
+    text = u.typ === 'vyhra' ? `Pozícia bola vyhraná, ${K.cesta} je ${tahov(u.najkratsi)}.` : 'Pozícia bola remízová.';
   }
+  v.textContent = verdikt;
   $('v-text').textContent = text;
   kresliSeriu(h);
   $('v-ulozenie').hidden = true;
@@ -1483,7 +2369,7 @@ function ukonci(koniec) {
   const maJedine = h.polotahy.some(t => t.jedine), maZdr = h.polotahy.some(t => t.zdrzanie > 0);
   $('v-legenda').hidden = !(maJedine || maZdr);
   $('v-legenda').textContent = (maJedine ? 'Zelený výkričník znamená, že to bol jediný ťah, ktorý výsledok držal. ' : '') +
-    (maZdr ? 'Číslo pri ťahu hovorí, o koľko ťahov si ním premenu oddialil.' : '');
+    (maZdr ? `Číslo pri ťahu hovorí, o koľko ťahov si ním ${K.ciel} oddialil.` : '');
   $('v-pgn').hidden = !h.polotahy.length;
   vzdatReset();
   $('g-vzdat').hidden = true;
@@ -1493,7 +2379,7 @@ function ukonci(koniec) {
   if (h.orient !== u.hrac && (h.ukazka || h.polotahy.length)) { h.orient = u.hrac; postavSachovnicu(h.orient); }
   kresli();
   if (koniec !== 'odchod') zvuk(uspech ? 'win' : 'loss');
-  if (novoZvladnute) { h.oznamene = true; toast(`${KONCOVKY.kpk.nazov}: ${STUPNE[h.stupen].nazov} zvládnutý!`); }
+  if (novoZvladnute) { h.oznamene = true; toast(`${K.nazov}: ${STUPNE[h.stupen].nazov} zvládnutý!`); }
   $('v-tlacidla').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   if (!h.opakovanie) {
@@ -1525,7 +2411,7 @@ function kresliSeriu(h) {
     s.textContent = 'Opakovanie tej istej pozície – do série sa nepočíta.';
     return;
   }
-  const z = postup('kpk', h.stupen);
+  const z = postup(h.koncovka, h.stupen);
   const n = Math.min(z.seria, POSTUP);
   const bodky = '<span class="dots">' + Array.from({ length: POSTUP }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') + '</span>';
   s.className = 'seria' + (z.zvladnute ? ' hotovo' : '');
@@ -1550,40 +2436,25 @@ function zapisPartie(h) {
   return out;
 }
 
-function fenUlohy(u) {
-  let out = '';
-  for (let rad = 7; rad >= 0; rad--) {
-    let prazdne = 0;
-    for (let stlpec = 0; stlpec < 8; stlpec++) {
-      const s = stlpec + 8 * rad;
-      const z = s === u.p.wk ? 'K' : s === u.p.bk ? 'k' : s === u.p.p ? 'P' : '';
-      if (!z) { prazdne++; continue; }
-      if (prazdne) { out += prazdne; prazdne = 0; }
-      out += z;
-    }
-    if (prazdne) out += prazdne;
-    if (rad) out += '/';
-  }
-  return out + ' ' + u.naTahu + ' - - 0 1';
-}
 function pgn(h) {
-  const u = h.uloha, d = new Date();
+  const u = h.uloha, K = M(), d = new Date();
   const datum = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
-  const koniec = { premena: 'pešiak bezpečne premenený', remiza: 'remíza udržaná', chyba: 'chyba hráča',
+  const koniec = { premena: 'pešiak bezpečne premenený', zisk: h.dovod === 'nutena-premena' ? 'čierny musel premeniť, biely vyhrá' : 'pešiak získaný',
+                   mat: 'mat', remiza: 'remíza udržaná', chyba: 'chyba hráča',
                    hodnotenie: 'nesprávne hodnotenie', tahy: 'limit ťahov vyčerpaný', cas: 'čas vypršal', vzdal: 'ukončené hráčom',
                    odchod: 'odchod zo stránky' }[h.koniec] || '';
   let tahy = '', cislo = 1;
   h.polotahy.forEach((t, i) => {
     let x = t.en + (t.hrac && t.jedine ? '!' : '') + (t.hrac && t.chyba ? '?' : '');
     if (t.hrac && t.jedine) x += ' {jediný ťah}';
-    if (t.hrac && t.chyba) x += ' {chyba' + (h.ukazka && h.ukazka.dobre.length ? ', správne ' + zoznamTahov(h.ukazka.dobre, u.hrac === 'w') : '') + '}';
-    if (t.zdrzanie > 0) x += ` {premena oddialená o ${tahov(t.zdrzanie)}}`;
+    if (t.hrac && t.chyba) x += ' {chyba' + (h.ukazka && h.ukazka.dobre.length ? ', správne ' + zoznamTahov(h, h.ukazka.dobre).join(', ') : '') + '}';
+    if (t.zdrzanie > 0) x += ` {${K.oddialenie} o ${tahov(t.zdrzanie)}}`;
     if (t.strana === 'w') tahy += `${cislo}. ${x} `;
     else { tahy += (i === 0 ? `${cislo}... ` : '') + x + ' '; cislo++; }
   });
   const uloha = u.typ === 'vyhra' ? 'biely vyhrá' : 'remíza';
-  return `[Event "Základné koncovky – K + P proti K, ${STUPNE[h.stupen].nazov}"]\n[Site "sachovytrening.eu"]\n[Date "${datum}"]\n` +
-    `[White "${u.hrac === 'w' ? 'Hráč' : 'Počítač'}"]\n[Black "${u.hrac === 'b' ? 'Hráč' : 'Počítač'}"]\n[Result "*"]\n[SetUp "1"]\n[FEN "${fenUlohy(u)}"]\n\n` +
+  return `[Event "Základné koncovky – ${K.pgnNazov}, ${STUPNE[h.stupen].nazov}"]\n[Site "sachovytrening.eu"]\n[Date "${datum}"]\n` +
+    `[White "${u.hrac === 'w' ? 'Hráč' : 'Počítač'}"]\n[Black "${u.hrac === 'b' ? 'Hráč' : 'Počítač'}"]\n[Result "*"]\n[SetUp "1"]\n[FEN "${K.fen(u)}"]\n\n` +
     `{Správne hodnotenie: ${uloha}. Hráč má ${u.hrac === 'w' ? 'bieleho' : 'čierneho'}. Koniec: ${koniec}.} ${tahy}*\n`;
 }
 
@@ -1603,8 +2474,8 @@ async function skopiruj(text) {
   }
 }
 
-$('v-dalsia').addEventListener('click', () => { if (hra) novaHra(hra.stupen, null); });
-$('v-znova').addEventListener('click', () => { if (hra) novaHra(hra.stupen, hra.uloha); });
+$('v-dalsia').addEventListener('click', () => { if (hra) novaHra(hra.koncovka, hra.stupen, null); });
+$('v-znova').addEventListener('click', () => { if (hra) novaHra(hra.koncovka, hra.stupen, hra.uloha); });
 $('v-vyber').addEventListener('click', naVyber);
 $('v-ulozit').addEventListener('click', async () => {
   const h = hra;
@@ -1661,9 +2532,11 @@ async function init() {
   // Postup zo skúšobnej verzie (z 29. 11. 2026) sa držal v prehliadači – už netreba.
   try { localStorage.removeItem('koncovky-postup-' + (sessionStorage.getItem('user_id') || 'neznamy')); } catch (e) {}
   kresliVyber();
-  // Riešenia sa vypýtajú hneď, aby prvá pozícia nečakala. Keby sa to
-  // nepodarilo, skúsi sa to znova pri výbere koncovky.
-  nacitajTabulku().catch(e => console.warn('Riešenia sa zatiaľ nenačítali:', e));
+  // Riešenia sa vypýtajú hneď (po jednom), aby prvá pozícia nečakala. Keby sa
+  // to nepodarilo, skúsi sa to znova pri výbere koncovky.
+  for (const k of Object.keys(KONCOVKY)) {
+    try { await nacitajTabulku(k); } catch (e) { console.warn('Riešenia ' + k + ' sa zatiaľ nenačítali:', e); }
+  }
 }
 init();
 </script>
