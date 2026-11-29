@@ -13,11 +13,32 @@
 //  Do cache sa ukladajú LEN vlastné súbory stránky (rovnaká adresa) a len
 //  požiadavky typu GET. Dotazy do Supabase sa neukladajú nikdy — obsahujú
 //  osobné údaje a musia byť vždy aktuálne.
+//
+//  ZÁPISY IDÚ MIMO SERVICE WORKERA (úprava 28. 11. 2026).  Keď hráč stránku
+//  opúšťa uprostred úlohy (F5, odkaz, tlačidlo Späť), stránka ešte pošle
+//  zápis o neúspechu. Kým všetky požiadavky prechádzali cez service worker,
+//  tento posledný zápis sa v prehliadači Chrome takmer vždy stratil: do
+//  training_log nepribudlo nič a hráč sa pomocou F5 vyhol strate ELO.
+//  Pravidlá v časti „install“ preto prehliadaču vopred povedia, že zápisy
+//  (POST, PATCH, PUT, DELETE) má posielať rovno na sieť. Service worker ich
+//  aj doteraz len prepúšťal, takže sa nič iné nemení.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const CACHE = 'sachovytrening-v1';
 
 self.addEventListener('install', event => {
+  // Zápisy rovno na sieť, mimo service workera (vysvetlenie je v hlavičke).
+  // Prehliadače, ktoré tieto pravidlá nepoznajú, časť preskočia a správajú
+  // sa ako doteraz. Názvy metód musia byť VEĽKÝMI písmenami — pravidlo
+  // s 'patch' napísaným malými na skutočné zápisy PATCH neplatí.
+  if (event.addRoutes) {
+    try {
+      const pravidla = ['POST', 'PATCH', 'PUT', 'DELETE'].map(metoda => (
+        { condition: { requestMethod: metoda }, source: 'network' }
+      ));
+      Promise.resolve(event.addRoutes(pravidla)).catch(() => {});
+    } catch (e) { /* pravidlá sa nepodarilo nastaviť — service worker funguje ďalej */ }
+  }
   self.skipWaiting();          // nová verzia sa ujme hneď, nečaká na zatvorenie
 });
 
