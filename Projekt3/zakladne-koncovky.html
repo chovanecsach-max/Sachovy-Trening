@@ -198,6 +198,19 @@
   .mode small{display:block}
   .tcard.nacitava .tstav:not(.tcaka){display:none}
   .tcaka{color:var(--muted);font-weight:600}
+  /* --- vzorové postupy (šachovnica a komentár majú štýly spoločné s matovaním) --- */
+  .vzory-k{font-weight:700;font-size:15px;margin:14px 0 0;display:flex;align-items:center;gap:8px}
+  .vzory-k img{height:24px;width:24px;margin:0 -5px}
+  .vzory-k span{display:inline-flex;flex:0 0 auto;background:var(--accent-soft);border-radius:8px;padding:2px 7px}
+  .vzory .vzory-b{margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+  .vzory .vzor-btn{justify-content:flex-start;text-align:left;gap:4px;font-size:14px;padding:8px 9px}
+  .vzor-btn .typ{flex:0 0 auto;min-width:54px;text-align:center}
+  .vz-titul small{display:block;margin-bottom:2px}
+  .vz-titul .typ{margin:0 0 0 8px;vertical-align:2px}
+  .vz-dalsie{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+  .vz-dalsie button{border:1px solid var(--line);background:var(--card);color:var(--accent);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+  .vz-dalsie button.aktual{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default}
+  .vz-dalsie button:not(.aktual):hover{border-color:var(--accent2)}
   /* na úzkom displeji ide stav karty (séria / zvládnuté) pod text, aby sa karta zmestila */
   @media (max-width:480px){
     .tcard{flex-wrap:wrap;row-gap:2px}
@@ -246,6 +259,7 @@
     <div class="mode" id="stupne"></div>
     <p class="rules" id="rules"></p>
     <div class="types" id="types"></div>
+    <div class="vzory" id="vzory" hidden></div>
   </section>
 
   <!-- ===== HRA ===== -->
@@ -288,7 +302,37 @@
       <div class="odkazy">
         <button class="link" id="v-znova">Skúsiť túto pozíciu znova (nepočíta sa)</button>
         <button class="link" id="v-pgn">Skopírovať partiu (PGN)</button>
+        <button class="link" id="v-vzor">Pozrieť vzorový postup</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== VZOROVÝ POSTUP ===== -->
+  <section id="scr-vzor" hidden>
+    <div class="vz-titul"><small id="vz-koncovka"></small>Vzorový postup · <b id="vz-nazov"></b><span id="vz-typ"></span></div>
+    <div class="vz-dalsie" id="vz-dalsie"></div>
+    <div class="board-wrap vz">
+      <div class="board vz-board" id="vz-board"></div>
+    </div>
+    <p class="vz-klietka" id="vz-klietka"></p>
+    <div class="vz-nav">
+      <button class="secondary" id="vz-zac" title="Na začiatok">⏮</button>
+      <button class="secondary" id="vz-spat">◀ Späť</button>
+      <button class="primary" id="vz-dalej">Ďalej ▶</button>
+    </div>
+    <div class="vz-krok" id="vz-krok" aria-live="polite">
+      <div class="vz-tah" id="vz-tah"></div>
+      <p id="vz-text"></p>
+      <p class="vz-zaver" id="vz-zaver" hidden></p>
+    </div>
+    <details class="vz-zaklad" id="vz-zaklad">
+      <summary>Základ postupu</summary>
+      <ol id="vz-pravidla"></ol>
+    </details>
+    <div class="partia" id="vz-partia"></div>
+    <div class="row">
+      <button class="primary" id="vz-skus">Zahrať si túto pozíciu</button>
+      <button class="secondary" id="vz-vyber">Späť na výber</button>
     </div>
   </section>
 </div>
@@ -1856,6 +1900,11 @@ const Rozbal = (function () {
 //    sprava(hra, cas)                 — text na konci úlohy
 //    stropSkusok (nepovinné)          — po koľkých rozhodujúcich miestach sa
 //                                       úloha na remízu uzná (podľa stupňa)
+//    zoZadania(k), platna(p, naTahu), najkratsia(p)
+//                                     — pozícia zo zadaného rozloženia figúr
+//                                       (vzorové postupy): k = { K, k, P | p, Q, R }
+//                                       sú polia figúr; najkratsia = za koľko
+//                                       ťahov biely najskôr dosiahne cieľ (0 = nevyhrá)
 //
 //  Ťah hráča aj počítača vracia { p, polotah, posledny, koniec, dovod, ukazka, skuska }:
 //    p        — pozícia po ťahu
@@ -1880,6 +1929,21 @@ const KoncPomoc = (function () {
     remizaVseobecne: {
       udrzane: 'Súper ťa už nemá čím preskúšať a pozícia je stále remízová.',
       strop: 'Remízu si udržal dosť dlho – súper to vzdáva.'
+    },
+    // Z FEN urobí { kusy: { pole: 'wK' | 'bP' | … }, podla: { 'K': pole, 'p': pole, … }, naTahu }
+    zFen: fen => {
+      const kusy = {}, podla = {};
+      let rad = 7, stlpec = 0;
+      for (const z of String(fen).split(' ')[0]) {
+        if (z === '/') { rad--; stlpec = 0; }
+        else if (z >= '1' && z <= '8') stlpec += Number(z);
+        else {
+          const s = stlpec + 8 * rad;
+          kusy[s] = (z === z.toUpperCase() ? 'w' : 'b') + z.toUpperCase();
+          podla[z] = s; stlpec++;
+        }
+      }
+      return { kusy: kusy, podla: podla, naTahu: String(fen).split(' ')[1] === 'b' ? 'b' : 'w' };
     },
     // FEN zadania z rozloženia { pole: 'K' | 'k' | 'P' | … }
     fen: (kusy, naTahu) => {
@@ -1947,6 +2011,9 @@ const PravidlaKpk = (function (E, U, P) {
     nahodnaUloha: (stupen, nahoda) => U.nahodnaUloha(stupen, nahoda),
     klucPozicie: (p, naTahu) => U.kluc(p, naTahu),
     kopia: p => ({ wk: p.wk, bk: p.bk, p: p.p, nova: p.nova || null }),
+    zoZadania: k => ({ wk: k.K, bk: k.k, p: k.P, nova: null }),
+    platna: (p, naTahu) => E.platna(p, naTahu),
+    najkratsia: p => E.vyhraZa(p),
 
     figury(p) {
       const out = [{ pole: p.wk, fig: 'wK' }, { pole: p.bk, fig: 'bK' }];
@@ -2118,6 +2185,9 @@ const PravidlaKqkp = (function (E, U, P) {
     nahodnaUloha: (stupen, nahoda) => U.nahodnaUloha(stupen, nahoda),
     klucPozicie: (p, naTahu) => U.kluc(p, naTahu),
     kopia: p => ({ wk: p.wk, wq: p.wq, bk: p.bk, p: p.p, nova: p.nova || null }),
+    zoZadania: k => ({ wk: k.K, wq: k.Q, bk: k.k, p: k.p, nova: null }),
+    platna: (p, naTahu) => E.platna(p, naTahu),
+    najkratsia: p => E.vyhraZa(p),
 
     figury(p) {
       const out = [{ pole: p.wk, fig: 'wK' }, { pole: p.bk, fig: 'bK' }];
@@ -2301,6 +2371,9 @@ const PravidlaKrkp = (function (E, U, P) {
     nahodnaUloha: (stupen, nahoda) => U.nahodnaUloha(stupen, nahoda),
     klucPozicie: (p, naTahu) => U.kluc(p, naTahu),
     kopia: p => ({ wk: p.wk, wr: p.wr, bk: p.bk, p: p.p, nova: p.nova || null }),
+    zoZadania: k => ({ wk: k.K, wr: k.R, bk: k.k, p: k.p, nova: null }),
+    platna: (p, naTahu) => E.platna(p, naTahu),
+    najkratsia: p => E.vyhraZa(p),
 
     figury(p) {
       const out = [{ pole: p.wk, fig: 'wK' }, { pole: p.bk, fig: 'bK' }];
@@ -2434,6 +2507,319 @@ const PravidlaKrkp = (function (E, U, P) {
     }
   };
 })(KrkpEngine, KrkpUlohy, KoncPomoc);
+</script>
+
+<script>
+/* =========================================================================
+   VZOROVÉ POSTUPY k základným koncovkám
+   Ukážková partia s komentárom ku každej téme. Hráč si ju prechádza ťah po
+   ťahu (výber → Vzorové postupy). Každý ťah je overený v riešeniach koncovky.
+
+   Jeden postup:
+     id        – značka postupu
+     koncovka  – ku ktorej koncovke patrí ('kpk' | 'kqkp' | 'krkp')
+     typ       – 'vyhra' (ukážka výhry bielymi) alebo 'remiza' (ukážka obrany čiernymi)
+     nazov     – nadpis
+     fen       – štartovacia pozícia
+     uvod      – text k štartovacej pozícii
+     tahy      – zoznam [ťah, komentár, značky]; ťahy sa striedajú od strany,
+                 ktorá je na ťahu vo fen. Ťah slovenskou notáciou (K, D, V, S, J).
+                 Značky (nepovinné): znac = zelené krúžky, zle = červené krížiky,
+                 tien = oranžové polia; pole 'e4' alebo obdĺžnik 'c4-g8'
+     uvodZnac, uvodZle, uvodTien – značky k štartovacej pozícii
+     legenda   – čo znamenajú oranžové polia (ak ich postup používa)
+     zaver     – „Zapamätaj si“ na konci
+     zaklad    – očíslované pravidlá („Základ postupu“)
+   ========================================================================= */
+const VZORY = [
+
+  /* ───────────────── KRÁĽ A PEŠIAK PROTI KRÁĽOVI ───────────────── */
+  {
+    id: 'kpk-vyhra', koncovka: 'kpk', typ: 'vyhra', nazov: 'Kráľ pred pešiaka',
+    fen: '8/8/4k3/8/4K3/8/4P3/8 w - - 0 1',
+    uvod: 'Sám pešiak sa do dámy nedostane – čierny kráľ mu stojí v ceste. Pomôcť musí biely kráľ: ide <b>pred pešiaka</b> a robí mu cestu. Králi teraz stoja oproti sebe a medzi nimi je jedno pole. Tomu sa hovorí <b>opozícia</b>: kto je v nej na ťahu, musí ustúpiť.',
+    tahy: [
+      ['e3', 'Na ťahu je biely, ustúpiť by teda musel on. Má však v zálohe ťah pešiakom. Králi stoja ďalej oproti sebe, ale na ťahu je už čierny – <b>opozíciu má biely</b>. Zelené krúžky sú <b>kľúčové polia</b> pešiaka e3: keď na niektoré z nich biely kráľ stúpi, pešiaka do dámy dovedie.', { znac: ['d5', 'e5', 'f5'] }],
+      ['Kd6', 'Čierny musí uhnúť. Ide doľava a stráži polia d5 a e5.', { znac: ['d5', 'e5', 'f5'] }],
+      ['Kf5', 'Čierny uhol na jednu stranu – biely kráľ ide <b>šikmo dopredu na druhú</b>. Stojí na kľúčovom poli.'],
+      ['Ke7', 'Čierny kráľ sa vracia pred pešiaka.'],
+      ['Ke5', 'Znova <b>opozícia</b> a na ťahu je čierny. Toto je jediný ťah, ktorý vyhráva. Pešiakom dopredu (3. e4?) by biely opozíciu stratil: po 3… Kf7 by bol na ťahu on a bola by to remíza.', { zle: ['e4'] }],
+      ['Kd7', 'Čierny zase musí uhnúť.'],
+      ['Kf6', 'A biely zase šikmo dopredu na druhú stranu.'],
+      ['Ke8', 'Čierny kráľ stráži pole premeny e8.'],
+      ['Ke6', 'Biely kráľ stojí <b>na 6. rade pred svojím pešiakom</b>. Túto pozíciu si zapamätaj: je vyhraná vždy, nech je na ťahu ktokoľvek.'],
+      ['Kd8', 'Čierny uhne.'],
+      ['e4', 'Až teraz ide pešiak – kráľ mu cestu pripravil.'],
+      ['Ke8', 'Čierny sa vracia pred pešiaka.'],
+      ['e5', 'Pešiak ide za svojím kráľom.'],
+      ['Kd8', 'Čierny je na ťahu a zase musí uhnúť.'],
+      ['Kf7', 'Biely kráľ ide na druhú stranu a stráži polia e7 a e8. Pešiaka už nič nezastaví.', { znac: ['e6', 'e7', 'e8'] }],
+      ['Kd7', 'Čierny kráľ sa na pešiaka už len pozerá.'],
+      ['e6+', 'Pešiak ide dopredu so šachom.'],
+      ['Kd8', 'Na pole e8 sa čierny kráľ nedostane.'],
+      ['e7+', 'Ešte jeden krok.'],
+      ['Kd7', 'Čierny kráľ nemá ako zasiahnuť.'],
+      ['e8D+', 'Pešiak sa premenil na dámu. Zvyšok je mat dámou.']
+    ],
+    zaver: 'Kráľ ide pred pešiaka – opozícia – čierny uhne a ty ideš šikmo dopredu na druhú stranu – kráľ na 6. rade pred pešiakom vyhráva – pešiak ide až nakoniec.',
+    zaklad: [
+      'Dopredu ide najprv <b>kráľ</b>, pešiak ostáva vzadu. Kráľ pešiakovi robí cestu.',
+      '<b>Opozícia</b>: králi stoja oproti sebe a medzi nimi je jedno pole. Kto je na ťahu, musí ustúpiť – snaž sa, aby to bol súper.',
+      'Keď čierny kráľ uhne na jednu stranu, tvoj kráľ ide <b>šikmo dopredu na druhú</b>.',
+      'Kráľ na 6. rade pred vlastným pešiakom vyhráva vždy (okrem krajného pešiaka).',
+      'Ťah pešiakom si nechaj <b>v zálohe</b> – hodí sa, keď potrebuješ, aby bol na ťahu súper.'
+    ]
+  },
+  {
+    id: 'kpk-obrana', koncovka: 'kpk', typ: 'remiza', nazov: 'Obrana: rovno dozadu',
+    fen: '8/8/4k3/8/3KP3/8/8/8 w - - 0 1',
+    uvod: 'Brániš sa samotným kráľom. Základ je jednoduchý: kráľ patrí <b>pred pešiaka</b>. Kým sa odtiaľ nedáš vytlačiť, pešiak neprejde.',
+    tahy: [
+      ['e5', 'Biely postúpil pešiakom.'],
+      ['Ke7', 'Ustúp <b>rovno dozadu</b> – ostaň na stĺpci pešiaka.'],
+      ['Kd5', 'Biely kráľ ide dopredu vedľa pešiaka.'],
+      ['Kd7', 'Postav sa mu <b>oproti</b> – to je opozícia. Na ťahu je biely a kráľom ďalej nemôže. Je to jediný ťah, ktorý drží remízu.'],
+      ['e6+', 'Biely postúpi pešiakom so šachom.'],
+      ['Ke7', 'Kráľ sa vráti pred pešiaka.'],
+      ['Ke5', 'Biely kráľ pešiaka kryje. Teraz pozor – príde najdôležitejší ťah celej obrany.'],
+      ['Ke8', '<b>Rovno dozadu!</b> Na d8 ani na f8 nie: biely kráľ by sa postavil oproti (Kd6 alebo Kf6) a pešiak by prešiel.', { zle: ['d8', 'f8'] }],
+      ['Kd6', 'Biely kráľ ide dopredu.'],
+      ['Kd8', 'A ty sa zase postavíš <b>oproti nemu</b>. Keby išiel na f6, postavíš sa na f8.'],
+      ['e7+', 'Pešiak prišiel na 7. rad <b>so šachom</b>.'],
+      ['Ke8', 'Kráľ ide pred pešiaka.'],
+      ['Ke6', 'Biely musí pešiaka brániť – a je to <b>pat</b>: čierny nemá žiadny ťah a nie je v šachu. Remíza.']
+    ],
+    zaver: 'Kráľ pred pešiaka – ustupuj rovno dozadu – keď biely kráľ vykročí, postav sa oproti nemu. Pešiak, ktorý príde na 7. rad so šachom, už nevyhrá.',
+    zaklad: [
+      'Kráľ patrí <b>pred pešiaka</b>.',
+      'Keď treba ustúpiť, ustúp <b>rovno dozadu</b> – po stĺpci pešiaka.',
+      'Keď biely kráľ vykročí dopredu vedľa pešiaka, postav sa <b>oproti nemu</b> (opozícia).',
+      'Pešiak na 7. rade <b>so šachom</b> = remíza. Bez šachu by vyhral.'
+    ]
+  },
+  {
+    id: 'kpk-stvorec', koncovka: 'kpk', typ: 'remiza', nazov: 'Pravidlo štvorca',
+    fen: 'K7/8/8/8/6P1/1k6/8/8 b - - 0 1',
+    legenda: 'štvorec pešiaka',
+    uvod: 'Biely kráľ je ďaleko a pešiakovi nepomôže. Pešiak beží sám – stihne ho čierny kráľ dobehnúť? Netreba počítať ťahy, stačí si predstaviť <b>štvorec</b>: jeho strana vedie od pešiaka po pole premeny (g4–g8). Oranžové polia ukazujú štvorec pešiaka g4.',
+    uvodTien: ['c4-g8'],
+    tahy: [
+      ['Kc4', 'Čierny je na ťahu a <b>vstúpi do štvorca</b>. Kto je v štvorci, pešiaka dobehne. Je to jediný ťah – inde by kráľ ostal vonku.', { tien: ['c4-g8'] }],
+      ['g5', 'Pešiak postúpil a štvorec sa zmenšil (g5–g8).', { tien: ['d5-g8'] }],
+      ['Kd5', 'Kráľ ide <b>šikmo</b> a je zase v štvorci.', { tien: ['d5-g8'] }],
+      ['g6', 'Štvorec je znova menší.', { tien: ['e6-g8'] }],
+      ['Ke6', 'Kráľ drží krok.', { tien: ['e6-g8'] }],
+      ['g7', 'Pešiak je krok od premeny.', { tien: ['f7-g8'] }],
+      ['Kf7', 'Kráľ je pri pešiakovi.', { tien: ['f7-g8'] }],
+      ['g8D+', 'Pešiak sa premení, ale…'],
+      ['Kxg8', '…kráľ novú dámu hneď zoberie. Remíza.']
+    ],
+    zaver: 'Predstav si štvorec od pešiaka po pole premeny. Kráľ v štvorci – alebo taký, čo doň svojím ťahom vstúpi – pešiaka dobehne. Kráľ mimo štvorca nie.',
+    zaklad: [
+      'Jedna strana štvorca vedie <b>od pešiaka po pole premeny</b>. Štvorec sa otvára smerom ku kráľovi.',
+      'Kráľ <b>v štvorci</b> pešiaka dobehne. Kráľ mimo štvorca nie.',
+      'Záleží na tom, <b>kto je na ťahu</b>: keby tu bol na ťahu biely, pešiak postúpi, štvorec sa zmenší a kráľ ostane vonku.',
+      'Pešiak na 2. rade môže ísť o dve polia – štvorec rátaj, akoby stál už na 3. rade.',
+      'Pravidlo platí, len keď pešiakovi nepomáha jeho kráľ.'
+    ]
+  },
+  {
+    id: 'kpk-krajny', koncovka: 'kpk', typ: 'remiza', nazov: 'Krajný pešiak',
+    fen: '8/3k4/1K6/P7/8/8/8/8 b - - 0 1',
+    uvod: 'Pešiak na kraji šachovnice (stĺpec a alebo h) je pre obrancu najľahší. Stačí dostať kráľa <b>do rohu</b>, v ktorom sa pešiak premieňa.',
+    tahy: [
+      ['Kc8', 'Kráľ beží k rohu a8. Jediný ťah – inak by biely kráľ postúpil na b7, roh zavrel a pešiak by prešiel.'],
+      ['a6', 'Pešiak ide dopredu.'],
+      ['Kb8', 'Kráľ je pri rohu.'],
+      ['a7+', 'Pešiak dáva šach.'],
+      ['Ka8', '<b>Do rohu!</b> Na c8 nie – pešiak by sa premenil.', { zle: ['c8'] }],
+      ['Ka6', 'Biely chce pešiaka udržať – a je to <b>pat</b>. Pri pešiakovi v strede by biely kráľ čierneho obišiel z druhej strany. Tu to nejde: za okrajom šachovnice už polia nie sú.']
+    ],
+    zaver: 'Proti krajnému pešiakovi bež kráľom do rohu, kde sa pešiak premieňa. Odtiaľ ťa súper nevytlačí.',
+    zaklad: [
+      'Krajný pešiak (stĺpec a alebo h) vyhráva najťažšie zo všetkých.',
+      'Bež kráľom <b>do rohu</b>, kde sa pešiak premieňa. Keď tam si, je to remíza.',
+      'V rohu už len chodíš medzi dvoma poľami – skončí to <b>patom</b>.',
+      'Remízu drží aj to, keď bieleho kráľa <b>zavrieš pred jeho pešiakom</b> na kraji: tvoj kráľ stojí na c7 alebo c8 a nepustí ho von.'
+    ]
+  },
+
+  /* ───────────── DÁMA PROTI PEŠIAKOVI NA PREDPOSLEDNOM RADE ───────────── */
+  {
+    id: 'kqkp-schody', koncovka: 'kqkp', typ: 'vyhra', nazov: 'Dáma sa blíži šachmi',
+    fen: '8/8/8/1K6/4Q3/8/3kp3/8 w - - 0 1',
+    uvod: 'Pešiak je krok od premeny a biely kráľ je ďaleko. Sama dáma pešiaka nezoberie – bráni ho kráľ. Treba priviesť bieleho kráľa, lenže na to nie je čas: čierny hrozí premenou. Riešenie: dáma donúti čierneho kráľa, aby si stúpil <b>pred vlastného pešiaka</b>. Vtedy sa pešiak premeniť nemôže a biely získa jeden voľný ťah.',
+    tahy: [
+      ['Dd4+', 'Dáma sa <b>šachom priblíži</b>.'],
+      ['Kc2', 'Kráľ ostáva pri pešiakovi a chce ho premeniť.'],
+      ['De3', 'Dáma si sadne tesne k pešiakovi a <b>napadne ho</b>. Pešiaka teraz nikto nebráni.'],
+      ['Kd1', 'Kráľ sa vráti pešiaka brániť. Znova hrozí premena.'],
+      ['Dd3+', 'Šach. Kráľ má jediné pole, z ktorého pešiaka ubráni: e1.'],
+      ['Ke1', 'Čierny kráľ stojí <b>pred svojím pešiakom</b>. Pešiak teraz nemôže ísť dopredu.'],
+      ['Kc4', '<b>Voľný ťah!</b> Biely kráľ urobí krok k pešiakovi.'],
+      ['Kf2', 'Kráľ vyšiel spred pešiaka a znova hrozí premenou. Všetko sa zopakuje – len z druhej strany.'],
+      ['Dd2', 'Pešiak je <b>vo väzbe</b>: stojí medzi dámou a svojím kráľom, takže sa nesmie pohnúť.'],
+      ['Kf1', 'Kráľ z väzby vyjde a zase hrozí premenou.'],
+      ['Df4+', 'Šach – dáma sa zase blíži.'],
+      ['Kg2', 'Kráľ sa drží pri pešiakovi.'],
+      ['De3', 'Dáma znova tesne k pešiakovi, ako na začiatku.'],
+      ['Kf1', 'Pešiaka treba brániť.'],
+      ['Df3+', 'Šach a kráľ musí znova pred pešiaka.'],
+      ['Ke1', 'Pešiak zase stojí.'],
+      ['Kd3', 'Druhý voľný ťah. Biely kráľ je pri pešiakovi.'],
+      ['Kd1', 'Jediný ťah čierneho.'],
+      ['Dxe2+', 'Pešiak je získaný. Zvyšok je mat dámou.']
+    ],
+    zaver: 'Dáma sa šachmi priblíži k pešiakovi – kráľ musí pred pešiaka – biely kráľ urobí krok – a znova. Takto dáma vyhrá proti pešiakovi na stĺpcoch b, d, e a g.',
+    zaklad: [
+      'Dáma sa <b>šachmi a napadnutím pešiaka</b> priblíži až tesne k nemu.',
+      'Cieľ: donútiť čierneho kráľa, aby si stúpil <b>pred vlastného pešiaka</b>.',
+      'Vtedy pešiak stojí – biely kráľ urobí <b>jeden krok bližšie</b>.',
+      'Čierny kráľ vyjde spred pešiaka a hrozí premenou – dáma všetko zopakuje.',
+      'Keď je biely kráľ pri pešiakovi, pešiaka získa alebo dá mat.',
+      'Pozor: proti <b>krajnému</b> (a, h) a <b>strelcovému</b> (c, f) pešiakovi to takto nejde – čierny má pat. Pozri ďalšie dva postupy.'
+    ]
+  },
+  {
+    id: 'kqkp-strelcovy', koncovka: 'kqkp', typ: 'remiza', nazov: 'Strelcový pešiak: pat',
+    fen: '8/8/8/5K2/3Q4/8/2p5/1k6 w - - 0 1',
+    uvod: 'Pešiak na stĺpci c alebo f sa volá strelcový. Proti dáme má zvláštnu obranu: čierny kráľ nepôjde pred pešiaka, ale schová sa <b>do rohu</b>. Biely kráľ je ďaleko.',
+    tahy: [
+      ['Db4+', 'Dáma začne šachom, ako proti každému pešiakovi.'],
+      ['Ka2', 'Kráľ ide k rohu. Na c1, pred pešiaka, nie – biely kráľ by získal voľný ťah.', { zle: ['c1'] }],
+      ['Dc3', 'Dáma napadla pešiaka. Nikto ho nebráni.'],
+      ['Kb1', 'Kráľ pešiaka bráni. Jediný ťah.'],
+      ['Db3+', 'Šach. Pri inom pešiakovi by teraz kráľ musel pred pešiaka…'],
+      ['Ka1', '…ale tu ide <b>do rohu</b> a pešiaka nechá bez obrany.', { zle: ['c1'] }],
+      ['Dxc2', 'Dáma pešiaka zobrala – a je to <b>pat</b>: čierny kráľ nemá ťah a nie je v šachu. Keby dáma pešiaka nezobrala, čierny ho premení. Biely kráľ sa priblížiť nestihne – remíza.']
+    ],
+    zaver: 'So strelcovým pešiakom nechoď kráľom pred pešiaka. Choď do rohu – keď dáma pešiaka zoberie, je pat.',
+    zaklad: [
+      'Strelcový pešiak = pešiak na stĺpci <b>c</b> alebo <b>f</b>.',
+      'Po šachu dámou nechoď kráľom pred pešiaka – choď <b>do rohu</b>.',
+      'Dáma pešiaka zobrať môže, ale je z toho <b>pat</b>.',
+      'Platí to, keď je biely kráľ ďaleko. Keď je blízko, môže biely vyhrať aj tak – to treba vypočítať.'
+    ]
+  },
+  {
+    id: 'kqkp-krajny', koncovka: 'kqkp', typ: 'remiza', nazov: 'Krajný pešiak: pat',
+    fen: '8/8/8/5K2/3Q4/8/p7/1k6 w - - 0 1',
+    uvod: 'Aj pešiak na kraji šachovnice (stĺpec a alebo h) sa proti dáme zachráni patom. Čierny kráľ pôjde <b>pred pešiaka do rohu</b> – a biely zistí, že voľný ťah nemá.',
+    tahy: [
+      ['Db4+', 'Dáma sa blíži šachom.'],
+      ['Kc2', 'Kráľ ostáva pri pešiakovi.'],
+      ['Da3', 'Dáma napadla pešiaka. Nikto ho nebráni.'],
+      ['Kb1', 'Kráľ sa vracia brániť pešiaka. Jediný ťah.'],
+      ['Db3+', 'Šach – a kráľ musí pred pešiaka, tak ako proti pešiakovi v strede.'],
+      ['Ka1', 'Kráľ je v rohu pred svojím pešiakom. Pri inom pešiakovi by teraz biely priblížil kráľa…'],
+      ['Kf4', '…lenže tu je to <b>pat</b>! Čierny kráľ nemá kam ísť a pešiak stojí. Biely by musel dámou odísť – potom čierny kráľ z rohu vyjde a zase hrozí premenou. Voľný ťah pre bieleho kráľa neexistuje – remíza.']
+    ],
+    zaver: 'S krajným pešiakom choď kráľom do rohu pred pešiaka. Biely nemôže priblížiť kráľa, lebo by bol pat.',
+    zaklad: [
+      'Krajný pešiak = pešiak na stĺpci <b>a</b> alebo <b>h</b>.',
+      'Po šachu dámou choď kráľom <b>do rohu pred pešiaka</b>.',
+      'Biely nemá voľný ťah pre kráľa – každý pokojný ťah dáva <b>pat</b>.',
+      'Platí to, keď je biely kráľ ďaleko. Keď je blízko, vie dať mat – to treba vypočítať.'
+    ]
+  },
+
+  /* ───────────────────── VEŽA PROTI PEŠIAKOVI ───────────────────── */
+  {
+    id: 'krkp-odrezanie', koncovka: 'krkp', typ: 'vyhra', nazov: 'Odrezanie kráľa',
+    fen: '7K/8/3k4/8/3p4/8/8/R7 w - - 0 1',
+    legenda: 'rad, ktorý stráži veža',
+    uvod: 'Biely kráľ je ďaleko. Pešiak s pomocou svojho kráľa by došiel až na prvý rad a biely by zaň musel dať vežu. Čierny kráľ však stojí <b>za</b> svojím pešiakom – a to veža využije.',
+    tahy: [
+      ['Va5', 'Veža <b>odreže kráľa</b>: stráži celý 5. rad a čierny kráľ sa cezeň k pešiakovi nedostane. Je to jediný ťah, ktorý vyhráva.', { tien: ['b5-h5'] }],
+      ['d3', 'Pešiak ide sám, bez kráľa. Keby čierny čakal, príde biely kráľ a pešiaka získa tiež.', { tien: ['b5-h5'] }],
+      ['Va3', 'Veža pešiaka napadne <b>zboku</b>. Čierny kráľ je ďaleko a nebráni ho.'],
+      ['d2', 'Pešiak ujde o krok…'],
+      ['Vd3+', '…ale veža ide so šachom <b>za pešiaka</b>.'],
+      ['Ke5', 'Kráľ musí zo šachu a pešiaka neubráni.'],
+      ['Vxd2', 'Pešiak je získaný. Zvyšok je mat vežou.']
+    ],
+    zaver: 'Keď čierny kráľ stojí za svojím pešiakom, odrež ho vežou po rade. Pešiak bez kráľa padne.',
+    zaklad: [
+      'Pozri, kde je čierny kráľ. Ak stojí <b>za pešiakom</b> (pešiak je pred ním), dá sa odrezať.',
+      'Veža sa postaví na rad <b>medzi kráľa a pešiaka</b>. Kráľ cez napadnutý rad neprejde.',
+      'Pešiak bez kráľa: veža ho napadne zboku alebo zozadu a zoberie.',
+      'Ak pešiak stojí a čaká, príde biely kráľ a spolu s vežou ho získa.'
+    ]
+  },
+  {
+    id: 'krkp-navrat', koncovka: 'krkp', typ: 'vyhra', nazov: 'Návrat kráľa',
+    fen: '3R4/2K5/8/8/2kp4/8/8/8 w - - 0 1',
+    uvod: 'Veža stojí za pešiakom a stráži ho – kam pešiak pôjde, tam naňho veža vidí. Sama ho však nezoberie, bráni ho kráľ. Musí sa vrátiť <b>biely kráľ</b>. Otázka je, kadiaľ.',
+    tahy: [
+      ['Kd6', 'Kráľ ide <b>po druhej strane pešiaka</b>, než stojí čierny kráľ. Cez c6 by to nešlo: čierny kráľ by mu stál v ceste a pešiak by ušiel. Jediný ťah, ktorý vyhráva.', { zle: ['c6'] }],
+      ['Kc3', 'Čierny kráľ robí pešiakovi miesto.'],
+      ['Kd5', 'Biely kráľ sa blíži.'],
+      ['d3', 'Pešiak ide dopredu.'],
+      ['Ke4', 'Kráľ pešiaka <b>obchádza</b>. Zase jediný ťah, ktorý vyhráva.'],
+      ['d2', 'Pešiak je krok od premeny. Premeniť sa však zatiaľ nemôže – veža by novú dámu hneď zobrala.'],
+      ['Ke3', 'Biely kráľ je pri pešiakovi.'],
+      ['Kc2', 'Čierny kráľ pešiaka bráni a stráži pole d1.'],
+      ['Ke2', 'Na pešiaka útočia <b>dvaja</b> (kráľ a veža), bráni ho <b>jeden</b>. Premena nepomôže – novú dámu veža zoberie.'],
+      ['Kc3', 'Čierny už nemá čo vymyslieť.'],
+      ['Vxd2', 'Pešiak je získaný. Zvyšok je mat vežou.']
+    ],
+    zaver: 'Veža stráži pešiaka zozadu, kráľ sa vracia tou stranou, kde mu čierny kráľ nestojí v ceste. Keď na pešiaka útočia kráľ aj veža, pešiak padne.',
+    zaklad: [
+      'Veža patrí <b>za pešiaka</b> (alebo na 1. rad pred neho) – stráži ho, nech ide kamkoľvek.',
+      'Kráľ sa <b>vracia k pešiakovi</b>. Bez kráľa veža pešiaka nezíska.',
+      'Choď tou stranou, kde ti <b>nestojí v ceste čierny kráľ</b>.',
+      'Keď na pešiaka útočia kráľ aj veža a bráni ho len kráľ, pešiak padne.',
+      'Rozhoduje každý ťah – ber najkratšiu cestu.'
+    ]
+  },
+  {
+    id: 'krkp-vceste', koncovka: 'krkp', typ: 'remiza', nazov: 'Kráľ do cesty',
+    fen: '8/8/5K2/3k4/3p4/8/8/R7 b - - 0 1',
+    uvod: 'Teraz sa brániš ty. Veža stráži pešiaka z prvého radu a biely kráľ sa vracia – chce ísť cez f5 a f4. Tvoj kráľ má <b>dve úlohy</b>: pomáhať pešiakovi a <b>nepustiť k nemu bieleho kráľa</b>.',
+    uvodZnac: ['f5', 'f4'],
+    tahy: [
+      ['Ke4', 'Kráľ sa postaví bielemu <b>do cesty</b>: polia f5 a f4 sú zavreté. Biely kráľ musí ísť okľukou a to ho stojí čas. Je to jediný ťah – pešiakom hneď dopredu (1… d3?) by prehralo, biely kráľ by prišiel cez f5.', { zle: ['f5', 'f4'] }],
+      ['Kg5', 'Biely kráľ ide okľukou.'],
+      ['d3', 'Teraz ide pešiak.'],
+      ['Kg4', 'Biely kráľ sa blíži.'],
+      ['d2', 'Pešiak je krok od premeny – na pole d1 však vidí veža.'],
+      ['Kg3', 'Biely kráľ chce ísť na f2, k pešiakovi.', { znac: ['f2'] }],
+      ['Ke3', 'Znova <b>do cesty</b>: kráľ stráži pole f2 a zároveň bráni pešiaka. Jediný ťah.', { zle: ['f2'] }],
+      ['Va3+', 'Veža skúša šachy.'],
+      ['Ke2', 'Kráľ ide k poľu premeny.'],
+      ['Va2', 'Pešiak je <b>vo väzbe</b> – stojí medzi vežou a kráľom.'],
+      ['Ke1', 'Kráľ z väzby vyjde. Hrozí premena na dámu.'],
+      ['Vxd2', 'Biely musí dať vežu za pešiaka.'],
+      ['Kxd2', 'Na šachovnici ostali len králi. Remíza.']
+    ],
+    zaver: 'Najprv kráľ do cesty, až potom pešiak. Kráľ pomáha pešiakovi a zároveň nepúšťa bieleho kráľa – na konci musí biely dať vežu za pešiaka.',
+    zaklad: [
+      'Tvoj kráľ <b>pomáha pešiakovi</b> – bez neho pešiak padne.',
+      'Keď sa blíži biely kráľ, postav sa mu <b>do cesty</b>. Okľuka ho stojí čas.',
+      'Až potom ide <b>pešiak</b>.',
+      'Pri poli premeny stoj kráľom tak, aby sa biely kráľ k pešiakovi nedostal.',
+      'Cieľ: biely musí dať <b>vežu za pešiaka</b> – kráľ proti kráľovi je remíza.'
+    ]
+  },
+  {
+    id: 'krkp-jazdec', koncovka: 'krkp', typ: 'remiza', nazov: 'Premena na jazdca',
+    fen: '8/8/R7/8/6K1/6p1/8/5k2 b - - 0 1',
+    uvod: 'Pešiak je dva kroky od premeny, ale biely kráľ aj veža sú blízko. Zachráni ťa nezvyčajná premena.',
+    tahy: [
+      ['g2', 'Pešiak ide dopredu. Jediný ťah – inak ho biely získa.'],
+      ['Kf3', 'Biely kráľ zavrel čierneho na okraji šachovnice a hrozí <b>Va1 mat</b>.', { znac: ['a1'] }],
+      ['g1J+', 'Premena na <b>jazdca</b> – so šachom! Biely nemá čas dať mat, musí uhnúť kráľom. Dáma by prehrala: po 2… g1D príde 3. Va1 mat.']
+    ],
+    zaver: 'Keď po premene na dámu hrozí mat, skús jazdca so šachom. Kráľ s jazdcom pri sebe remízu proti veži udržia.',
+    zaklad: [
+      'Pred premenou sa pozri, čo hrozí. Ak po premene na dámu príde <b>mat</b> (alebo o dámu prídeš), dáma nepomôže.',
+      '<b>Jazdec dáva šach</b> z poľa, z ktorého by ho dáma nedala. Biely stratí čas.',
+      'Jazdca potom drž <b>pri svojom kráľovi</b> – spolu remízu udržia.',
+      'Nefunguje to s <b>krajným pešiakom</b>: jazdec v rohu nemá kam ujsť a stratí sa.'
+    ]
+  }
+];
+// KONIEC VZOROVÝCH POSTUPOV
 </script>
 
 <script>
@@ -2629,6 +3015,7 @@ let stupen = 0;
 function show(name) {
   $('scr-start').hidden = name !== 'start';
   $('scr-game').hidden  = name !== 'game';
+  $('scr-vzor').hidden  = name !== 'vzor';
   document.body.classList.toggle('v-hre', name === 'game');
   window.scrollTo(0, 0);
 }
@@ -2746,7 +3133,8 @@ function zacniHru() {
   const ciel = u.typ === 'vyhra'
     ? `<span class="typ vyhra">Vyhraj</span>Hráš bielymi · ${K.cesta}: <b>${tahov(u.najkratsi)}</b>`
     : `<span class="typ remiza">Udrž remízu</span>${K.hracText.b.charAt(0).toUpperCase() + K.hracText.b.slice(1)}`;
-  $('g-uloha').innerHTML = ciel + (h.opakovanie ? ' · <i>opakovanie, nepočíta sa</i>' : '');
+  $('g-uloha').innerHTML = ciel + (u.zoVzoru ? ' · <i>pozícia zo vzorového postupu, nepočíta sa</i>'
+                                   : h.opakovanie ? ' · <i>opakovanie, nepočíta sa</i>' : '');
   if (u.naTahu === u.hrac) {
     h.naTahu = 'hrac';
     stav('Si na ťahu – ' + K.hracText[u.hrac] + '.');
@@ -2996,7 +3384,8 @@ function tahHraca(t, fig) {
   if (h.uloha.typ === 'remiza') {
     // Pri niektorých koncovkách vie počítač hráča skúšať stále znova; úloha
     // sa uzná, keď hráč prešiel toľko rozhodujúcich miest, koľko sľubuje stupeň.
-    const strop = K.stropSkusok ? K.stropSkusok[h.stupen] : 0;
+    // (pozícia zo vzorového postupu sa hrá celá, nech je zvolený ktorýkoľvek stupeň)
+    const strop = K.stropSkusok && !h.uloha.zoVzoru ? K.stropSkusok[h.stupen] : 0;
     if (strop && h.polotahy.filter(x => x.hrac && x.jedine).length >= strop) { h.dovod = 'udrzane'; ukonci('remiza'); return; }
     if (h.tahyHraca >= K.STROP_REMIZA) { h.dovod = 'strop'; ukonci('remiza'); return; }
   }
@@ -3174,7 +3563,8 @@ function kresliSeriu(h) {
   const s = $('v-seria');
   if (h.opakovanie) {
     s.className = 'seria';
-    s.textContent = 'Opakovanie tej istej pozície – do série sa nepočíta.';
+    s.textContent = h.uloha.zoVzoru ? 'Pozícia zo vzorového postupu – do série sa nepočíta.'
+                                    : 'Opakovanie tej istej pozície – do série sa nepočíta.';
     return;
   }
   const z = postup(h.koncovka, h.stupen);
@@ -3264,6 +3654,249 @@ function naVyber() {
 }
 
 /* =========================================================
+   Vzorové postupy
+   Ukážková partia ku každej téme, ktorá sa prechádza ťah po ťahu – ako pri
+   prehrávaní partie: jedno ťuknutie na „Ďalej“ = jeden ťah a komentár k nemu.
+   Ťahy a texty sú v nastaveniach (VZORY). Na prehrávanie netreba riešenia
+   z databázy; tie sa načítajú, až keď si hráč chce pozíciu zahrať.
+   Prezeranie postupu sa nikam nezapisuje.
+   ========================================================= */
+const cisloPola = t => 'abcdefgh'.indexOf(t.charAt(0)) + 8 * (Number(t.charAt(1)) - 1);
+const VZ_FIG = { K: 'K', D: 'Q', V: 'R', S: 'B', J: 'N' };
+const vzorPodla = id => VZORY.find(v => v.id === id);
+
+// Značky: 'e4' je jedno pole, 'c4-g8' celý obdĺžnik medzi dvoma rohmi
+function poliaZnaciek(znacky) {
+  const out = [];
+  for (const x of znacky || []) {
+    const rohy = x.split('-');
+    const a = cisloPola(rohy[0]), b = cisloPola(rohy[1] || rohy[0]);
+    if (!(a >= 0 && a <= 63 && b >= 0 && b <= 63)) throw new Error('neznáme pole ' + x);
+    for (let rad = Math.min(a >> 3, b >> 3); rad <= Math.max(a >> 3, b >> 3); rad++)
+      for (let stlpec = Math.min(a & 7, b & 7); stlpec <= Math.max(a & 7, b & 7); stlpec++) out.push(stlpec + 8 * rad);
+  }
+  return out;
+}
+
+// Zahrá ťah zapísaný slovenskou notáciou (Ke4, e4, Dd3+, Kxc2, g1J+ …).
+// kusy = { pole: 'wK' | 'bP' | … }. Každá strana má od každej figúry najviac jednu.
+function vzorTah(kusy, strana, zapis) {
+  const m = zapis.replace(/[+#]$/, '').match(/^([KDVSJ])?([a-h])?(x)?([a-h][1-8])([DVSJ])?$/);
+  if (!m) throw new Error('nerozumiem ťahu ' + zapis);
+  const na = cisloPola(m[4]);
+  const hladam = strana + (m[1] ? VZ_FIG[m[1]] : 'P');
+  const stlpec = m[1] ? -1 : (m[2] ? 'abcdefgh'.indexOf(m[2]) : na & 7);
+  let z = -1;
+  for (const s in kusy) if (kusy[s] === hladam && (stlpec < 0 || (Number(s) & 7) === stlpec)) z = Number(s);
+  if (z < 0) throw new Error('ťah ' + zapis + ': taká figúra na šachovnici nie je');
+  if (!!m[3] !== !!kusy[na]) throw new Error('ťah ' + zapis + ': nesedí branie');
+  const nove = Object.assign({}, kusy);
+  delete nove[z];
+  nove[na] = m[5] ? strana + VZ_FIG[m[5]] : kusy[z];
+  return { kusy: nove, z: z, na: na };
+}
+
+// Z nastavení urobí zoznam snímok (rozloženie + ťah + komentár + značky).
+// Snímka 0 je štartovacia pozícia. Pri chybe v ťahoch vyhodí výnimku s popisom.
+const vzorPripravene = {};
+function pripravVzor(id) {
+  if (vzorPripravene[id]) return vzorPripravene[id];
+  const v = vzorPodla(id);
+  const start = KoncPomoc.zFen(v.fen);
+  let kusy = start.kusy, strana = start.naTahu, cislo = 1;
+  const snimky = [{ krok: 0, strana: '', kusy: kusy, tah: null, zapis: '', text: v.uvod || '', sach: -1,
+                    znac: poliaZnaciek(v.uvodZnac), zle: poliaZnaciek(v.uvodZle), tien: poliaZnaciek(v.uvodTien) }];
+  for (const [zapis, text, znacky] of v.tahy) {
+    const r = vzorTah(kusy, strana, zapis);
+    kusy = r.kusy;
+    const druha = strana === 'w' ? 'b' : 'w';
+    let sach = -1;
+    if (/[+#]$/.test(zapis)) for (const s in kusy) if (kusy[s] === druha + 'K') sach = Number(s);
+    const zn = znacky || {};
+    snimky.push({ krok: cislo, strana: strana, kusy: kusy, tah: { z: r.z, na: r.na }, zapis: zapis, text: text || '', sach: sach,
+                  znac: poliaZnaciek(zn.znac), zle: poliaZnaciek(zn.zle), tien: poliaZnaciek(zn.tien) });
+    if (strana === 'b') cislo++;
+    strana = druha;
+  }
+  return (vzorPripravene[id] = { id: id, start: start, snimky: snimky, tahov: snimky[snimky.length - 1].krok });
+}
+
+// Zoznam postupov na výbere, po koncovkách
+function kresliVzory() {
+  const stitok = v => `<span class="typ ${v.typ}">${v.typ === 'vyhra' ? 'výhra' : 'remíza'}</span>`;
+  $('vzory').innerHTML =
+    '<div class="vzory-h"><b>Vzorové postupy</b><br>Nevieš, ako na to? Pozri si ukážku s vysvetlením, ťah po ťahu.</div>' +
+    Object.entries(KONCOVKY).map(([k, m]) => {
+      const moje = VZORY.filter(v => v.koncovka === k);
+      if (!moje.length) return '';
+      return `<div class="vzory-k"><span>${m.ikony.map(f => `<img src="img/Pieces/${f}.svg" alt="">`).join('')}</span>${m.nazov}</div>` +
+        '<div class="vzory-b">' + moje.map(v => `<button class="vzor-btn" data-vzor="${v.id}">${stitok(v)}${v.nazov}</button>`).join('') + '</div>';
+    }).join('');
+  $('vzory').hidden = false;
+}
+
+// vzor = práve otvorený postup: id, data (z pripravVzor), i = číslo snímky
+let vzor = null;
+let vzPolicka = [];
+// Šachovnica postupu: pri obrane (hrá sa čiernymi) sú dole čierne figúry, ako v úlohe
+function postavVzorovuSachovnicu(orient) {
+  const el = $('vz-board');
+  el.innerHTML = '';
+  vzPolicka = [];
+  for (let i = 0; i < 64; i++) {
+    const riadok = i >> 3, stlp = i & 7;
+    const rad = orient === 'w' ? 7 - riadok : riadok;
+    const stlpec = orient === 'w' ? stlp : 7 - stlp;
+    const s = stlpec + 8 * rad;
+    const biele = ((stlpec + rad) & 1) === 1;
+    const d = document.createElement('div');
+    d.className = 'sqr ' + (biele ? 'l' : 'd');
+    d.dataset.pole = s;
+    const farba = biele ? 'var(--dark)' : 'var(--light)';
+    if (stlp === 0)   d.insertAdjacentHTML('beforeend', `<span class="cr" style="color:${farba}">${rad + 1}</span>`);
+    if (riadok === 7) d.insertAdjacentHTML('beforeend', `<span class="cf" style="color:${farba}">${'abcdefgh'[stlpec]}</span>`);
+    el.appendChild(d);
+    vzPolicka[s] = d;
+  }
+}
+
+function otvorVzor(id) {
+  let data;
+  try {
+    data = pripravVzor(id);
+  } catch (e) {
+    console.error('Vzorový postup (' + id + ') má chybu:', e);
+    toast('Vzorový postup sa nepodarilo pripraviť.');
+    return;
+  }
+  const v = vzorPodla(id);
+  clearInterval(casovac); casovac = null;
+  hra = null;
+  vzor = { id: id, data: data, i: 0 };
+  $('vz-koncovka').textContent = KONCOVKY[v.koncovka].nazov;
+  $('vz-nazov').textContent = v.nazov;
+  $('vz-typ').innerHTML = v.typ === 'vyhra' ? '<span class="typ vyhra">ukážka výhry</span>' : '<span class="typ remiza">ukážka obrany</span>';
+  $('vz-dalsie').innerHTML = VZORY.filter(x => x.koncovka === v.koncovka)
+    .map(x => `<button data-vzor="${x.id}"${x.id === id ? ' class="aktual" disabled' : ''}>${x.nazov}</button>`).join('');
+  $('vz-pravidla').innerHTML = v.zaklad.map(x => `<li>${x}</li>`).join('');
+  postavVzorovuSachovnicu(v.typ === 'vyhra' ? 'w' : 'b');
+  show('vzor');
+  kresliVzor();
+}
+
+function kresliVzor() {
+  const o = vzor;
+  if (!o) return;
+  const v = vzorPodla(o.id), sn = o.data.snimky[o.i];
+  for (let s = 0; s < 64; s++) {
+    const d = vzPolicka[s];
+    const f = sn.kusy[s] || '';
+    let img = d.querySelector('img');
+    if (f) {
+      if (!img) { img = document.createElement('img'); img.draggable = false; d.appendChild(img); }
+      if (img.alt !== f) { img.src = 'img/Pieces/' + f + '.svg'; img.alt = f; }
+    } else if (img) {
+      img.remove();
+    }
+    d.classList.toggle('klietka', sn.tien.indexOf(s) >= 0);
+    d.classList.toggle('t-z', !!sn.tah && sn.tah.z === s);
+    d.classList.toggle('t-na', !!sn.tah && sn.tah.na === s);
+    d.classList.toggle('sach', sn.sach === s);
+    d.classList.toggle('zle', sn.zle.indexOf(s) >= 0);
+    d.classList.toggle('znac', sn.znac.indexOf(s) >= 0);
+  }
+  const posledna = o.i === o.data.snimky.length - 1;
+  const maTien = sn.tien.length > 0 && !!v.legenda;
+  $('vz-klietka').textContent = maTien ? 'Oranžové polia: ' + v.legenda : '';
+  $('vz-klietka').classList.toggle('bez', !maTien);
+  $('vz-tah').innerHTML = !sn.krok ? 'Štartovacia pozícia – na ťahu je ' + (o.data.start.naTahu === 'w' ? 'biely' : 'čierny')
+    : `Ťah ${sn.krok} z ${o.data.tahov} · ${sn.strana === 'w' ? 'biely' : 'čierny'}: <b>${sn.krok}. ${sn.strana === 'b' ? '… ' : ''}${sn.zapis}</b>`;
+  $('vz-text').innerHTML = sn.text;
+  $('vz-krok').classList.toggle('pozor', sn.zle.length > 0);
+  $('vz-zaver').innerHTML = posledna ? '<b>Zapamätaj si:</b> ' + v.zaver : '';
+  $('vz-zaver').hidden = !posledna;
+  $('vz-zaklad').open = o.i === 0 || posledna;
+  $('vz-zac').disabled = $('vz-spat').disabled = o.i === 0;
+  $('vz-dalej').disabled = posledna;
+  $('vz-dalej').textContent = o.i === 0 ? 'Ukáž postup ▶' : 'Ďalej ▶';
+  let zapis = '', otvorene = false;
+  o.data.snimky.forEach((x, i) => {
+    if (!x.krok) return;
+    const tah = `<span class="p${i === o.i ? ' aktual' : ''}" data-i="${i}">${x.zapis}</span>`;
+    if (x.strana === 'w') { zapis += `<span class="t"><span class="c">${x.krok}.</span> ${tah}`; otvorene = true; }
+    else {
+      zapis += otvorene ? ' ' + tah : `<span class="t"><span class="c">${x.krok}. …</span> ${tah}`;
+      zapis += '</span> '; otvorene = false;
+    }
+  });
+  $('vz-partia').innerHTML = zapis + (otvorene ? '</span>' : '');
+}
+
+// Skok na snímku i (0 = štartovacia pozícia)
+function vzorNa(i) {
+  const o = vzor;
+  if (!o) return;
+  o.i = Math.max(0, Math.min(o.data.snimky.length - 1, i));
+  kresliVzor();
+}
+
+$('vz-dalej').addEventListener('click', () => { if (vzor) vzorNa(vzor.i + 1); });
+$('vz-spat').addEventListener('click', () => { if (vzor) vzorNa(vzor.i - 1); });
+$('vz-zac').addEventListener('click', () => vzorNa(0));
+$('vz-partia').addEventListener('click', e => {
+  const x = e.target.closest('[data-i]');
+  if (x) vzorNa(Number(x.dataset.i));
+});
+document.addEventListener('keydown', e => {
+  if (!vzor || $('scr-vzor').hidden) return;
+  if (e.key === 'ArrowRight') { vzorNa(vzor.i + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { vzorNa(vzor.i - 1); e.preventDefault(); }
+});
+$('vz-vyber').addEventListener('click', () => { vzor = null; naVyber(); });
+$('vz-dalsie').addEventListener('click', e => {
+  const b = e.target.closest('[data-vzor]');
+  if (b && !b.disabled) otvorVzor(b.dataset.vzor);
+});
+$('vzory').addEventListener('click', e => {
+  const b = e.target.closest('[data-vzor]');
+  if (b) otvorVzor(b.dataset.vzor);
+});
+
+// Zahrať si štartovaciu pozíciu postupu proti počítaču – nepočíta sa do série
+// a nikam sa nezapisuje (rovnako ako „Skúsiť túto pozíciu znova“). Na to už
+// treba riešenia koncovky z databázy.
+$('vz-skus').addEventListener('click', async () => {
+  const o = vzor;
+  if (!o) return;
+  const v = vzorPodla(o.id), K = KONCOVKY[v.koncovka], b = $('vz-skus');
+  b.disabled = true;
+  try {
+    await nacitajTabulku(v.koncovka);
+  } catch (err) {
+    b.disabled = false;
+    toast('Riešenia sa nepodarilo načítať z databázy. Skús to znova.');
+    console.error(err);
+    return;
+  }
+  b.disabled = false;
+  if (vzor !== o || $('scr-vzor').hidden) return;
+  const p = K.zoZadania(o.data.start.podla), naTahu = o.data.start.naTahu;
+  const najkratsi = v.typ === 'vyhra' && naTahu === 'w' && K.platna(p, naTahu) ? K.najkratsia(p) : 0;
+  if (!K.platna(p, naTahu) || (v.typ === 'vyhra' && !najkratsi)) { toast('Túto pozíciu sa nepodarilo pripraviť.'); return; }
+  vzor = null;
+  novaHra(v.koncovka, stupen, { p: p, naTahu: naTahu, typ: v.typ, hrac: v.typ === 'vyhra' ? 'w' : 'b', najkratsi: najkratsi, zoVzoru: v.id });
+});
+// Vo výsledku pozície: vzorový postup, z ktorého pozícia je, inak prvý postup
+// k tejto koncovke a tomuto typu úlohy
+$('v-vzor').addEventListener('click', () => {
+  if (!hra) return;
+  const u = hra.uloha;
+  const v = (u.zoVzoru && vzorPodla(u.zoVzoru)) || VZORY.find(x => x.koncovka === hra.koncovka && x.typ === u.typ) ||
+            VZORY.find(x => x.koncovka === hra.koncovka);
+  if (v) otvorVzor(v.id);
+});
+
+/* =========================================================
    Spustenie
    Kto stránku vidí, určuje riadok 'koncovky' v tabuľke nastavenia
    (pozri js/technika-pristup.js): 'admin' = len admin a vybraní testeri
@@ -3298,6 +3931,7 @@ async function init() {
   // Postup zo skúšobnej verzie (z 29. 11. 2026) sa držal v prehliadači – už netreba.
   try { localStorage.removeItem('koncovky-postup-' + (sessionStorage.getItem('user_id') || 'neznamy')); } catch (e) {}
   kresliVyber();
+  kresliVzory();
   // Menšie riešenia sa vypýtajú hneď (po jednom), aby prvá pozícia nečakala.
   // Keby sa to nepodarilo, skúsi sa to znova pri výbere koncovky. Veľké
   // riešenia sa načítajú až pri výbere koncovky.
