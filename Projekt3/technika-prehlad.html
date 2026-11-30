@@ -264,12 +264,13 @@ const OBLASTI = {
   },
   konc: {
     titul: 'Prehľad základných koncoviek', ikona: '♙',
-    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, dáma proti pešiakovi na predposlednom rade',
+    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi',
     kluc: 'koncovky', trening: 'Základné koncovky', menoTreningu: 'Základné koncovky',
     stlpecTemy: 'Koncovka',
     temy: [
       { kluc: 'konc-kpk',  nazov: 'Kráľ a pešiak proti kráľovi', kratko: 'K + P proti K' },
-      { kluc: 'konc-kqkp', nazov: 'Dáma proti pešiakovi', kratko: 'D proti P' }
+      { kluc: 'konc-kqkp', nazov: 'Dáma proti pešiakovi', kratko: 'D proti P' },
+      { kluc: 'konc-krkp', nazov: 'Veža proti pešiakovi', kratko: 'V proti P' }
     ],
     ulohy: true,                             // úloha „vyhraj“ alebo „udrž remízu“
     konce: [
@@ -288,7 +289,7 @@ const OBLASTI = {
     legendaDetailu:
       '<b>Úloha</b> – „vyhraj“ (hráč má bielych) alebo „udrž remízu“ (hráč má čiernych). ' +
       '<b>Ťahy</b> – koľko ťahov hráč zahral; pri výhre aj koľko ich mal k dispozícii. ' +
-      '<b>Najkratšia cesta</b> – pri výhre na koľko ťahov sa dalo pri najlepšej obrane premeniť pešiaka (kráľ a pešiak) alebo získať pešiaka (dáma proti pešiakovi). ' +
+      '<b>Najkratšia cesta</b> – pri výhre na koľko ťahov sa dalo pri najlepšej obrane premeniť pešiaka (kráľ a pešiak) alebo získať pešiaka (dáma alebo veža proti pešiakovi). ' +
       '<b>Oddialenie</b> – o koľko ťahov spolu hráč cieľ oddialil nepresnými ťahmi (0 = hral najkratšou cestou). ' +
       '<b>Priebeh</b> – zahrané ťahy; <span class="dobre">!</span> = jediný ťah, ktorý výsledok držal, ' +
       '<span class="zle">?</span> = ťah, ktorý výsledok pokazil. Tlačidlom <b>Ukázať</b> si pozíciu prejdeš ťah po ťahu – otvorí sa tesne pred chybou.'
@@ -535,11 +536,11 @@ function prehraj(fen, zapis) {
   for (const slovo of String(zapis).split(/\s+/)) {
     if (!slovo || /^\d+\.$/.test(slovo) || slovo === '…' || slovo === '...') continue;
     const cisty = slovo.replace(/[+#!?]+$/, '');
-    let m = cisty.match(/^([KD])?(x)?([a-h][1-8])([DVSJ])?$/), z = -1, na, typ, prem = '';
+    let m = cisty.match(/^([KDV])?(x)?([a-h][1-8])([DVSJ])?$/), z = -1, na, typ, prem = '';
     const velke = strana === 'w';
     const hladaj = p => { for (const s in kusy) if (kusy[s] === p) return Number(s); return -1; };
-    if (m && m[1]) {                                    // kráľ alebo dáma
-      typ = m[1] === 'K' ? 'K' : 'Q';
+    if (m && m[1]) {                                    // kráľ, dáma alebo veža
+      typ = m[1] === 'K' ? 'K' : m[1] === 'D' ? 'Q' : 'R';
       na = POLE(m[3]);
       z = hladaj(velke ? typ : typ.toLowerCase());
     } else {
