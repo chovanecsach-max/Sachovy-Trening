@@ -264,13 +264,14 @@ const OBLASTI = {
   },
   konc: {
     titul: 'Prehľad základných koncoviek', ikona: '♙',
-    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi',
+    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi, dáma proti veži',
     kluc: 'koncovky', trening: 'Základné koncovky', menoTreningu: 'Základné koncovky',
     stlpecTemy: 'Koncovka',
     temy: [
       { kluc: 'konc-kpk',  nazov: 'Kráľ a pešiak proti kráľovi', kratko: 'K + P proti K' },
       { kluc: 'konc-kqkp', nazov: 'Dáma proti pešiakovi', kratko: 'D proti P' },
-      { kluc: 'konc-krkp', nazov: 'Veža proti pešiakovi', kratko: 'V proti P' }
+      { kluc: 'konc-krkp', nazov: 'Veža proti pešiakovi', kratko: 'V proti P' },
+      { kluc: 'konc-kqkr', nazov: 'Dáma proti veži', kratko: 'D proti V' }
     ],
     ulohy: true,                             // úloha „vyhraj“ alebo „udrž remízu“
     konce: [
@@ -284,12 +285,12 @@ const OBLASTI = {
     ],
     najkratsi: 'Najkratšia cesta',
     uspech: 'hráč úlohu zvládol (vyhral alebo udržal remízu)',
-    neuspech: 'Neúspech je chybný ťah (prvý ťah, ktorý pokazil výsledok), nesprávne vlastné hodnotenie na 3. stupni, ' +
+    neuspech: 'Neúspech je chybný ťah (prvý ťah, ktorý pokazil výsledok; pri dáme proti veži aj ťah, po ktorom sa veža v limite už získať nedala), nesprávne vlastné hodnotenie na 3. stupni, ' +
               'vyčerpaný limit ťahov, vypršaný čas, ukončenie aj odchod zo stránky uprostred pozície.',
     legendaDetailu:
       '<b>Úloha</b> – „vyhraj“ (hráč má bielych) alebo „udrž remízu“ (hráč má čiernych). ' +
       '<b>Ťahy</b> – koľko ťahov hráč zahral; pri výhre aj koľko ich mal k dispozícii. ' +
-      '<b>Najkratšia cesta</b> – pri výhre na koľko ťahov sa dalo pri najlepšej obrane premeniť pešiaka (kráľ a pešiak) alebo získať pešiaka (dáma alebo veža proti pešiakovi). ' +
+      '<b>Najkratšia cesta</b> – pri výhre na koľko ťahov sa dalo pri najlepšej obrane premeniť pešiaka (kráľ a pešiak), získať pešiaka (dáma alebo veža proti pešiakovi) alebo získať vežu (dáma proti veži). ' +
       '<b>Oddialenie</b> – o koľko ťahov spolu hráč cieľ oddialil nepresnými ťahmi (0 = hral najkratšou cestou). ' +
       '<b>Priebeh</b> – zahrané ťahy; <span class="dobre">!</span> = jediný ťah, ktorý výsledok držal, ' +
       '<span class="zle">?</span> = ťah, ktorý výsledok pokazil. Tlačidlom <b>Ukázať</b> si pozíciu prejdeš ťah po ťahu – otvorí sa tesne pred chybou.'
@@ -299,7 +300,8 @@ const OBL = OBLASTI[new URLSearchParams(location.search).get('oblast') === 'konc
 const TEMY = OBL.temy;
 const STUPNE = [1, 2, 3];
 const nazovTemy = k => (TEMY.find(t => t.kluc === k) || { nazov: k }).nazov;
-const nazovKonca = k => NAZVY_KONCA[k] || k;
+// (pri dáme proti veži je „zisk“ zisk veže)
+const nazovKonca = (k, tema) => k === 'zisk' && tema === 'konc-kqkr' ? 'získal vežu' : (NAZVY_KONCA[k] || k);
 const nazovUlohy = u => u === 'remiza' ? 'udrž remízu' : 'vyhraj';
 document.title = OBL.titul;
 
@@ -484,7 +486,7 @@ function vykresliDetail(d) {
     return `<tr><td class="vlavo">${escapeHtml(kedy(p.kedy))}</td>` +
       `<td class="vlavo">${escapeHtml(tema)}</td><td>${p.stupen}.</td>` +
       (OBL.ulohy ? `<td class="vlavo">${nazovUlohy(p.uloha)}</td>` : '') +
-      `<td class="vlavo ${p.uspech ? 'dobre' : 'zle'}">${escapeHtml(nazovKonca(p.koniec))}</td>` +
+      `<td class="vlavo ${p.uspech ? 'dobre' : 'zle'}">${escapeHtml(nazovKonca(p.koniec, p.tema))}</td>` +
       `<td>${vyhra ? p.tahy + ' / ' + p.limit_tahov : p.tahy}</td>` +
       `<td>${vyhra ? p.najkratsi : '<span class="nic">–</span>'}</td>` +
       `<td>${vyhra ? (p.zdrzanie ? '+' + p.zdrzanie : '0') : '<span class="nic">–</span>'}</td>` +
@@ -627,7 +629,7 @@ function ukazPoziciu(p) {
   $('pNadpis').textContent = nazovTemy(p.tema) + ', ' + p.stupen + '. stupeň';
   $('pInfo').textContent = OBL.ulohy
     ? `Úloha: ${nazovUlohy(p.uloha)} (hráč má ${p.uloha === 'remiza' ? 'čiernych' : 'bielych'}). Na začiatku je na ťahu ${naTahu}. ` +
-      `Koniec: ${nazovKonca(p.koniec)}.`
+      `Koniec: ${nazovKonca(p.koniec, p.tema)}.`
     : 'Biely na ťahu, najkratší mat: ' + p.najkratsi + '. Koniec: ' + nazovKonca(p.koniec) + '.';
   $('pPriebeh').hidden = !tahy.length;
   $('pFen').textContent = p.fen || '';
