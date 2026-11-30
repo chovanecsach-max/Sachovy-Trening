@@ -125,6 +125,48 @@
   .secondary:hover{border-color:var(--accent2)}
   .odkazy{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:6px}
 
+  /* --- vzorové postupy --- */
+  .vzory{margin-top:16px;border:1px dashed var(--accent2);border-radius:14px;padding:12px 14px;background:var(--card)}
+  .vzory-h{font-size:15px;color:var(--muted)}
+  .vzory-h b{color:var(--accent);font-size:16px}
+  .vzory-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .vzor-btn{display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--line);
+            background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:8px 10px;font-weight:700;font-size:15px}
+  .vzor-btn:hover{border-color:var(--accent2)}
+  .vzor-btn span{display:inline-flex;flex:0 0 auto}
+  .vzor-btn img{height:28px;width:28px;margin:0 -5px}
+  .vz-titul{text-align:center;font-size:15px;color:var(--muted);margin-bottom:8px}
+  .vz-titul b{color:var(--accent);font-size:17px}
+  /* šachovnica postupu je menšia, aby sa pod ňu zmestil komentár; dá sa po nej posúvať prstom */
+  .board-wrap.vz{width:min(100%,460px,max(220px,calc(100vh - 330px)))}
+  .board.vz-board{touch-action:auto}
+  .sqr.klietka::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(234,88,12,.32)}
+  .sqr.zle::after{content:"✕";position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;
+                  background:rgba(220,38,38,.6);color:#fff;font-weight:800;font-size:22px;font-size:6cqw;pointer-events:none}
+  .vz-klietka{text-align:center;font-size:13px;color:var(--muted);margin:6px 0 8px;min-height:19px}
+  .vz-klietka::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:rgba(234,88,12,.55);
+                      margin-right:6px;vertical-align:-1px}
+  .vz-nav{display:flex;gap:8px;margin-bottom:12px}
+  .vz-nav button{padding:11px 14px}
+  .vz-nav button:disabled{opacity:.45;cursor:default}
+  .vz-nav .primary{flex:1 1 auto}
+  .vz-krok{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+  .vz-tah{font-size:14px;color:var(--muted);margin-bottom:6px}
+  .vz-tah b{font-family:Consolas,"SF Mono",Menlo,monospace;font-size:17px;color:var(--accent)}
+  .vz-krok p{margin:0 0 8px}
+  .vz-krok p:last-child{margin-bottom:0}
+  .vz-krok p:empty{display:none}
+  .vz-krok.pozor #vz-text b{color:var(--bad)}
+  .vz-zaver{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:9px 12px;font-size:15px}
+  .vz-zaklad{background:var(--accent-soft);border-radius:12px;padding:10px 14px;margin-bottom:12px;color:var(--ink)}
+  .vz-zaklad summary{font-weight:700;color:var(--accent);cursor:pointer}
+  .vz-zaklad ol{margin:8px 0 2px;padding-left:22px}
+  .vz-zaklad li{margin-bottom:6px}
+  #vz-partia .t{margin-right:10px}
+  #vz-partia .p{cursor:pointer;border-radius:6px;padding:1px 4px}
+  #vz-partia .p:hover{background:var(--accent-soft)}
+  #vz-partia .p.aktual{background:var(--accent);color:#fff}
+
   .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:60;background:var(--ok);color:#fff;
          font-weight:700;padding:10px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);
          max-width:calc(100% - 32px);text-align:center}
@@ -146,6 +188,7 @@
     .board{border-width:4px}
     .tcard{padding:12px 12px;gap:10px}
     .uloha{font-size:13px;padding:6px 8px}
+    .vzory-b{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -167,6 +210,7 @@
     <div class="mode" id="stupne"></div>
     <p class="rules" id="rules"></p>
     <div class="types" id="types"></div>
+    <div class="vzory" id="vzory" hidden></div>
   </section>
 
   <!-- ===== HRA ===== -->
@@ -196,9 +240,38 @@
       <div class="partia" id="v-partia"></div>
       <p class="legenda" id="v-legenda"></p>
       <div class="odkazy">
+        <button class="link" id="v-vzor">Pozrieť vzorový postup</button>
         <button class="link" id="v-znova">Skúsiť túto pozíciu znova (nepočíta sa)</button>
         <button class="link" id="v-pgn">Skopírovať partiu (PGN)</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== VZOROVÝ POSTUP ===== -->
+  <section id="scr-vzor" hidden>
+    <div class="vz-titul">Vzorový postup · <b id="vz-nazov"></b></div>
+    <div class="board-wrap vz">
+      <div class="board vz-board" id="vz-board"></div>
+    </div>
+    <p class="vz-klietka" id="vz-klietka"></p>
+    <div class="vz-nav">
+      <button class="secondary" id="vz-zac" title="Na začiatok">⏮</button>
+      <button class="secondary" id="vz-spat">◀ Späť</button>
+      <button class="primary" id="vz-dalej">Ďalej ▶</button>
+    </div>
+    <div class="vz-krok" id="vz-krok" aria-live="polite">
+      <div class="vz-tah" id="vz-tah"></div>
+      <p id="vz-text"></p>
+      <p class="vz-zaver" id="vz-zaver" hidden></p>
+    </div>
+    <details class="vz-zaklad" id="vz-zaklad">
+      <summary>Základ postupu</summary>
+      <ol id="vz-pravidla"></ol>
+    </details>
+    <div class="partia" id="vz-partia"></div>
+    <div class="row">
+      <button class="primary" id="vz-skus">Zahrať si túto pozíciu</button>
+      <button class="secondary" id="vz-vyber">Späť na výber</button>
     </div>
   </section>
 </div>
@@ -507,7 +580,7 @@ const MatEngine = (function () {
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-11-29';
+(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-11-30';
 
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
@@ -553,6 +626,125 @@ let POSTUP = 3;
 const MILOST_SEKUND = 10;
 // Ako dlho (ms) počítač „rozmýšľa“ nad ťahom kráľa
 const PAUZA_OBRANY = 450;
+
+/* =========================================================
+   VZOROVÉ POSTUPY – ukážková partia ku každému matu s komentárom
+   Hráč si ju prechádza ťah po ťahu (výber → Vzorové postupy).
+     start  – štartovacia pozícia: K = biely kráľ, D / V / S = biele figúry,
+              malé k = čierny kráľ
+     zaklad – „Základ postupu“: pravidlá, ktoré si má hráč zapamätať
+     uvod   – text k štartovacej pozícii
+     kroky  – jeden riadok = ťah bieleho, odpoveď čierneho, komentár k ťahu,
+              komentár k odpovedi a prípadne polia, ktoré sa na šachovnici
+              označia červeno („sem nie“): { zle: [polia] } pri ťahu bieleho,
+              { zleOdp: [polia] } pri odpovedi čierneho
+     zaver  – čo si má hráč zapamätať (ukáže sa pri mate)
+   Ťahy sa píšu slovensky: K, D, V, S a pole. Texty sa dajú voľne meniť.
+   Keď zmeníš ťahy, stránka si pri otvorení postupu overí, že sú možné, že
+   biely nedá pat ani nestratí figúru a že sa postup končí matom.
+   ========================================================= */
+const VZORY = {
+  dama: {
+    start: 'Ke3 Da5 kg6',
+    zaklad: [
+      'Dámu postav <b>na jazdcov skok</b> od čierneho kráľa. Nedáva šach, ale berie mu polia – kráľ je v klietke.',
+      'Kráľ sa pohne – dáma urobí <b>presne taký istý krok</b>. Stále je od neho na jazdcov skok a klietka sa zmenšuje.',
+      'Keď je kráľ v rohu a zostali mu len dve polia, <b>dámou už neťahaj</b>. O krok bližšie by to bol pat!',
+      'Priveď <b>svojho kráľa</b>. Keď stojí pri čiernom kráľovi, dáma dá mat.'
+    ],
+    uvod: 'Sama dáma mat nedá – potrebuje pomoc svojho kráľa. Postup má dve časti: najprv dáma sama zatlačí čierneho kráľa do rohu, potom príde biely kráľ a spolu dajú mat. Oranžové polia ukazujú <b>klietku</b>: polia, na ktoré sa čierny kráľ ešte vie dostať.',
+    kroky: [
+      ['De5', 'Kf7', 'Dáma ide <b>na jazdcov skok</b> od kráľa – z e5 by jazdec skočil práve na g6. Nedáva šach, ale pozri na klietku: kráľovi zostalo šesť polí.',
+                     'Kráľ ustúpil na f7: o jedno pole šikmo doľava hore.'],
+      ['Dd6', 'Kg7', 'Dáma urobí <b>rovnaký krok ako kráľ</b>: tiež o jedno pole šikmo doľava hore. Znova stojí od kráľa na jazdcov skok.',
+                     'Kráľ ide doprava na g7.'],
+      ['De6', 'Kh7', 'Kráľ išiel doprava, dáma ide tiež o jedno pole doprava. Klietka má už len štyri polia.',
+                     'Kráľ je na okraji šachovnice.'],
+      ['Df6', 'Kg8', 'Zase rovnaký krok ako kráľ. Čiernemu zostal jediný ťah.',
+                     'Kráľ musí na g8.'],
+      ['De7', 'Kh8', 'Kráľ išiel šikmo doľava hore, dáma tiež. Čierny kráľ je zavretý v rohu – môže chodiť už len medzi poľami g8 a h8.',
+                     '<b>Stop – dámou už neťahaj!</b> Keby išla ešte bližšie, na f7 (červené pole), čierny kráľ by nemal žiadny ťah a nie je v šachu. To je pat a partia sa končí remízou.',
+                     { zleOdp: ['f7'] }],
+      ['Kf4', 'Kg8', 'Teraz ide na pomoc <b>biely kráľ</b>. Dáma stráži klietku, kráľ sa pokojne blíži.',
+                     'Čierny kráľ len prešľapuje medzi g8 a h8.'],
+      ['Kg5', 'Kh8', 'Ešte jeden krok bližšie.',
+                     'Čierny kráľ sa vrátil do rohu – nič iné robiť nemôže.'],
+      ['Kg6', 'Kg8', 'Biely kráľ je na mieste: z g6 stráži polia f7, g7 a h7.',
+                     'Čierny kráľ má opäť jediný ťah.'],
+      ['Dg7', '',    '<b>Mat!</b> Dáma ide tesne ku kráľovi. Zobrať ju nemôže, lebo ju chráni biely kráľ – a všetky ostatné polia mu dáma berie.']
+    ],
+    zaver: 'Dáma na jazdcov skok – opakuj kroky kráľa – v rohu stop – priveď kráľa – mat. Šachy cestou dávať netreba, klietku nezmenšia. Tento postup nie je najkratší, ale je bezpečný a ľahko sa pamätá.'
+  },
+  veza: {
+    start: 'Ke4 Va1 ke7',
+    zaklad: [
+      'Veža postaví <b>plot</b>: postaví sa na rad medzi kráľmi, čo najbližšie k čiernemu kráľovi. Ten tento rad neprekročí.',
+      'Biely kráľ ide za čiernym kráľom <b>šikmo – na jazdcov skok</b>. Sám sa presne oproti nemu nestavia.',
+      'Keď sa čierny kráľ postaví <b>presne oproti</b> tvojmu kráľovi (je medzi nimi jedno pole) a si na ťahu, daj vežou <b>šach</b>. Kráľ musí o rad dozadu a plot sa posunie.',
+      'Keď tvoj kráľ už stojí šikmo a si na ťahu, urob vežou <b>vyčkávací ťah</b> po jej rade. Keď čierny kráľ napadne vežu, uteč s ňou po tom istom rade na opačný koniec šachovnice.',
+      'Na okraji šachovnice je šach vežou <b>mat</b>.'
+    ],
+    uvod: 'Veža sama mat nedá – potrebuje pomoc svojho kráľa. Veža postaví plot, biely kráľ príde k čiernemu a spolu ho rad po rade zatlačia na okraj šachovnice. Oranžové polia ukazujú <b>klietku</b>: polia, na ktoré sa čierny kráľ ešte vie dostať.',
+    kroky: [
+      ['Va6', 'Kd7', 'Veža postaví <b>plot</b> na 6. rade. Čierny kráľ ho neprekročí – zostali mu len dva rady.',
+                     'Kráľ sa pohol na d7.'],
+      ['Ke5', 'Kc7', 'Prichádza biely kráľ. Postaví sa <b>šikmo</b> za čierneho kráľa – na jazdcov skok (z e5 by jazdec skočil na d7). Nie presne oproti nemu!',
+                     'Kráľ uteká doľava.'],
+      ['Kd5', 'Kb7', 'Biely kráľ ide za ním, znova na jazdcov skok.',
+                     'Pozor – čierny kráľ napadol vežu!'],
+      ['Vh6', 'Kc7', 'Veža utečie po 6. rade <b>na opačný koniec</b> šachovnice. Plot zostal na tom istom rade, len veža je teraz ďaleko od kráľa.',
+                     'Kráľ sa vracia na c7.'],
+      ['Vg6', 'Kd7', 'Králi stoja šikmo (d5 a c7) a na ťahu je biely. Jeho kráľ už stojí správne a bližšie ísť nemôže, preto <b>vyčkávací ťah</b>: veža sa posunie o jedno pole po svojom rade. Plot stojí ďalej – a ťahať musí čierny.',
+                     'Kráľ sa postavil <b>presne oproti</b> bielemu kráľovi. Utekať nabok nemalo zmysel – pri okraji šachovnice by ho biely kráľ dobehol.'],
+      ['Vg7', 'Kd8', 'Králi stoja oproti sebe a na ťahu je biely – to je chvíľa na <b>šach vežou</b>! Polia c6, d6 a e6 stráži biely kráľ, takže čierny musí o rad dozadu.',
+                     'Kráľ ustúpil na posledný rad. Plot sa posunul na 7. rad.'],
+      ['Ke6', 'Kc8', 'Opakuje sa to isté: biely kráľ ide šikmo za čiernym, na jazdcov skok.',
+                     'Kráľ uteká doľava. Na e8 – presne oproti bielemu kráľovi – by hneď dostal mat vežou.'],
+      ['Kd6', 'Kb8', 'Biely kráľ ide za ním.',
+                     'Čierny kráľ uteká ďalej.'],
+      ['Kc6', 'Ka8', 'A ešte raz: biely kráľ ide šikmo za čiernym.',
+                     'Kráľ je v rohu – ďalej už utekať nemá kam.'],
+      ['Kb6', 'Kb8', 'Biely kráľ ide šikmo za ním na b6.',
+                     'Čierny kráľ má jediný ťah – a ten ho privedie presne oproti bielemu kráľovi.'],
+      ['Vg8', '',    'Králi stoja oproti sebe a na ťahu je biely: <b>šach vežou</b>. Na okraji šachovnice už kráľ nemá kam ustúpiť – je to <b>mat</b>!']
+    ],
+    zaver: 'Plot vežou – kráľ šikmo za kráľom – keď stoja oproti sebe, šach. Veža má stáť ďaleko od čierneho kráľa, aby ju nemohol napadnúť.'
+  },
+  strelci: {
+    start: 'Kd4 Sc3 Sc4 kd6',
+    zaklad: [
+      'Strelcov postav <b>vedľa seba</b>. Spolu strážia dve susedné diagonály – je to plot, cez ktorý kráľ neprejde.',
+      '<b>Biely kráľ</b> ide dopredu spolu so strelcami a stráži polia, na ktoré strelci nedosiahnu.',
+      'Strelci berú kráľovi pole po poli a tlačia ho <b>do rohu</b>. Inde ako v rohu (alebo hneď vedľa neho) sa mat dať nedá.',
+      'V rohu <b>pozor na pat</b>: kým nedávaš šach, čierny kráľ musí mať voľné pole. Mat prichádza po dvoch šachoch – najprv jeden strelec, potom druhý.'
+    ],
+    uvod: 'Dvojica strelcov s pomocou kráľa dá mat vždy, len to chce trpezlivosť. Jeden strelec chodí po bielych poliach, druhý po čiernych – keď stoja vedľa seba, postavia plot. Čierneho kráľa treba zatlačiť do rohu. Oranžové polia ukazujú <b>klietku</b>: polia, na ktoré sa čierny kráľ ešte vie dostať.',
+    kroky: [
+      ['Sb4', 'Kc6', 'Čiernopoľný strelec dáva šach a vyháňa kráľa zo stredu šachovnice. Zároveň sa chystá postaviť vedľa druhého strelca.',
+                     'Kráľ ustúpil na c6.'],
+      ['Sc5', 'Kd7', 'Strelci stoja <b>vedľa seba</b> (c4 a c5) a biely kráľ je hneď pri nich. Plot je hotový: čierny kráľ je zavretý v malej klietke pri rohu a8.',
+                     'Kráľ chodí po klietke.'],
+      ['Kd5', 'Ke8', 'Dopredu ide <b>biely kráľ</b> a berie čiernemu polia c6, d6 a e6. Všimni si však klietku: biely kráľ na chvíľu zakryl strelcovi c4 diagonálu, takže pole f7 teraz nikto nestráži.',
+                     'Čierny to skúša – cez e8 chce ujsť na f7.'],
+      ['Kc6', 'Kd8', 'Biely kráľ postúpi na c6 a diagonálu <b>uvoľní</b>: strelec c4 znova stráži f7. Dvere sú zavreté a klietka je maličká.',
+                     'Kráľ sa musí vrátiť – d8 je jeho jediný ťah.'],
+      ['Sf7', 'Kc8', 'Bielopoľný strelec berie kráľovi pole e8.',
+                     'Jediný ťah je c8.'],
+      ['Se7', 'Kb8', 'Čiernopoľný strelec berie pole d8. Kráľ musí stále bližšie k rohu.',
+                     'Kráľ je na b8. Cez pole a7 by teraz mohol vykĺznuť von – pozri klietku.'],
+      ['Kb6', 'Ka8', 'Biely kráľ <b>zatvára dvere</b>: z b6 stráži polia a7 aj b7.',
+                     'Kráľ ide do rohu.'],
+      ['Se6', 'Kb8', '<b>Pozor na pat!</b> Kráľ v rohu má jediné voľné pole – b8. Keby mu ho strelec zobral bez šachu (napríklad z d6 – červené pole), bol by to pat. Preto <b>vyčkávací ťah</b>: strelec ide na e6, stráži odtiaľ c8 a pripraví sa na mat.',
+                     'Kráľ musí na b8.',
+                     { zle: ['d6'] }],
+      ['Sd6', 'Ka8', 'Teraz áno: čiernopoľný strelec dáva z d6 <b>šach</b> a kráľ sa musí vrátiť do rohu.',
+                     'Kráľ je späť v rohu.'],
+      ['Sd5', '',    'Bielopoľný strelec dáva šach po dlhej diagonále – <b>mat</b>! Pole b8 stráži strelec d6, polia a7 a b7 biely kráľ.']
+    ],
+    zaver: 'Strelci vedľa seba – kráľ s nimi dopredu – čierneho kráľa do rohu – v rohu pozor na pat.'
+  }
+};
+// KONIEC VZOROVÝCH POSTUPOV
 
 /* =========================================================
    Základné pomôcky
@@ -701,7 +893,8 @@ let stupen = 0;
 function show(name) {
   $('scr-start').hidden = name !== 'start';
   $('scr-game').hidden  = name !== 'game';
-  document.body.classList.toggle('v-hre', name === 'game');
+  $('scr-vzor').hidden  = name !== 'vzor';
+  document.body.classList.toggle('v-hre', name !== 'start');
   window.scrollTo(0, 0);
 }
 
@@ -723,6 +916,12 @@ function kresliVyber() {
       ${stav}
     </button>`;
   }).join('');
+  $('vzory').innerHTML =
+    '<div class="vzory-h"><b>Vzorové postupy</b><br>Nevieš, ako na to? Pozri si ukážku s vysvetlením, ťah po ťahu.</div>' +
+    '<div class="vzory-b">' + Object.entries(MATY).filter(([k]) => VZORY[k]).map(([k, m]) =>
+      `<button class="vzor-btn" data-vzor="${k}"><span>${m.figury.slice(1).map(f => `<img src="img/Pieces/${f}.svg" alt="">`).join('')}</span>${m.nazov}</button>`
+    ).join('') + '</div>';
+  $('vzory').hidden = false;
 }
 
 $('stupne').addEventListener('click', e => {
@@ -761,7 +960,9 @@ $('types').addEventListener('click', async e => {
 let hra = null;
 let casovac = null;
 
-function novaHra(typ, st, startPozicia) {
+// startPozicia = zadaná pozícia (hrá sa mimo série a nezapisuje sa);
+// zoVzoru = je to štartovacia pozícia vzorového postupu
+function novaHra(typ, st, startPozicia, zoVzoru) {
   const m = MATY[typ];
   const p = startPozicia || MatEngine.nahodnaPozicia(typ, m.stupne[st][0], m.stupne[st][1]);
   if (!p) { toast('Nepodarilo sa pripraviť pozíciu. Skús to znova.'); return; }
@@ -772,14 +973,14 @@ function novaHra(typ, st, startPozicia) {
     typ: typ, stupen: st, start: { wk: p.wk, bk: p.bk, f: p.f.slice() }, p: { wk: p.wk, bk: p.bk, f: p.f.slice() },
     najkratsi: najkratsi, limit: limit, casMs: casMs, zostava: casMs, odkedy: 0, zaciatok: performance.now(),
     tahy: [], naTahu: 'hrac', vybrane: -1, ciele: [], posledny: null, koniec: null,
-    zobrata: null, opakovanie: !!startPozicia,
+    zobrata: null, opakovanie: !!startPozicia, zoVzoru: !!(startPozicia && zoVzoru),
     vysledok: null, ulozene: false, oznamene: false      // zápis do databázy
   };
   $('vysledok').hidden = true;
   vzdatReset();
   $('g-vzdat').hidden = false;
-  $('g-uloha').innerHTML = `<b>${m.nazov}</b> · ${STUPNE[st].nazov} · najkratší mat: <b>${tahov(najkratsi)}</b>` +
-    (hra.opakovanie ? ' · <i>opakovanie, nepočíta sa</i>' : '');
+  $('g-uloha').innerHTML = `<b>${m.nazov}</b> · ${hra.zoVzoru ? 'pozícia zo vzorového postupu' : STUPNE[st].nazov} · najkratší mat: <b>${tahov(najkratsi)}</b>` +
+    (hra.opakovanie ? (hra.zoVzoru ? ' · <i>nepočíta sa</i>' : ' · <i>opakovanie, nepočíta sa</i>') : '');
   $('g-stav').hidden = false;
   stav('Si na ťahu – hráš bielymi.');
   show('game');
@@ -1136,7 +1337,8 @@ function kresliSeriu(h) {
   const s = $('v-seria');
   if (h.opakovanie) {
     s.className = 'seria';
-    s.textContent = 'Opakovanie tej istej pozície – do série sa nepočíta.';
+    s.textContent = h.zoVzoru ? 'Pozícia zo vzorového postupu – do série sa nepočíta.'
+                              : 'Opakovanie tej istej pozície – do série sa nepočíta.';
     return;
   }
   const z = postup(h.typ, h.stupen);
@@ -1228,7 +1430,7 @@ async function skopiruj(text) {
 }
 
 $('v-dalsia').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.stupen, null); });
-$('v-znova').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.stupen, hra.start); });
+$('v-znova').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.stupen, hra.start, hra.zoVzoru); });
 $('v-vyber').addEventListener('click', naVyber);
 $('v-ulozit').addEventListener('click', async () => {
   const h = hra;
@@ -1249,6 +1451,208 @@ function naVyber() {
   kresliVyber();
   show('start');
 }
+
+/* =========================================================
+   Vzorové postupy
+   Ukážková partia ku každému matu, ktorá sa prechádza ťah po ťahu – ako pri
+   prehrávaní partie: jedno ťuknutie na „Ďalej“ = jeden ťah bieleho alebo
+   čierneho a komentár k nemu. Ťahy a texty sú v nastaveniach (VZORY).
+   Na prehrávanie netreba tabuľku matov, stačia pravidlá; tabuľka sa načíta,
+   až keď si hráč chce pozíciu zahrať. Prezeranie postupu sa nikam nezapisuje.
+   ========================================================= */
+const cisloPola = t => 'abcdefgh'.indexOf(t.charAt(0)) + 8 * (Number(t.charAt(1)) - 1);
+const vzorPripravene = {};
+
+// Z nastavení urobí zoznam snímok (pozícia + ťah + komentár). Snímka 0 je
+// štartovacia pozícia. Pri chybe v ťahoch vyhodí výnimku s popisom.
+function pripravVzor(typ) {
+  if (vzorPripravene[typ]) return vzorPripravene[typ];
+  const v = VZORY[typ], fig = MatEngine.TYPY[typ].figury;
+  const p0 = { wk: -1, bk: -1, f: [] };
+  for (const x of v.start.trim().split(/\s+/)) {
+    const s = cisloPola(x.slice(1));
+    if (!(s >= 0 && s <= 63)) throw new Error('štartovacia pozícia: neznáme pole ' + x);
+    if (x.charAt(0) === 'K') p0.wk = s; else if (x.charAt(0) === 'k') p0.bk = s; else p0.f.push(s);
+  }
+  if (typ === 'strelci' && p0.f.length === 2 && !MatEngine.bielePole(p0.f[0])) p0.f.reverse();
+  if (p0.wk < 0 || p0.bk < 0 || p0.f.length !== fig.length || !MatEngine.platna(typ, p0)) throw new Error('štartovacia pozícia nie je možná');
+  const snimky = [{ krok: 0, strana: '', p: p0, tah: null, zapis: '', text: v.uvod || '', zle: [], mat: false }];
+  let p = p0;
+  v.kroky.forEach((k, i) => {
+    const b = k[0], c = k[1] || '', n = i + 1, navyse = k[4] || {};
+    const na = cisloPola(b.slice(1));
+    const tb = MatEngine.tahyBieleho(typ, p).filter(t => t.na === na && (b.charAt(0) === 'K' ? t.kto < 0 : t.kto >= 0));
+    if (tb.length !== 1) throw new Error(n + '. ťah bieleho ' + b + ' nie je možný');
+    const pb = MatEngine.poTahuBieleho(p, tb[0]);
+    const moznosti = MatEngine.tahyCierneho(typ, pb);
+    const sach = MatEngine.vSachu(typ, pb);
+    const mat = sach && !moznosti.length;
+    if (!sach && !moznosti.length) throw new Error(n + '. ťah bieleho ' + b + ' dáva pat');
+    if (moznosti.some(t => t.berie >= 0)) throw new Error('po ťahu ' + n + '. ' + b + ' môže čierny zobrať figúru');
+    snimky.push({ krok: n, strana: 'w', p: pb, tah: { z: tb[0].z, na: tb[0].na }, zapis: b + (mat ? '#' : sach ? '+' : ''),
+                  text: k[2] || '', zle: (navyse.zle || []).map(cisloPola), mat: mat });
+    p = pb;
+    if (mat) {
+      if (c) throw new Error('po mate (' + n + '. ' + b + ') už nemá byť ďalší ťah');
+      return;
+    }
+    const tc = moznosti.find(t => t.na === cisloPola(c.slice(1)));
+    if (!c || !tc) throw new Error(n + '. ťah čierneho ' + (c || '(chýba)') + ' nie je možný');
+    const pc = MatEngine.poTahuCierneho(pb, tc);
+    snimky.push({ krok: n, strana: 'b', p: pc, tah: { z: pb.bk, na: tc.na }, zapis: c,
+                  text: k[3] || 'Čierny kráľ ide na ' + c.slice(1) + '.', zle: (navyse.zleOdp || []).map(cisloPola), mat: false });
+    p = pc;
+  });
+  if (!snimky[snimky.length - 1].mat) throw new Error('postup sa nekončí matom');
+  return (vzorPripravene[typ] = { typ: typ, start: p0, snimky: snimky, tahov: v.kroky.length });
+}
+
+// Klietka = polia, na ktoré sa čierny kráľ vie dostať bez toho, aby vstúpil
+// na napadnuté pole (keby biely už neťahal). Ukazuje, koľko miesta kráľovi ostalo.
+function klietka(typ, p) {
+  const polia = new Set([p.bk]), rad = [p.bk];
+  while (rad.length) {
+    const s = rad.pop();
+    for (const n of MatEngine.SUSEDIA[s]) {
+      if (polia.has(n) || n === p.wk || p.f.indexOf(n) >= 0) continue;
+      if (MatEngine.napadnute(typ, p, n, -1, true)) continue;
+      polia.add(n); rad.push(n);
+    }
+  }
+  if (MatEngine.vSachu(typ, p)) polia.delete(p.bk);       // pole, na ktorom dostal šach, mu nepatrí
+  return polia;
+}
+
+// vzor = práve otvorený postup: typ, data (z pripravVzor), i = číslo snímky
+let vzor = null;
+const vzPolicka = [];
+(function postavVzorovuSachovnicu() {
+  const el = $('vz-board');
+  for (let rad = 7; rad >= 0; rad--) for (let stlpec = 0; stlpec < 8; stlpec++) {
+    const s = stlpec + 8 * rad;
+    const d = document.createElement('div');
+    d.className = 'sqr ' + (MatEngine.bielePole(s) ? 'l' : 'd');
+    d.dataset.pole = s;
+    const farba = MatEngine.bielePole(s) ? 'var(--dark)' : 'var(--light)';
+    if (stlpec === 0) d.insertAdjacentHTML('beforeend', `<span class="cr" style="color:${farba}">${rad + 1}</span>`);
+    if (rad === 0)    d.insertAdjacentHTML('beforeend', `<span class="cf" style="color:${farba}">${'abcdefgh'[stlpec]}</span>`);
+    el.appendChild(d);
+    vzPolicka[s] = d;
+  }
+})();
+
+function otvorVzor(typ) {
+  let data;
+  try {
+    data = pripravVzor(typ);
+  } catch (e) {
+    console.error('Vzorový postup (' + typ + ') má chybu:', e);
+    toast('Vzorový postup sa nepodarilo pripraviť.');
+    return;
+  }
+  vzor = { typ: typ, data: data, i: 0 };
+  $('vz-nazov').textContent = MATY[typ].nazov;
+  $('vz-pravidla').innerHTML = VZORY[typ].zaklad.map(x => `<li>${x}</li>`).join('');
+  show('vzor');
+  kresliVzor();
+}
+
+function kresliVzor() {
+  const v = vzor;
+  if (!v) return;
+  const sn = v.data.snimky[v.i];
+  const p = sn.p;
+  const kl = klietka(v.typ, p);
+  const sach = MatEngine.vSachu(v.typ, p);
+  const fig = MatEngine.TYPY[v.typ].figury;
+  for (let s = 0; s < 64; s++) {
+    const d = vzPolicka[s];
+    const k = p.f.indexOf(s);
+    const f = s === p.wk ? 'wK' : s === p.bk ? 'bK' : k >= 0 ? 'w' + fig[k] : '';
+    let img = d.querySelector('img');
+    if (f) {
+      if (!img) { img = document.createElement('img'); img.draggable = false; d.appendChild(img); }
+      if (img.alt !== f) { img.src = 'img/Pieces/' + f + '.svg'; img.alt = f; }
+    } else if (img) {
+      img.remove();
+    }
+    d.classList.toggle('klietka', kl.has(s));
+    d.classList.toggle('t-z', !!sn.tah && sn.tah.z === s);
+    d.classList.toggle('t-na', !!sn.tah && sn.tah.na === s);
+    d.classList.toggle('sach', sach && s === p.bk);
+    d.classList.toggle('zle', sn.zle.indexOf(s) >= 0);
+  }
+  const posledna = v.i === v.data.snimky.length - 1;
+  $('vz-klietka').textContent = sn.mat ? 'Mat – kráľ nemá kam ujsť.'
+    : 'Klietka čierneho kráľa: ' + kl.size + ' ' + pl(kl.size, 'pole', 'polia', 'polí');
+  $('vz-tah').innerHTML = !sn.krok ? 'Štartovacia pozícia – na ťahu je biely'
+    : `Ťah ${sn.krok} z ${v.data.tahov} · ${sn.strana === 'w' ? 'biely' : 'čierny'}: <b>${sn.krok}. ${sn.strana === 'b' ? '… ' : ''}${sn.zapis}</b>`;
+  $('vz-text').innerHTML = sn.text;
+  $('vz-krok').classList.toggle('pozor', sn.zle.length > 0);
+  $('vz-zaver').innerHTML = posledna ? '<b>Zapamätaj si:</b> ' + VZORY[v.typ].zaver : '';
+  $('vz-zaver').hidden = !posledna;
+  $('vz-zaklad').open = v.i === 0 || posledna;
+  $('vz-zac').disabled = $('vz-spat').disabled = v.i === 0;
+  $('vz-dalej').disabled = posledna;
+  $('vz-dalej').textContent = v.i === 0 ? 'Ukáž postup ▶' : 'Ďalej ▶';
+  let zapis = '';
+  v.data.snimky.forEach((x, i) => {
+    if (!x.krok) return;
+    const tah = `<span class="p${i === v.i ? ' aktual' : ''}" data-i="${i}">${x.zapis}</span>`;
+    if (x.strana === 'w') zapis += `<span class="t"><span class="c">${x.krok}.</span> ${tah}`;
+    else zapis += ' ' + tah;
+    const dalsia = v.data.snimky[i + 1];
+    if (!dalsia || dalsia.strana === 'w') zapis += '</span> ';
+  });
+  $('vz-partia').innerHTML = zapis;
+}
+
+// Skok na snímku i (0 = štartovacia pozícia)
+function vzorNa(i) {
+  const v = vzor;
+  if (!v) return;
+  v.i = Math.max(0, Math.min(v.data.snimky.length - 1, i));
+  kresliVzor();
+}
+
+$('vz-dalej').addEventListener('click', () => { if (vzor) vzorNa(vzor.i + 1); });
+$('vz-spat').addEventListener('click', () => { if (vzor) vzorNa(vzor.i - 1); });
+$('vz-zac').addEventListener('click', () => vzorNa(0));
+$('vz-partia').addEventListener('click', e => {
+  const x = e.target.closest('[data-i]');
+  if (x) vzorNa(Number(x.dataset.i));
+});
+document.addEventListener('keydown', e => {
+  if (!vzor || $('scr-vzor').hidden) return;
+  if (e.key === 'ArrowRight') { vzorNa(vzor.i + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { vzorNa(vzor.i - 1); e.preventDefault(); }
+});
+$('vz-vyber').addEventListener('click', naVyber);
+// Zahrať si štartovaciu pozíciu postupu proti počítaču – nepočíta sa do série
+// a nikam sa nezapisuje (rovnako ako „Skúsiť túto pozíciu znova“).
+$('vz-skus').addEventListener('click', async () => {
+  const v = vzor;
+  if (!v) return;
+  const b = $('vz-skus');
+  b.disabled = true;
+  try {
+    await nacitajTabulku(v.typ);
+  } catch (err) {
+    b.disabled = false;
+    toast('Nepodarilo sa načítať údaje. Skús to znova.');
+    console.error(err);
+    return;
+  }
+  b.disabled = false;
+  if (vzor !== v || $('scr-vzor').hidden) return;
+  const s = v.data.start;
+  novaHra(v.typ, stupen, { wk: s.wk, bk: s.bk, f: s.f.slice() }, true);
+});
+$('vzory').addEventListener('click', e => {
+  const b = e.target.closest('[data-vzor]');
+  if (b) otvorVzor(b.dataset.vzor);
+});
+$('v-vzor').addEventListener('click', () => { if (hra) otvorVzor(hra.typ); });
 
 /* =========================================================
    Kto tréning matovania vidí
