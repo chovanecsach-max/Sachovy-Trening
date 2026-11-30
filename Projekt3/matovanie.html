@@ -116,6 +116,14 @@
   .partia .zdr{display:inline-block;font-family:system-ui,sans-serif;font-size:12px;font-weight:700;line-height:1;
                background:var(--bad-soft);color:var(--bad);border-radius:6px;padding:3px 5px;margin-left:2px;vertical-align:1px}
   .legenda{font-size:13px;color:var(--muted)}
+  /* prezeranie odohranej partie: klik na ťah alebo šípky */
+  .prezri{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+  .prezri button{padding:6px 12px;font-size:15px;border-radius:10px}
+  .prezri button:disabled{opacity:.45;cursor:default}
+  .prezri span{font-size:14px;color:var(--muted)}
+  #v-partia .p{cursor:pointer;border-radius:6px;padding:1px 4px}
+  #v-partia .p:hover{background:var(--accent-soft)}
+  #v-partia .p.aktual{background:var(--accent);color:#fff}
   .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 14px}
   .row button{flex:1 1 170px}
   .primary{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:13px 18px;font-weight:700;font-size:17px}
@@ -239,6 +247,13 @@
       <div class="row" id="v-tlacidla">
         <button class="primary" id="v-dalsia">Ďalšia pozícia</button>
         <button class="secondary" id="v-vyber">Späť na výber</button>
+      </div>
+      <div class="prezri" id="v-prezri" hidden>
+        <button class="secondary" id="v-pz-zac" title="Štartovacia pozícia (Home)">⏮</button>
+        <button class="secondary" id="v-pz-spat" title="O ťah späť (šípka ←)">◀</button>
+        <button class="secondary" id="v-pz-dalej" title="O ťah ďalej (šípka →)">▶</button>
+        <button class="secondary" id="v-pz-kon" title="Koncová pozícia (End)">⏭</button>
+        <span id="v-pz-kde" aria-live="polite"></span>
       </div>
       <div class="partia" id="v-partia"></div>
       <p class="legenda" id="v-legenda"></p>
@@ -1325,9 +1340,10 @@ const policka = [];                       // policka[pole] = prvok poľa
 })();
 
 // Ktorá figúra stojí na poli? Vracia napr. 'wK', 'wQ', 'bK' alebo ''.
-function figuraNa(s) {
+// p = pozícia (nepovinné, inak tá, ktorá sa práve hrá)
+function figuraNa(s, p) {
   if (!hra) return '';
-  const p = hra.p;
+  p = p || hra.p;
   if (s === p.wk) return 'wK';
   if (s === p.bk) return 'bK';
   const i = p.f.indexOf(s);
@@ -1336,10 +1352,14 @@ function figuraNa(s) {
 
 function kresli() {
   if (!hra) return;
-  const sach = !hra.zobrata && MatEngine.vSachu(hra.typ, hra.p);
+  // Po skončení sa dá partiou listovať: vtedy sa kreslí vybraná pozícia
+  const v = hra.koniec && hra.polohy ? hra.polohy[hra.prezera] : null;
+  const p = v ? v.p : hra.p;
+  const posledny = v ? v.posl : hra.posledny;
+  const sach = v ? v.sach : !hra.zobrata && MatEngine.vSachu(hra.typ, hra.p);
   for (let s = 0; s < 64; s++) {
     const d = policka[s];
-    const fig = figuraNa(s);
+    const fig = figuraNa(s, p);
     let img = d.querySelector('img');
     if (fig) {
       if (!img) { img = document.createElement('img'); img.draggable = false; d.appendChild(img); }
@@ -1350,9 +1370,9 @@ function kresli() {
     d.classList.toggle('moja', hra.naTahu === 'hrac' && fig.charAt(0) === 'w');
     d.classList.toggle('vybrane', hra.vybrane === s);
     d.classList.toggle('ciel', hra.ciele.some(c => c.na === s));
-    d.classList.toggle('t-z', !!hra.posledny && hra.posledny.z === s);
-    d.classList.toggle('t-na', !!hra.posledny && hra.posledny.na === s);
-    d.classList.toggle('sach', sach && s === hra.p.bk);
+    d.classList.toggle('t-z', !!posledny && posledny.z === s);
+    d.classList.toggle('t-na', !!posledny && posledny.na === s);
+    d.classList.toggle('sach', sach && s === p.bk);
     d.classList.remove('zdvihnuta');
   }
   kresliCas();
@@ -1470,6 +1490,7 @@ function zahraj(t) {
     if (st.pat || (!st.mat && st.potrebne < 0)) zaznam.remiza = true;
     else if (!st.mat) zaznam.zdrzanie = Math.max(0, 1 + st.potrebne - pred);
   }
+  zaznam.po = kopiaPozicie(h.p);                           // na prezeranie partie po skončení
   h.tahy.push(zaznam);
 
   if (st.mat) { ukonci('mat'); return; }
@@ -1491,14 +1512,18 @@ function tahPocitaca(h) {
   if (t.berie >= 0) {                                       // kráľ zobral figúru → remíza
     h.zobrata = MatEngine.TYPY[h.typ].figury[t.berie];
     h.p = { wk: h.p.wk, bk: t.na, f: h.p.f.map((s, i) => i === t.berie ? -1 : s) };
+    zaznam.cierny.po = kopiaPozicie(h.p);
     ukonci('figura');
     return;
   }
   h.p = MatEngine.poTahuCierneho(h.p, t);
+  zaznam.cierny.po = kopiaPozicie(h.p);
   h.naTahu = 'hrac';
   kresli();
   spustiCas();
 }
+
+const kopiaPozicie = p => ({ wk: p.wk, bk: p.bk, f: p.f.slice() });
 
 // Ukončiť treba potvrdiť druhým ťuknutím – odkaz je malý a omylom ukončená
 // pozícia by hráčovi vynulovala sériu.
@@ -1583,7 +1608,11 @@ function ukonci(dovod) {
   kresliSeriu(h);
   $('v-ulozenie').hidden = true;
 
+  h.polohy = polohyPartie(h);
+  h.prezera = h.polohy.length - 1;                          // na začiatku je vidieť koncovú pozíciu
   $('v-partia').innerHTML = zapisPartie(h);
+  $('v-prezri').hidden = h.polohy.length < 2;
+  prezri(h.prezera);
   const jeZdrzanie = h.tahy.some(t => t.zdrzanie > 0);
   $('v-legenda').hidden = !jeZdrzanie;
   $('v-legenda').textContent = 'Červené číslo pri ťahu hovorí, o koľko ťahov si ním mat oddialil.';
@@ -1643,14 +1672,61 @@ window.addEventListener('pagehide', () => {
 });
 
 // Zápis partie slovenskou notáciou (K, D, V, S) s vyznačeným zdržaním
+// Zápis ťahu bieleho a odpovede čierneho (bez značiek)
+const zapisBieleho = t => SK[t.kto] + nazovPola(t.na) + (t.mat ? '#' : t.sach ? '+' : '');
+const zapisCierneho = c => 'K' + (c.berie ? 'x' : '') + nazovPola(c.na);
+
+// Pozície partie na prezeranie: štartovacia a potom po každom polťahu.
+// { p, posl (posledný ťah na zvýraznenie), sach, popis }
+function polohyPartie(h) {
+  const out = [{ p: h.start, posl: null, sach: false, popis: 'Štartovacia pozícia' }];
+  h.tahy.forEach((t, i) => {
+    if (!t.po) return;
+    out.push({ p: t.po, posl: { z: t.z, na: t.na }, sach: t.sach || t.mat, popis: `Pozícia po ${i + 1}. ${zapisBieleho(t)}` });
+    if (t.cierny && t.cierny.po) {
+      out.push({ p: t.cierny.po, posl: { z: t.cierny.z, na: t.cierny.na }, sach: false, popis: `Pozícia po ${i + 1}. … ${zapisCierneho(t.cierny)}` });
+    }
+  });
+  return out;
+}
+
+// Zápis partie pod šachovnicou. Každý polťah má data-i = poradie jeho pozície
+// v polohyPartie, takže sa naň dá kliknúť.
 function zapisPartie(h) {
+  let k = 0;
   return h.tahy.map((t, i) => {
-    let b = SK[t.kto] + nazovPola(t.na) + (t.mat ? '#' : t.sach ? '+' : '');
+    let b = zapisBieleho(t);
     if (t.zdrzanie > 0) b += `<span class="zdr">+${t.zdrzanie}</span>`;
     if (t.remiza) b += '<span class="zdr">remíza</span>';
-    const c = t.cierny ? ' K' + (t.cierny.berie ? 'x' : '') + nazovPola(t.cierny.na) : '';
+    b = t.po ? `<span class="p" data-i="${++k}">${b}</span>` : b;
+    const c = t.cierny ? ` <span class="p" data-i="${t.cierny.po ? ++k : ''}">${zapisCierneho(t.cierny)}</span>` : '';
     return `<span class="t"><span class="c">${i + 1}.</span> ${b}${c}</span>`;
   }).join('');
+}
+
+// Prezeranie odohranej partie: postaví pozíciu číslo i (0 = štartovacia).
+// posun = hráč listuje sám: keď je šachovnica čiastočne mimo obrazovky,
+// stránka sa posunie tak, aby bolo vidieť šachovnicu aj tlačidlá na listovanie.
+function prezri(i, posun) {
+  const h = hra;
+  if (!h || !h.koniec || !h.polohy) return;
+  const n = h.polohy.length - 1;
+  i = Math.max(0, Math.min(n, i));
+  h.prezera = i;
+  $('v-partia').querySelectorAll('[data-i]').forEach(x => x.classList.toggle('aktual', Number(x.dataset.i) === i));
+  $('v-pz-zac').disabled = $('v-pz-spat').disabled = i === 0;
+  $('v-pz-dalej').disabled = $('v-pz-kon').disabled = i === n;
+  $('v-pz-kde').textContent = i === n
+    ? h.polohy[i].popis + ' – koniec. Klikni na ťah alebo použi šípky ← →.'
+    : h.polohy[i].popis;
+  kresli();
+  if (posun) ukazSachovnicu();
+}
+function ukazSachovnicu() {
+  const b = boardEl.getBoundingClientRect(), n = $('v-prezri').getBoundingClientRect();
+  if (b.top >= 0) return;                                   // horný okraj šachovnice je vidieť
+  const o = Math.max(b.top - 8, n.bottom + 8 - window.innerHeight);   // o koľko posunúť (záporné = hore)
+  if (o < 0) window.scrollBy({ top: o, behavior: 'smooth' });
 }
 
 // Partia ako PGN (medzinárodná notácia) – dá sa vložiť do šachového programu
@@ -1709,6 +1785,22 @@ async function skopiruj(text) {
 
 $('v-dalsia').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.stupen, null); });
 $('v-znova').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.stupen, hra.start, hra.zoVzoru); });
+$('v-partia').addEventListener('click', e => {
+  const x = e.target.closest('[data-i]');
+  if (x && x.dataset.i !== '' && hra) prezri(Number(x.dataset.i), true);
+});
+$('v-pz-zac').addEventListener('click', () => { if (hra) prezri(0, true); });
+$('v-pz-spat').addEventListener('click', () => { if (hra) prezri(hra.prezera - 1, true); });
+$('v-pz-dalej').addEventListener('click', () => { if (hra) prezri(hra.prezera + 1, true); });
+$('v-pz-kon').addEventListener('click', () => { if (hra && hra.polohy) prezri(hra.polohy.length - 1, true); });
+document.addEventListener('keydown', e => {
+  if (!hra || !hra.koniec || !hra.polohy || $('scr-game').hidden || $('vysledok').hidden) return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const kam = { ArrowLeft: hra.prezera - 1, ArrowRight: hra.prezera + 1, Home: 0, End: hra.polohy.length - 1 }[e.key];
+  if (kam === undefined) return;
+  e.preventDefault();
+  prezri(kam, true);
+});
 $('v-vyber').addEventListener('click', naVyber);
 $('v-ulozit').addEventListener('click', async () => {
   const h = hra;
