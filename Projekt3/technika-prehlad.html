@@ -264,11 +264,12 @@ const OBLASTI = {
   },
   konc: {
     titul: 'Prehľad základných koncoviek', ikona: '♙',
-    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi, dáma proti veži',
+    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, pešiak proti pešiakovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi, dáma proti veži',
     kluc: 'koncovky', trening: 'Základné koncovky', menoTreningu: 'Základné koncovky',
     stlpecTemy: 'Koncovka',
     temy: [
       { kluc: 'konc-kpk',  nazov: 'Kráľ a pešiak proti kráľovi', kratko: 'K + P proti K' },
+      { kluc: 'konc-kpkp', nazov: 'Pešiak proti pešiakovi', kratko: 'P proti P' },
       { kluc: 'konc-kqkp', nazov: 'Dáma proti pešiakovi', kratko: 'D proti P' },
       { kluc: 'konc-krkp', nazov: 'Veža proti pešiakovi', kratko: 'V proti P' },
       { kluc: 'konc-kqkr', nazov: 'Dáma proti veži', kratko: 'D proti V' }
@@ -559,6 +560,8 @@ function prehraj(fen, zapis) {
     const nove = Object.assign({}, kusy);
     let fig = nove[z];
     delete nove[z];
+    // branie mimochodom: pešiak berie na prázdne pole, zobratý pešiak stojí o rad nižšie (z pohľadu berúceho)
+    if (typ === 'P' && (z & 7) !== (na & 7) && !nove[na]) delete nove[velke ? na - 8 : na + 8];
     if (prem) fig = velke ? FIG[prem] : FIG[prem].toLowerCase();
     nove[na] = fig;
     out.push({ text: slovo, strana: strana, z: z, na: na, kusy: nove,
