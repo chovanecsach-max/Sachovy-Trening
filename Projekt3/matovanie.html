@@ -121,9 +121,21 @@
   .prezri button{padding:6px 12px;font-size:15px;border-radius:10px}
   .prezri button:disabled{opacity:.45;cursor:default}
   .prezri span{font-size:14px;color:var(--muted)}
-  #v-partia .p{cursor:pointer;border-radius:6px;padding:1px 4px}
-  #v-partia .p:hover{background:var(--accent-soft)}
-  #v-partia .p.aktual{background:var(--accent);color:#fff}
+  #v-partia .p,#v-sk-tahy .p{cursor:pointer;border-radius:6px;padding:1px 4px}
+  #v-partia .p:hover,#v-sk-tahy .p:hover{background:var(--accent-soft)}
+  #v-partia .p.aktual,#v-sk-tahy .p.aktual{background:var(--accent);color:#fff}
+  .pz-hodn{font-size:14px;font-weight:600;font-style:normal;text-align:left;line-height:1.4;border-radius:10px;padding:7px 11px;margin:0 0 8px;
+           background:var(--accent-soft);color:var(--accent)}
+  .pz-hodn.ok{background:var(--ok-soft);color:var(--ok)}
+  .pz-hodn.zle{background:var(--bad-soft);color:var(--bad)}
+  .pz-rada{font-size:14px;font-style:normal;text-align:left;color:var(--muted);margin:0 0 6px}
+  .pz-rada .link{font-size:14px;font-weight:700}
+  .skuska{border:2px dashed var(--accent2);border-radius:12px;padding:8px 12px;margin:2px 0 10px}
+  .skuska .sk-hlava{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;font-size:14px;color:var(--muted)}
+  .skuska .sk-hlava b{color:var(--accent)}
+  .skuska .link{font-size:14px;font-weight:700}
+  .skuska .partia{margin:4px 0 0}
+  .sqr.rada{outline:4px solid var(--ok);outline-offset:-4px}
   .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 14px}
   .row button{flex:1 1 170px}
   .primary{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:13px 18px;font-weight:700;font-size:17px}
@@ -253,9 +265,17 @@
         <button class="secondary" id="v-pz-spat" title="O ťah späť (šípka ←)">◀</button>
         <button class="secondary" id="v-pz-dalej" title="O ťah ďalej (šípka →)">▶</button>
         <button class="secondary" id="v-pz-kon" title="Koncová pozícia (End)">⏭</button>
-        <span id="v-pz-kde" aria-live="polite"></span>
+        <span id="v-pz-kde"></span>
       </div>
+      <p class="pz-hodn" id="v-pz-hodn" aria-live="polite" hidden></p>
+      <p class="pz-rada" id="v-pz-rada" hidden><span id="v-pz-rada-text"></span>
+        <button class="link" id="v-sk-najlepsi">Ukáž najlepší ťah</button></p>
       <div class="partia" id="v-partia"></div>
+      <div class="skuska" id="v-skuska" hidden>
+        <div class="sk-hlava"><span><b>Tvoja skúška</b> <span id="v-sk-od"></span> – výsledok úlohy sa nemení</span>
+          <button class="link" id="v-sk-spat">Späť na partiu</button></div>
+        <div class="partia" id="v-sk-tahy"></div>
+      </div>
       <p class="legenda" id="v-legenda"></p>
       <div class="odkazy">
         <button class="link" id="v-vzor">Pozrieť vzorový postup</button>
@@ -1353,10 +1373,11 @@ function figuraNa(s, p) {
 function kresli() {
   if (!hra) return;
   // Po skončení sa dá partiou listovať: vtedy sa kreslí vybraná pozícia
-  const v = hra.koniec && hra.polohy ? hra.polohy[hra.prezera] : null;
+  const v = zobrazena(hra);
   const p = v ? v.p : hra.p;
   const posledny = v ? v.posl : hra.posledny;
   const sach = v ? v.sach : !hra.zobrata && MatEngine.vSachu(hra.typ, hra.p);
+  const tahat = hra.naTahu === 'hrac' || mozeSkusat();
   for (let s = 0; s < 64; s++) {
     const d = policka[s];
     const fig = figuraNa(s, p);
@@ -1367,7 +1388,8 @@ function kresli() {
     } else if (img) {
       img.remove();
     }
-    d.classList.toggle('moja', hra.naTahu === 'hrac' && fig.charAt(0) === 'w');
+    d.classList.toggle('moja', tahat && fig.charAt(0) === 'w');
+    d.classList.toggle('rada', !!(hra.rada && hra.rada.polia.includes(s)));
     d.classList.toggle('vybrane', hra.vybrane === s);
     d.classList.toggle('ciel', hra.ciele.some(c => c.na === s));
     d.classList.toggle('t-z', !!posledny && posledny.z === s);
@@ -1380,7 +1402,7 @@ function kresli() {
 
 function vyber(s) {
   hra.vybrane = s;
-  hra.ciele = MatEngine.tahyBieleho(hra.typ, hra.p).filter(t => t.z === s);
+  hra.ciele = MatEngine.tahyBieleho(hra.typ, aktivnaPozicia()).filter(t => t.z === s);
   kresli();
 }
 function zrusVyber() {
@@ -1411,14 +1433,15 @@ function zrusTahanie() {
 boardEl.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (stlacene) zrusTahanie();            // zvyšok po nedokončenom ťahaní (napr. druhý prst)
-  if (!hra || hra.naTahu !== 'hrac') return;
+  const ap = aktivnaPozicia();            // počas hry hraná pozícia, po skončení zobrazená (skúšanie ťahov)
+  if (!ap) return;
   const d = e.target.closest ? e.target.closest('.sqr') : null;
   if (!d) return;
   e.preventDefault();
   // Pustenie má prísť vždy, aj keď hráč pustí myš mimo okna prehliadača
   try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
   const s = Number(d.dataset.pole);
-  if (figuraNa(s).charAt(0) === 'w') {
+  if (figuraNa(s, ap).charAt(0) === 'w') {
     stlacene = { pole: s, x: e.clientX, y: e.clientY, tahane: false, boloVybrane: hra.vybrane === s, id: e.pointerId };
     vyber(s);
     stav('');
@@ -1426,7 +1449,7 @@ boardEl.addEventListener('pointerdown', e => {
   }
   if (hra.vybrane < 0) return;
   const t = hra.ciele.find(c => c.na === s);
-  if (t) { zahraj(t); return; }
+  if (t) { tahni(t); return; }
   stav('Tam táto figúra ísť nemôže.', true);
   zrusVyber();
 });
@@ -1440,7 +1463,7 @@ window.addEventListener('pointermove', e => {
     const r = policka[stlacene.pole].getBoundingClientRect();
     duch.style.width = r.width + 'px';
     duch.style.height = r.height + 'px';
-    duch.innerHTML = `<img src="img/Pieces/${figuraNa(stlacene.pole)}.svg" alt="">`;
+    duch.innerHTML = `<img src="img/Pieces/${figuraNa(stlacene.pole, aktivnaPozicia() || hra.p)}.svg" alt="">`;
     duch.style.display = 'block';
     policka[stlacene.pole].classList.add('zdvihnuta');
   }
@@ -1452,7 +1475,7 @@ function pustenie(e, zrusene) {
   if (!stlacene || e.pointerId !== stlacene.id) return;
   const st = stlacene;
   zrusTahanie();
-  if (!hra || hra.naTahu !== 'hrac') return;
+  if (!aktivnaPozicia()) return;
   if (!st.tahane) {                       // ťuknutie: druhé ťuknutie na tú istú figúru výber zruší
     if (st.boloVybrane && !zrusene) zrusVyber();
     return;
@@ -1461,7 +1484,7 @@ function pustenie(e, zrusene) {
   const s = poleZBodu(e.clientX, e.clientY);
   if (s === null || s === st.pole) return;          // pustená späť alebo mimo šachovnice – výber ostáva
   const t = hra.ciele.find(c => c.na === s);
-  if (t) zahraj(t);
+  if (t) tahni(t);
   else stav('Tam táto figúra ísť nemôže.', true);
 }
 window.addEventListener('pointerup', e => pustenie(e, false));
@@ -1609,9 +1632,10 @@ function ukonci(dovod) {
   $('v-ulozenie').hidden = true;
 
   h.polohy = polohyPartie(h);
+  h.skuska = null; h.vSkuske = false; h.rada = null;
   h.prezera = h.polohy.length - 1;                          // na začiatku je vidieť koncovú pozíciu
-  $('v-partia').innerHTML = zapisPartie(h);
-  $('v-prezri').hidden = h.polohy.length < 2;
+  $('v-partia').innerHTML = zapisRiadku(h.polohy.slice(1), 1, 'data-i');
+  kresliSkusku();
   prezri(h.prezera);
   const jeZdrzanie = h.tahy.some(t => t.zdrzanie > 0);
   $('v-legenda').hidden = !jeZdrzanie;
@@ -1676,51 +1700,159 @@ window.addEventListener('pagehide', () => {
 const zapisBieleho = t => SK[t.kto] + nazovPola(t.na) + (t.mat ? '#' : t.sach ? '+' : '');
 const zapisCierneho = c => 'K' + (c.berie ? 'x' : '') + nazovPola(c.na);
 
-// Pozície partie na prezeranie: štartovacia a potom po každom polťahu.
-// { p, posl (posledný ťah na zvýraznenie), sach, popis }
+/* --- Prezeranie a skúmanie odohranej partie ---------------------------------
+   Po skončení pozície sa dá partiou listovať (klik na ťah, tlačidlá, šípky)
+   a v pozícii, kde je na ťahu biely, skúsiť aj iný ťah. Počítač naň odpovie
+   najlepšou obranou a stránka povie, aký bol ťah dobrý. Výsledok úlohy sa tým
+   nemení a nič sa nezapisuje.
+
+   Jedna pozícia na prezeranie: { p, posl (ťah na zvýraznenie), sach,
+   naTahu ('w' | 'b' | '' = koniec), cislo (číslo ťahu bieleho, ktorý sa z nej
+   hrá alebo ktorý sa práve zahral), zapis, tah (ťah bieleho), zdrzanie, remiza,
+   popis, hodn: { text, druh: 'ok' | 'info' | 'zle' } }
+   hra.polohy = partia, hra.skuska = { od (pozícia partie, kde skúška odbočila),
+   polohy } a hra.vSkuske hovorí, ktorým riadkom sa práve listuje. */
+const PAUZA_SKUSKY = 450;                                   // po koľkých ms odpovie čierny v skúške
+const zaLimitom = (h, x) => x > h.limit ? ` – to je už za limitom (${tahov(h.limit)}), úloha by nebola splnená.` : '.';
+
+// Pozícia s bielym na ťahu (cislo = číslo ťahu, ktorý príde): ako je na tom
+function hodnotaPozicie(h, p, cislo) {
+  const m = MatEngine.matDo(h.typ, p);
+  if (m < 0) return { text: 'Výhra je preč – mat sa už vynútiť nedá.', druh: 'zle' };
+  const x = cislo - 1 + m;
+  return { text: `Na ťahu je biely. Pri najlepšej obrane je mat najskôr ${x}. ťahom` + zaLimitom(h, x), druh: x > h.limit ? 'zle' : 'info' };
+}
+
+// Pozícia po ťahu bieleho: pred = pozícia pred ťahom, q = po ňom, tah = { kto: 'K' | 'Q' | …, z, na }
+function polohaBieleho(h, pred, q, tah, cislo) {
+  const st = MatEngine.stavCierneho(h.typ, q);
+  const sach = MatEngine.vSachu(h.typ, q);
+  const zapis = zapisBieleho({ kto: tah.kto, na: tah.na, sach: sach, mat: !!st.mat });
+  const m = MatEngine.matDo(h.typ, pred);
+  let hodn, zdrzanie = 0, remiza = false;
+  if (st.mat) {
+    hodn = { text: `Mat ${cislo}. ťahom` + (cislo > h.limit ? ` – ale až za limitom (${tahov(h.limit)}).` : '!'), druh: cislo > h.limit ? 'zle' : 'ok' };
+  } else if (st.pat) {
+    hodn = { text: 'Pat – čierny kráľ nemá ťah a nie je v šachu. Remíza.', druh: 'zle' }; remiza = m >= 0;
+  } else if (st.potrebne < 0) {
+    const b = st.tahy.find(x => x.berie >= 0);
+    hodn = { text: b ? `Čierny kráľ zoberie ${MENO_FIGURY[MatEngine.TYPY[h.typ].figury[b.berie]]} – remíza.` : 'Po tomto ťahu sa mat už vynútiť nedá.', druh: 'zle' };
+    remiza = m >= 0;
+  } else if (m < 0) {
+    hodn = { text: 'Výhra už bola preč skôr.', druh: 'info' };
+  } else {
+    zdrzanie = Math.max(0, 1 + st.potrebne - m);
+    const x = cislo + st.potrebne;
+    hodn = { text: (zdrzanie ? `Tento ťah oddiali mat o ${tahov(zdrzanie)}` : 'Najlepší ťah') + ` – pri najlepšej obrane mat ${x}. ťahom` + zaLimitom(h, x),
+             druh: x > h.limit ? 'zle' : zdrzanie ? 'info' : 'ok' };
+  }
+  return { p: q, posl: { z: tah.z, na: tah.na }, sach: sach, naTahu: st.mat || st.pat ? '' : 'b', cislo: cislo,
+           tah: { kto: tah.kto, z: tah.z, na: tah.na }, zapis: zapis, zdrzanie: zdrzanie, remiza: remiza,
+           popis: `Pozícia po ${cislo}. ${zapis}`, hodn: hodn };
+}
+
+// Pozícia po odpovedi čierneho: b = pozícia po ťahu bieleho, c = { z, na, berie }, q = po odpovedi.
+// Hodnotenie hovorí, čo priniesol ťah bieleho; keď sa čierny nebránil najlepšie, aj to, ako je to teraz.
+function polohaCierneho(h, b, c, q) {
+  const zapis = zapisCierneho(c);
+  let text = `${b.cislo}. ${b.zapis}: ${b.hodn.text}`, druh = b.hodn.druh;
+  if (!c.berie) {
+    const m = MatEngine.matDo(h.typ, q), malo = MatEngine.stavCierneho(h.typ, b.p).potrebne;
+    if (m >= 0 && malo >= 0 && m < malo) {
+      const x = b.cislo + m;
+      text += ` Čierny sa nebránil najlepšie – teraz je mat možný už ${x}. ťahom` + zaLimitom(h, x);
+      druh = x > h.limit ? 'zle' : 'info';
+    }
+  }
+  return { p: q, posl: { z: c.z, na: c.na }, sach: false, naTahu: c.berie ? '' : 'w', cislo: b.cislo + 1, zapis: zapis,
+           popis: `Pozícia po ${b.cislo}. … ${zapis}`, hodn: { text: text, druh: druh } };
+}
+
+// Pozície partie: štartovacia a potom po každom polťahu
 function polohyPartie(h) {
-  const out = [{ p: h.start, posl: null, sach: false, popis: 'Štartovacia pozícia' }];
+  const out = [{ p: h.start, posl: null, sach: false, naTahu: 'w', cislo: 1, popis: 'Štartovacia pozícia', hodn: hodnotaPozicie(h, h.start, 1) }];
+  let pred = h.start;
   h.tahy.forEach((t, i) => {
     if (!t.po) return;
-    out.push({ p: t.po, posl: { z: t.z, na: t.na }, sach: t.sach || t.mat, popis: `Pozícia po ${i + 1}. ${zapisBieleho(t)}` });
-    if (t.cierny && t.cierny.po) {
-      out.push({ p: t.cierny.po, posl: { z: t.cierny.z, na: t.cierny.na }, sach: false, popis: `Pozícia po ${i + 1}. … ${zapisCierneho(t.cierny)}` });
-    }
+    const b = polohaBieleho(h, pred, t.po, t, i + 1);
+    out.push(b);
+    if (t.cierny && t.cierny.po) { out.push(polohaCierneho(h, b, t.cierny, t.cierny.po)); pred = t.cierny.po; }
   });
   return out;
 }
 
-// Zápis partie pod šachovnicou. Každý polťah má data-i = poradie jeho pozície
-// v polohyPartie, takže sa naň dá kliknúť.
-function zapisPartie(h) {
-  let k = 0;
-  return h.tahy.map((t, i) => {
-    let b = zapisBieleho(t);
-    if (t.zdrzanie > 0) b += `<span class="zdr">+${t.zdrzanie}</span>`;
-    if (t.remiza) b += '<span class="zdr">remíza</span>';
-    b = t.po ? `<span class="p" data-i="${++k}">${b}</span>` : b;
-    const c = t.cierny ? ` <span class="p" data-i="${t.cierny.po ? ++k : ''}">${zapisCierneho(t.cierny)}</span>` : '';
-    return `<span class="t"><span class="c">${i + 1}.</span> ${b}${c}</span>`;
-  }).join('');
+// Riadok, ktorým sa práve listuje: partia, alebo partia po odbočku + skúška
+const riadok = h => h.vSkuske && h.skuska ? h.polohy.slice(0, h.skuska.od + 1).concat(h.skuska.polohy) : h.polohy;
+const zobrazena = h => h && h.koniec && h.polohy ? riadok(h)[h.prezera] : null;
+// Dá sa v zobrazenej pozícii skúšať ťah? (partia je skončená a na ťahu je biely)
+function mozeSkusat() { const v = zobrazena(hra); return !!v && v.naTahu === 'w'; }
+// Pozícia, z ktorej sa práve ťahá: počas hry hraná, po skončení zobrazená
+function aktivnaPozicia() {
+  if (!hra) return null;
+  if (hra.naTahu === 'hrac') return hra.p;
+  return mozeSkusat() ? zobrazena(hra).p : null;
 }
 
-// Prezeranie odohranej partie: postaví pozíciu číslo i (0 = štartovacia).
+// Zápis ťahov pod šachovnicou. Každý polťah má v atribúte (data-i v partii,
+// data-s v skúške) poradie svojej pozície v riadku, takže sa naň dá kliknúť.
+function zapisRiadku(polohy, od, atribut) {
+  let out = '', kus = '';
+  polohy.forEach((x, k) => {
+    const i = od + k;
+    if (x.tah) {                                            // ťah bieleho začína nové číslo
+      if (kus) out += kus + '</span>';
+      let b = x.zapis;
+      if (x.zdrzanie > 0) b += `<span class="zdr">+${x.zdrzanie}</span>`;
+      if (x.remiza) b += '<span class="zdr">remíza</span>';
+      kus = `<span class="t"><span class="c">${x.cislo}.</span> <span class="p" ${atribut}="${i}">${b}</span>`;
+    } else {
+      kus += ` <span class="p" ${atribut}="${i}">${x.zapis}</span>`;
+    }
+  });
+  return kus ? out + kus + '</span>' : out;
+}
+function kresliSkusku() {
+  const h = hra, sk = h && h.skuska;
+  $('v-skuska').hidden = !sk || !sk.polohy.length;
+  if (!sk) { $('v-sk-tahy').innerHTML = ''; return; }
+  const od = h.polohy[sk.od];
+  $('v-sk-od').textContent = sk.od === 0 ? 'zo štartovacej pozície' : `po ${od.cislo - 1}. … ${od.zapis}`;
+  $('v-sk-tahy').innerHTML = zapisRiadku(sk.polohy, sk.od + 1, 'data-s');
+}
+
+// Prezeranie: postaví pozíciu číslo i v riadku, ktorým sa listuje (0 = štartovacia).
 // posun = hráč listuje sám: keď je šachovnica čiastočne mimo obrazovky,
 // stránka sa posunie tak, aby bolo vidieť šachovnicu aj tlačidlá na listovanie.
 function prezri(i, posun) {
   const h = hra;
   if (!h || !h.koniec || !h.polohy) return;
-  const n = h.polohy.length - 1;
-  i = Math.max(0, Math.min(n, i));
-  h.prezera = i;
-  $('v-partia').querySelectorAll('[data-i]').forEach(x => x.classList.toggle('aktual', Number(x.dataset.i) === i));
-  $('v-pz-zac').disabled = $('v-pz-spat').disabled = i === 0;
-  $('v-pz-dalej').disabled = $('v-pz-kon').disabled = i === n;
-  $('v-pz-kde').textContent = i === n
-    ? h.polohy[i].popis + ' – koniec. Klikni na ťah alebo použi šípky ← →.'
-    : h.polohy[i].popis;
+  const n = riadok(h).length - 1;
+  h.prezera = Math.max(0, Math.min(n, i));
+  h.vybrane = -1; h.ciele = []; h.rada = null;
+  obnovPanel();
   kresli();
   if (posun) ukazSachovnicu();
+}
+// Tlačidlá, označený ťah a texty pod šachovnicou podľa zobrazenej pozície
+function obnovPanel() {
+  const h = hra, L = riadok(h), i = h.prezera, n = L.length - 1, v = L[i];
+  const vSk = h.vSkuske && h.skuska && i > h.skuska.od;
+  $('v-prezri').hidden = h.polohy.length < 2 && !(h.skuska && h.skuska.polohy.length);
+  $('v-partia').querySelectorAll('[data-i]').forEach(x => x.classList.toggle('aktual', !vSk && Number(x.dataset.i) === i));
+  $('v-sk-tahy').querySelectorAll('[data-s]').forEach(x => x.classList.toggle('aktual', vSk && Number(x.dataset.s) === i));
+  $('v-pz-zac').disabled = $('v-pz-spat').disabled = i === 0;
+  $('v-pz-dalej').disabled = $('v-pz-kon').disabled = i === n;
+  $('v-pz-kde').textContent = (vSk ? 'Skúška · ' : '') + v.popis + (i === n && !h.vSkuske && n > 0 ? ' – koniec partie' : '');
+  const hd = $('v-pz-hodn');
+  hd.hidden = !v.hodn;
+  if (v.hodn) { hd.textContent = v.hodn.text; hd.className = 'pz-hodn ' + v.hodn.druh; }
+  const moze = v.naTahu === 'w';
+  $('v-pz-rada').hidden = !moze;
+  if (moze) {
+    $('v-sk-najlepsi').hidden = !!h.rada || MatEngine.matDo(h.typ, v.p) < 0;
+    $('v-pz-rada-text').innerHTML = h.rada ? `Najlepší ťah: <b>${h.rada.text}</b> (vyznačený na šachovnici).`
+      : 'Tu môžeš skúsiť aj iný ťah – potiahni alebo ťukni na bielu figúru. Výsledok úlohy sa nezmení.';
+  }
 }
 function ukazSachovnicu() {
   const b = boardEl.getBoundingClientRect(), n = $('v-prezri').getBoundingClientRect();
@@ -1728,6 +1860,50 @@ function ukazSachovnicu() {
   const o = Math.max(b.top - 8, n.bottom + 8 - window.innerHeight);   // o koľko posunúť (záporné = hore)
   if (o < 0) window.scrollBy({ top: o, behavior: 'smooth' });
 }
+
+// Ťahy bieleho, ktoré vedú k matu najrýchlejšie
+function najlepsieTahy(h, p) {
+  let naj = 999, out = [];
+  for (const t of MatEngine.tahyBieleho(h.typ, p)) {
+    const st = MatEngine.stavCierneho(h.typ, MatEngine.poTahuBieleho(p, t));
+    const v = st.mat ? 0 : (st.pat || st.potrebne < 0) ? 999 : st.potrebne + 1;
+    if (v < naj) { naj = v; out = [t]; } else if (v === naj && v < 999) out.push(t);
+  }
+  return naj < 999 ? out : [];
+}
+
+// Skúšobný ťah hráča po skončení partie
+function skusTah(t) {
+  const h = hra, L = riadok(h), k = h.prezera, z = L[k];
+  if (!z || z.naTahu !== 'w') return;
+  h.vybrane = -1; h.ciele = [];
+  const dalsia = L[k + 1];
+  if (dalsia && dalsia.tah && dalsia.tah.z === t.z && dalsia.tah.na === t.na) { prezri(k + 1); return; }   // ten istý ťah, aký už v riadku je
+  if (h.vSkuske && h.skuska && k > h.skuska.od) h.skuska.polohy = h.skuska.polohy.slice(0, k - h.skuska.od);
+  else h.skuska = { od: k, polohy: [] };                    // nová skúška z pozície partie
+  h.vSkuske = true;
+  const sk = h.skuska;
+  const kto = t.kto < 0 ? 'K' : MatEngine.TYPY[h.typ].figury[t.kto];
+  const b = polohaBieleho(h, z.p, MatEngine.poTahuBieleho(z.p, t), { kto: kto, z: t.z, na: t.na }, z.cislo);
+  sk.polohy.push(b);
+  kresliSkusku();
+  const idx = riadok(h).length - 1;
+  prezri(idx);
+  if (b.naTahu !== 'b') return;                             // mat alebo pat – skúška sa tu končí
+  setTimeout(() => {
+    if (hra !== h || h.skuska !== sk || sk.polohy[sk.polohy.length - 1] !== b) return;   // medzitým skúšal niečo iné
+    const o = MatEngine.obrana(h.typ, b.p, 0);
+    if (!o) return;
+    const c = { z: b.p.bk, na: o.na, berie: o.berie >= 0 };
+    const q = c.berie ? { wk: b.p.wk, bk: o.na, f: b.p.f.map((s, j) => j === o.berie ? -1 : s) } : MatEngine.poTahuCierneho(b.p, o);
+    sk.polohy.push(polohaCierneho(h, b, c, q));
+    kresliSkusku();
+    if (h.vSkuske && h.prezera === idx) prezri(idx + 1);   // hráč sa medzitým nikam nepohol: ukáž odpoveď
+    else { obnovPanel(); kresli(); }
+  }, PAUZA_SKUSKY);
+}
+// Ťah na šachovnici: počas hry ozajstný, po skončení skúšobný
+const tahni = t => hra.koniec ? skusTah(t) : zahraj(t);
 
 // Partia ako PGN (medzinárodná notácia) – dá sa vložiť do šachového programu
 function fen(p, typ) {
@@ -1787,16 +1963,32 @@ $('v-dalsia').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.st
 $('v-znova').addEventListener('click', () => { if (hra) novaHra(hra.typ, hra.stupen, hra.start, hra.zoVzoru); });
 $('v-partia').addEventListener('click', e => {
   const x = e.target.closest('[data-i]');
-  if (x && x.dataset.i !== '' && hra) prezri(Number(x.dataset.i), true);
+  if (!x || !hra || !hra.polohy) return;
+  hra.vSkuske = false;                                      // ťah partie: listuje sa partiou
+  prezri(Number(x.dataset.i), true);
+});
+$('v-sk-tahy').addEventListener('click', e => {
+  const x = e.target.closest('[data-s]');
+  if (!x || !hra || !hra.skuska) return;
+  hra.vSkuske = true;
+  prezri(Number(x.dataset.s), true);
+});
+$('v-sk-spat').addEventListener('click', () => { if (hra && hra.skuska) { hra.vSkuske = false; prezri(hra.skuska.od, true); } });
+$('v-sk-najlepsi').addEventListener('click', () => {
+  const v = zobrazena(hra);
+  if (!v || v.naTahu !== 'w') return;
+  const fig = MatEngine.TYPY[hra.typ].figury, tahy = najlepsieTahy(hra, v.p);
+  hra.rada = { polia: [].concat(...tahy.map(t => [t.z, t.na])), text: tahy.map(t => SK[t.kto < 0 ? 'K' : fig[t.kto]] + nazovPola(t.na)).join(' alebo ') };
+  obnovPanel(); kresli();
 });
 $('v-pz-zac').addEventListener('click', () => { if (hra) prezri(0, true); });
 $('v-pz-spat').addEventListener('click', () => { if (hra) prezri(hra.prezera - 1, true); });
 $('v-pz-dalej').addEventListener('click', () => { if (hra) prezri(hra.prezera + 1, true); });
-$('v-pz-kon').addEventListener('click', () => { if (hra && hra.polohy) prezri(hra.polohy.length - 1, true); });
+$('v-pz-kon').addEventListener('click', () => { if (hra && hra.polohy) prezri(riadok(hra).length - 1, true); });
 document.addEventListener('keydown', e => {
   if (!hra || !hra.koniec || !hra.polohy || $('scr-game').hidden || $('vysledok').hidden) return;
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  const kam = { ArrowLeft: hra.prezera - 1, ArrowRight: hra.prezera + 1, Home: 0, End: hra.polohy.length - 1 }[e.key];
+  const kam = { ArrowLeft: hra.prezera - 1, ArrowRight: hra.prezera + 1, Home: 0, End: riadok(hra).length - 1 }[e.key];
   if (kam === undefined) return;
   e.preventDefault();
   prezri(kam, true);
