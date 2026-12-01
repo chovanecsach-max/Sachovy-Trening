@@ -75,6 +75,14 @@ td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle;
 .otv.ziadne { color: #94a3b8; }
 .skup { color: #64748b; font-size: 12px; }
 
+.stupne-vyber { display: flex; gap: 6px; flex-wrap: wrap; }
+.stupne-vyber label { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border: 1px solid #d1d5db;
+                      border-radius: 8px; background: #fff; font-size: 14px; cursor: pointer; text-transform: none; color: #111827; font-weight: normal; }
+.stupne-vyber label.on { border-color: #1e3a5f; background: #eff6ff; }
+.chip { display: inline-block; padding: 2px 7px; margin: 1px 3px 1px 0; border-radius: 10px; font-size: 12px; font-weight: bold;
+        background: #f1f5f9; color: #334155; white-space: nowrap; }
+.chip.ok { background: #dcfce7; color: #166534; }
+.chip.nic { background: #f8fafc; color: #94a3b8; font-weight: normal; }
 .veta { margin: 12px 0 4px; font-size: 14px; color: #1e3a5f; line-height: 1.45; }
 .veta.chyba { color: #b91c1c; }
 .upoz { font-size: 13px; color: #92400e; margin: 4px 0; }
@@ -146,6 +154,9 @@ td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle;
             <option value="strategia">Stratégia</option>
             <option value="koncovka">Koncovka</option>
             <option value="vizualizacia">Vizualizácia</option>
+            <option value="matovanie">Matovanie</option>
+            <option value="koncovky">Základné koncovky</option>
+            <option value="knihy">Knihy</option>
           </select>
         </div>
         <div class="filter-field" id="fCo">
@@ -155,6 +166,22 @@ td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle;
         <div class="filter-field" id="fDlzka" hidden>
           <label for="zDlzka">Šprint</label>
           <select id="zDlzka"><option value="60">60 sekúnd</option><option value="120">120 sekúnd</option></select>
+        </div>
+        <div class="filter-field" id="fStupne" hidden>
+          <label id="lStupne">Stupeň</label>
+          <div class="stupne-vyber" id="zStupne"></div>
+        </div>
+        <div class="filter-field" id="fKnihaCo" hidden>
+          <label for="zKnihaCo">Čo</label>
+          <select id="zKnihaCo"><option value="kapitoly">Kapitoly</option><option value="test">Záverečný test</option></select>
+        </div>
+        <div class="filter-field" id="fKapOd" hidden>
+          <label for="zKapOd">Od kapitoly</label>
+          <select id="zKapOd"></select>
+        </div>
+        <div class="filter-field" id="fKapDo" hidden>
+          <label for="zKapDo">Po kapitolu</label>
+          <select id="zKapDo"></select>
         </div>
       </div>
       <div class="pozor" id="zPozor" hidden></div>
@@ -176,7 +203,8 @@ td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle;
         <button class="linka" id="zVsetci">Označiť všetkých zobrazených</button>
         <button class="linka" id="zNikto">Zrušiť označenie</button>
         <span class="oddel">|</span>
-        <span>Označiť tých, čo majú menej ako <input type="number" id="zPrah"> <button class="linka" id="zPodPrahom">Označiť</button></span>
+        <span id="zPrahBox">Označiť tých, čo majú menej ako <input type="number" id="zPrah"> <button class="linka" id="zPodPrahom">Označiť</button></span>
+        <button class="linka" id="zNesplnene" hidden>Označiť tých, čo to ešte nemajú splnené</button>
         <span class="oddel">|</span>
         <label><input type="checkbox" id="zLenOznaceni"> ukázať len označených</label>
       </div>
@@ -201,7 +229,7 @@ td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle;
             <option value="elo">Dosiahnuť ELO</option>
           </select>
         </div>
-        <div class="filter-field">
+        <div class="filter-field" id="fHodnota">
           <label for="zHodnota" id="lHodnota">Počet úloh</label>
           <input type="number" id="zHodnota" min="1" value="20">
         </div>
@@ -276,11 +304,14 @@ td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle;
 <script src="js/player.js"></script>
 <script src="js/vizualizacia-zadania.js"></script>
 <script src="js/vizualizacia-pristup.js"></script>
+<script src="js/technika-pristup.js"></script>
+<script src="js/knihy.js"></script>
+<script src="js/zadania-druhy.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 // Vypíše sa v konzole, alebo na mobile po pridaní ?verzia do adresy.
 // Mechanika je v player.js pri funkcii verzie().
-(window.VERZIE = window.VERZIE || {})['zadavanie.html'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['zadavanie.html'] = '2026-12-01b';
 
 // ============================================================================
 //  ZADÁVANIE ÚLOH — jedno miesto na zadávanie a prehľad zadaní
@@ -296,6 +327,9 @@ td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle;
 //    typ koncovky:         skill = NULL, endgame_type = 'Vežové', cieľ 'count'
 //    vizualizácia:         skill = 'viz_<typ>', target_type 'sprint',
 //                          viz_dlzka, viz_min_skore (pozri vizualizacia-zadania.js)
+//    matovanie, základné koncovky: target_type 'zvladnut' | 'pokusy', tema, stupen
+//    knihy:                target_type 'kapitoly' | 'test', kniha, kapitola, kapitola_do
+//                          (pozri zadania-druhy.js a 25-zadania-technika-knihy.sql)
 //  Hráč ich vidí v Zadaniach (zadania.html), pokrok počíta databáza
 //  (pokrok_zadani) — na stránke hráča sa nič nemení.
 // ============================================================================
@@ -349,6 +383,10 @@ let urovenViz = 'vsetci';
 let allRows = [];              // zadania pre prehľad: { a, prog, done, late }
 let zdroj = '';                // odkiaľ prišiel odkaz (mapa), kvôli hláške
 let poslednyDruh = null;        // druh výberu pri poslednej zmene (viz / ostatné)
+let techStav = null;           // Map(user_id → { tema → { stupen → { zvladnute, seria, pokusy } } })
+const knihaStav = {};          // kniha → Map(user_id → { kap: Map(kapitola → vyriešené úlohy), test: najlepší | null })
+const urovne = {};             // oblasť alebo kniha → komu je otvorená ('admin' | 'personal' | 'vsetci')
+const ZD = ZadaniaDruhy;
 
 function goHome() { location.href = 'index.html'; }
 
@@ -406,42 +444,122 @@ function prepni(tab) {
 function vyber() {
   const oblast = $('zOblast').value;
   const co     = $('zCo').value;
-  if (oblast === 'zrucnosti')    return { druh: 'skill', skill: co, elo: 'elo_' + co, nazov: SKILL_NAMES[co] || co, kluc: co };
-  if (oblast === 'vizualizacia') {
+  let v;
+  if (oblast === 'zrucnosti') v = { druh: 'skill', skill: co, elo: 'elo_' + co, nazov: SKILL_NAMES[co] || co, kluc: co };
+  else if (oblast === 'vizualizacia') {
     const dlzka = Number($('zDlzka').value);
-    return { druh: 'viz', typ: co, dlzka, nazov: VizZadania.TYPY[co] || co, kluc: 'viz_' + co };
+    v = { druh: 'viz', typ: co, dlzka, nazov: VizZadania.TYPY[co] || co, kluc: 'viz_' + co };
   }
-  if (co && oblast === 'taktika')  return { druh: 'motiv', motiv: co, elo: 'elo_taktika', nazov: co, kluc: 'motiv:' + co };
-  if (co && oblast === 'koncovka') return { druh: 'typ', typ: co, elo: 'elo_koncovka', nazov: co, kluc: co };
-  return { druh: 'kat', skill: oblast, elo: 'elo_' + oblast, nazov: KATEGORIE[oblast], kluc: oblast };
+  else if (oblast === 'matovanie' || oblast === 'koncovky') {
+    const stupne = [...document.querySelectorAll('#zStupne input:checked')].map(c => Number(c.value));
+    return { druh: 'tech', oblast, tema: co, stupne, nazov: (ZD.TEMY[co] || {}).nazov || co,
+             zhoda: a => ZD.jeTechnika(a) && a.tema === co && stupne.includes(Number(a.stupen)) };
+  }
+  else if (oblast === 'knihy') {
+    const K = ZD.knihaInfo(co) || { kapitoly: [], ulohVKapitole: 5, test: { uloh: 30, hranica: 24 } };
+    const ciel = $('zKnihaCo').value;
+    const od = Number($('zKapOd').value) || 1, po = Number($('zKapDo').value) || od;
+    return { druh: 'kniha', kniha: co, K, ciel, od, po, nazov: ZD.nazovKnihy(co),
+             zhoda: a => a.kniha === co && a.target_type === ciel &&
+                         (ciel === 'test' || (Number(a.kapitola) <= po && Number(a.kapitola_do) >= od)) };
+  }
+  else if (co && oblast === 'taktika')  v = { druh: 'motiv', motiv: co, elo: 'elo_taktika', nazov: co, kluc: 'motiv:' + co };
+  else if (co && oblast === 'koncovka') v = { druh: 'typ', typ: co, elo: 'elo_koncovka', nazov: co, kluc: co };
+  else v = { druh: 'kat', skill: oblast, elo: 'elo_' + oblast, nazov: KATEGORIE[oblast], kluc: oblast };
+  v.zhoda = a => !ZD.je(a) && klucZadania(a) === v.kluc;
+  return v;
 }
 
 // Kľúč zadania z databázy — rovnaký ako v prehľade (typ koncovky a motív sú
 // samostatné položky). Pri vizualizácii rozhoduje typ úloh.
 function klucZadania(a) {
+  if (ZD.je(a)) return ZD.kluc(a);
   return a.endgame_type || (a.motiv ? 'motiv:' + a.motiv : a.skill);
 }
+// Položka filtra „Čo trénuje“ v prehľade (pri matovaní, koncovkách a knihách
+// sú všetky stupne jednej témy / kapitoly jednej knihy spolu)
+function nazovFiltra(a) { return ZD.je(a) ? ZD.nazovKluca(a) : nazovZadania(a); }
 function nazovZadania(a) {
+  if (ZD.je(a))       return ZD.nazov(a);
   if (a.endgame_type) return '♚ ' + a.endgame_type;
   if (a.motiv)        return '⚔ Taktika — ' + a.motiv;
   return SKILL_NAMES[a.skill] || a.skill;
 }
 
 // Aktuálny stav hráča v zvolenej oblasti: ELO, pri vizualizácii najlepší
-// šprint za posledných 30 dní (null = nehral)
+// šprint za posledných 30 dní (null = nehral). Pri matovaní, koncovkách
+// a knihách nie je jedno číslo — pozri stavTech, stavKniha a terazHtml.
 function teraz(h, v) {
   if (v.druh === 'viz') {
     const m = vizNaj[v.dlzka];
     const t = m && m.get(h.user_id);
     return (t && t[v.typ] != null) ? Number(t[v.typ]) : null;
   }
+  if (v.druh === 'tech' || v.druh === 'kniha') return null;
   return Number(h[v.elo] ?? 1000);       // od 1. 9. 2026 je základ 1000
 }
 function nadpisTeraz(v) {
   if (v.druh === 'viz')   return `Najlepší šprint za ${VIZ_DNI} dní`;
   if (v.druh === 'motiv') return 'ELO taktiky';
   if (v.druh === 'typ')   return 'ELO koncoviek';
+  if (v.druh === 'tech')  return 'Stav v tréningu';
+  if (v.druh === 'kniha') return 'Stav v knihe';
   return 'ELO ' + v.nazov;
+}
+
+// Matovanie / koncovky: stav hráča v jednom stupni { zvladnute, seria, pokusy }
+function stavTech(h, tema, st) {
+  const t = techStav && techStav.get(h.user_id);
+  const x = t && t[tema] && t[tema][String(st)];
+  return x ? { zvladnute: !!x.zvladnute, seria: Number(x.seria) || 0, pokusy: Number(x.pokusy) || 0 }
+           : { zvladnute: false, seria: 0, pokusy: 0 };
+}
+// Kniha: { kapitoly: koľko hotových v rozsahu, uloh: vyriešené úlohy v rozsahu, test: najlepší alebo null }
+function stavKniha(h, v) {
+  const m = knihaStav[v.kniha];
+  const x = m && m.get(h.user_id);
+  const U = v.K.ulohVKapitole || 5;
+  let kapitoly = 0, uloh = 0;
+  for (let k = v.od; k <= v.po; k++) {
+    const n = x ? (x.kap.get(k) || 0) : 0;
+    uloh += Math.min(n, U);
+    if (n >= U) kapitoly++;
+  }
+  return { kapitoly, uloh, test: x ? x.test : null };
+}
+// Má hráč zvolenú vec už splnenú? (na označenie „tých, čo to ešte nemajú“
+// a na upozornenie pri zadávaní)
+function splnil(h, v, c) {
+  if (v.druh === 'tech')  return v.stupne.length > 0 && v.stupne.every(st => stavTech(h, v.tema, st).zvladnute);
+  if (v.druh === 'kniha') {
+    const s = stavKniha(h, v);
+    return v.ciel === 'test' ? (s.test != null && s.test >= (c ? c.hodnota : v.K.test.hranica))
+                             : s.kapitoly === v.po - v.od + 1;
+  }
+  return false;
+}
+// Bunka „Stav“ pri matovaní, koncovkách a knihách
+function terazHtml(h, v) {
+  if (v.druh === 'tech') {
+    if (!v.stupne.length) return '<span class="chip nic">vyber stupeň</span>';
+    return v.stupne.map(st => {
+      const x = stavTech(h, v.tema, st);
+      const l = ZD.ulohove(v.tema) ? `úloha ${st}` : `${st}. st.`;
+      return x.zvladnute ? `<span class="chip ok" title="zvládnuté">${l} ✓</span>`
+           : x.pokusy    ? `<span class="chip" title="${x.pokusy} ${pl(x.pokusy, 'pokus', 'pokusy', 'pokusov')}">${l}: séria ${Math.min(x.seria, ZD.SERIA)}/${ZD.SERIA}</span>`
+                         : `<span class="chip nic">${l}: netrénoval</span>`;
+    }).join('');
+  }
+  if (v.druh === 'kniha') {
+    const s = stavKniha(h, v);
+    if (v.ciel === 'test') return s.test == null ? '<span class="chip nic">test nerobil</span>'
+      : `<span class="chip${s.test >= v.K.test.hranica ? ' ok' : ''}">najlepšie ${s.test} / ${v.K.test.uloh}</span>`;
+    const n = v.po - v.od + 1, U = v.K.ulohVKapitole || 5;
+    return s.uloh === 0 ? '<span class="chip nic">nezačal</span>'
+      : `<span class="chip${s.kapitoly === n ? ' ok' : ''}">hotové ${s.kapitoly} z ${n} ${pl(n, 'kapitoly', 'kapitol', 'kapitol')} · ${s.uloh}/${n * U} úloh</span>`;
+  }
+  const t = teraz(h, v);
+  return t == null ? 'nehral' : String(t);
 }
 
 // ─── Podrobnosť (druhý výber) podľa oblasti ─────────────────────────────────
@@ -474,6 +592,9 @@ async function pripravCo(predvolene) {
   };
   $('fDlzka').hidden = oblast !== 'vizualizacia';
   $('fCo').hidden = oblast === 'strategia';
+  const tech = oblast === 'matovanie' || oblast === 'koncovky';
+  $('fStupne').hidden = !tech;
+  $('fKnihaCo').hidden = oblast !== 'knihy';
 
   if (oblast === 'zrucnosti') {
     $('lCo').textContent = 'Zručnosť';
@@ -481,6 +602,12 @@ async function pripravCo(predvolene) {
   } else if (oblast === 'vizualizacia') {
     $('lCo').textContent = 'Úlohy';
     Object.keys(VizZadania.TYPY).forEach(t => pridaj(t, VizZadania.TYPY[t]));
+  } else if (tech) {
+    $('lCo').textContent = oblast === 'matovanie' ? 'Mat' : 'Koncovka';
+    ZD.temyOblasti(oblast).forEach(t => pridaj(t, ZD.TEMY[t].nazov));
+  } else if (oblast === 'knihy') {
+    $('lCo').textContent = 'Kniha';
+    Object.keys(Knihy.KNIHY).forEach(k => pridaj(k, ZD.nazovKnihy(k)));
   } else if (PODKATEGORIE[oblast]) {
     const pk = PODKATEGORIE[oblast];
     $('lCo').textContent = pk.nadpis;
@@ -492,6 +619,35 @@ async function pripravCo(predvolene) {
     pridaj('', '');
   }
   if (predvolene != null && [...sel.options].some(o => o.value === predvolene)) sel.value = predvolene;
+  pripravDoplnky();
+}
+
+// Stupne (matovanie, koncovky) a kapitoly (knihy) podľa zvolenej témy / knihy
+let stupneTema = null;
+function pripravDoplnky(predvoleneStupne) {
+  const oblast = $('zOblast').value, co = $('zCo').value;
+  if (oblast === 'matovanie' || oblast === 'koncovky') {
+    const ul = ZD.ulohove(co);
+    $('lStupne').textContent = ul ? 'Úlohy' : 'Stupne';
+    const drz = predvoleneStupne || (stupneTema === co
+      ? [...document.querySelectorAll('#zStupne input:checked')].map(c => Number(c.value)) : [1]);
+    stupneTema = co;
+    $('zStupne').innerHTML = ZD.stupne(co).map(st =>
+      `<label class="${drz.includes(st) ? 'on' : ''}"><input type="checkbox" value="${st}"${drz.includes(st) ? ' checked' : ''}>` +
+      `${ul ? st : st + '. stupeň'}</label>`).join('');
+  }
+  const kniha = oblast === 'knihy';
+  const kap = kniha && $('zKnihaCo').value === 'kapitoly';
+  $('fKapOd').hidden = !kap; $('fKapDo').hidden = !kap;
+  if (kniha) {
+    const K = ZD.knihaInfo(co);
+    const moznosti = (K ? K.kapitoly : []).map(k => `<option value="${k.cislo}">${k.cislo}. ${escapeHtml(k.nazov)}</option>`).join('');
+    const od = $('zKapOd').value, po = $('zKapDo').value;
+    if ($('zKapOd').dataset.kniha !== co) {
+      $('zKapOd').innerHTML = moznosti; $('zKapDo').innerHTML = moznosti;
+      $('zKapOd').dataset.kniha = co;
+    } else { $('zKapOd').value = od; $('zKapDo').value = po; }
+  }
 }
 
 // Po zmene oblasti alebo podrobnosti: typ cieľa, upozornenia, tabuľka, veta
@@ -503,28 +659,85 @@ async function zmenaVyberu(predvoleneCo) {
 async function poZmeneCo() {
   const v = vyber();
   // Typ cieľa: ELO len pri zručnosti a celej kategórii (motív ani typ koncovky
-  // vlastné ELO nemajú), vizualizácia má vlastný cieľ (koľkokrát, aspoň bodov)
-  const maElo = v.druh === 'skill' || v.druh === 'kat';
-  $('fTypCiela').hidden = !maElo || v.druh === 'viz';
-  if (!maElo && $('zTypCiela').value === 'elo') { $('zTypCiela').value = 'count'; nastavHodnotu(); }
+  // vlastné ELO nemajú); matovanie a koncovky: zvládnuť alebo N-krát úspešne;
+  // vizualizácia a knihy majú cieľ daný výberom (koľkokrát, body, kapitoly)
+  const typy = (v.druh === 'skill' || v.druh === 'kat') ? [['count', 'Vyriešiť počet úloh'], ['elo', 'Dosiahnuť ELO']]
+             : v.druh === 'tech' ? [['zvladnut', `Zvládnuť (${ZD.SERIA} úspešné za sebou)`], ['pokusy', 'Úspešne vyriešiť N-krát']]
+             : null;
+  const sel = $('zTypCiela'), drz = sel.value;
+  const kluceTeraz = [...sel.options].map(o => o.value).join(',');
+  if (typy && kluceTeraz !== typy.map(t => t[0]).join(',')) {
+    sel.innerHTML = typy.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('');
+    sel.value = typy.some(t => t[0] === drz) ? drz : typy[0][0];
+  }
+  // motív, typ koncovky a pod. vlastné ELO nemajú — skrytý výber sa vráti na počet úloh
+  if (!typy && sel.value === 'elo') sel.value = 'count';
+  $('fTypCiela').hidden = !typy;
   $('fBody').hidden = v.druh !== 'viz';
-  // Pri prechode medzi vizualizáciou a ostatným sa prednastaví zmysluplná hodnota
-  const jeViz = v.druh === 'viz';
-  if ((poslednyDruh === null && jeViz) || (poslednyDruh !== null && (poslednyDruh === 'viz') !== jeViz)) nastavHodnotu();
-  poslednyDruh = v.druh;
+  // Pri zmene druhu sa prednastaví zmysluplná hodnota
+  if (poslednyDruh !== v.druh + ':' + (v.ciel || '')) {
+    if (poslednyDruh !== null || v.druh !== 'skill') nastavHodnotu();
+  }
+  poslednyDruh = v.druh + ':' + (v.ciel || '');
 
-  // Upozornenie, ak vizualizáciu ešte nevidia všetci hráči – zadanie by splniť nemohli
+  // Upozornenie, ak oblasť ešte nevidia všetci hráči – zadanie by splniť nemohli
   $('zPozor').hidden = true;
+  const pozor = co => {
+    $('zPozor').textContent = `⚠️ ${co} všetkým hráčom. Zadanie uvidia v Zadaniach, ` +
+      `ale splniť ho môžu len vybraní testeri — kým to neotvoríš všetkým.`;
+    $('zPozor').hidden = false;
+  };
   if (v.druh === 'viz') {
-    if (urovenViz !== 'vsetci') {
-      $('zPozor').textContent = '⚠️ Vizualizácia zatiaľ nie je otvorená všetkým hráčom. Zadanie uvidia v Zadaniach, ' +
-        'ale splniť ho môžu len vybraní testeri — kým vizualizáciu neotvoríš všetkým.';
-      $('zPozor').hidden = false;
-    }
+    if (urovenViz !== 'vsetci') pozor('Vizualizácia zatiaľ nie je otvorená');
     await nacitajViz(v.dlzka);
+  } else if (v.druh === 'tech') {
+    const kluc = ZD.OBLASTI[v.oblast].nastavenie;
+    if (!(kluc in urovne)) urovne[kluc] = await TechPristup.uroven(kluc);
+    if (urovne[kluc] !== 'vsetci') pozor(v.oblast === 'koncovky' ? 'Základné koncovky zatiaľ nie sú otvorené' : 'Matovanie zatiaľ nie je otvorené');
+    await nacitajTechniku();
+  } else if (v.druh === 'kniha') {
+    const kluc = 'kniha:' + v.kniha;
+    if (!(kluc in urovne)) urovne[kluc] = await Knihy.uroven(v.kniha);
+    if (urovne[kluc] !== 'vsetci') pozor(`Kniha ${v.nazov} zatiaľ nie je otvorená`);
+    await nacitajKnihu(v.kniha);
   }
   $('thTeraz').textContent = nadpisTeraz(v);
+  $('zPrahBox').hidden = v.druh === 'tech' || v.druh === 'kniha';
+  $('zNesplnene').hidden = !$('zPrahBox').hidden;
   renderHraci();
+}
+
+// Stav hráčov v matovaní a základných koncovkách (rovnaká funkcia ako
+// prehľad pre trénerov). Načíta sa raz.
+async function nacitajTechniku() {
+  if (techStav) return;
+  try {
+    const r = await sbFetch('rpc/technika_prehlad', { method: 'POST', body: JSON.stringify({ p_skupina: null }) }) || {};
+    techStav = new Map((r.hraci || []).map(h => [h.user_id, h.temy || {}]));
+  } catch (e) {
+    console.warn('Postup v matovaní a koncovkách sa nenačítal:', e);
+    techStav = new Map();
+  }
+}
+
+// Stav hráčov v knihe: vyriešené úlohy po kapitolách a najlepší test.
+// Načíta sa raz pre každú knihu.
+async function nacitajKnihu(kniha) {
+  if (knihaStav[kniha]) return;
+  const m = new Map();
+  const daj = uid => { if (!m.has(uid)) m.set(uid, { kap: new Map(), test: null }); return m.get(uid); };
+  try {
+    const k = encodeURIComponent(kniha);
+    const ulohy = await sbFetchAll(`kniha_postup?kniha=eq.${k}&uloha=gt.0&hviezdy=gt.0&select=user_id,kapitola&order=user_id.asc,kapitola.asc,uloha.asc`);
+    ulohy.forEach(r => { const x = daj(r.user_id); x.kap.set(r.kapitola, (x.kap.get(r.kapitola) || 0) + 1); });
+    const test = await sbFetchAll(`kniha_test?kniha=eq.${k}&select=user_id,pokus,bod&order=user_id.asc,pokus.asc,uloha.asc`);
+    const pokusy = new Map();
+    test.forEach(r => { const kl = r.user_id + '|' + r.pokus; pokusy.set(kl, (pokusy.get(kl) || 0) + Number(r.bod)); });
+    pokusy.forEach((body, kl) => { const x = daj(kl.split('|')[0]); x.test = Math.max(x.test == null ? 0 : x.test, body); });
+  } catch (e) {
+    console.warn('Postup v knihe sa nenačítal:', e);
+  }
+  knihaStav[kniha] = m;
 }
 
 // Najlepšie šprinty hráčov za posledných 30 dní (rovnaká funkcia ako
@@ -574,7 +787,7 @@ function zobrazeni() {
 
 // Otvorené zadanie z tej istej oblasti (aby tréner nezadal to isté dvakrát)
 function otvorenePre(h, v) {
-  return allRows.filter(x => !x.done && x.a.player_id === h.id && klucZadania(x.a) === v.kluc);
+  return allRows.filter(x => !x.done && x.a.player_id === h.id && v.zhoda(x.a));
 }
 
 function renderHraci() {
@@ -589,14 +802,16 @@ function renderHraci() {
       const t = teraz(h, v);
       const otv = otvorenePre(h, v);
       const otvTxt = otv.length
-        ? otv.map(x => `${x.prog.txt}${x.a.deadline ? ' · do ' + datumSk(x.a.deadline) : ''}`).join('<br>')
+        ? otv.map(x => `${v.druh === 'tech' && v.stupne.length > 1 ? escapeHtml(ZD.nazovStupna(x.a.tema, x.a.stupen)) + ': ' : ''}` +
+                       `${x.prog.txt}${x.a.deadline ? ' · do ' + datumSk(x.a.deadline) : ''}`).join('<br>')
         : '—';
+      const tCls = (v.druh === 'tech' || v.druh === 'kniha') ? 'teraz' : 'teraz' + (t == null ? ' nic' : '');
       const on = oznaceni.has(h.id);
       return `<tr data-id="${h.id}" class="${on ? 'oznaceny' : ''}">
         <td class="chk"><input type="checkbox" class="hchk" value="${h.id}"${on ? ' checked' : ''}></td>
         <td>${escapeHtml(h.meno)}</td>
         ${ukazSkupinu ? `<td class="skup">${escapeHtml(skupinyMena[h.trener_id] || '')}</td>` : ''}
-        <td class="teraz${t == null ? ' nic' : ''}">${t == null ? 'nehral' : t}</td>
+        <td class="${tCls}">${terazHtml(h, v)}</td>
         <td class="otv${otv.length ? '' : ' ziadne'}">${otvTxt}</td>
       </tr>`;
     }).join('');
@@ -616,6 +831,8 @@ function nastavHodnotu() {
   const v = vyber();
   const typ = $('zTypCiela').value;
   if (v.druh === 'viz') { $('zHodnota').value = 5; return; }
+  if (v.druh === 'tech') { $('zHodnota').value = 5; return; }               // pri „N-krát úspešne“
+  if (v.druh === 'kniha') { $('zHodnota').value = v.K.test.hranica; return; } // pri teste
   if (typ === 'count') { $('zHodnota').value = 20; return; }
   const zaklad = hraci.filter(h => oznaceni.has(h.id));
   const zoz = zaklad.length ? zaklad : zobrazeni();
@@ -626,10 +843,20 @@ function nastavHodnotu() {
 
 function hodnotyCiela() {
   const v = vyber();
+  let typ, hodnota = Math.round(Number($('zHodnota').value));
+  if (v.druh === 'viz') typ = 'sprint';
+  else if (v.druh === 'skill' || v.druh === 'kat') typ = $('zTypCiela').value;
+  else if (v.druh === 'tech') {
+    typ = $('zTypCiela').value === 'pokusy' ? 'pokusy' : 'zvladnut';
+    if (typ === 'zvladnut') hodnota = ZD.SERIA;
+  }
+  else if (v.druh === 'kniha') {
+    typ = v.ciel;
+    if (typ === 'kapitoly') hodnota = (v.po - v.od + 1) * (v.K.ulohVKapitole || 5);
+  }
+  else typ = 'count';
   return {
-    v,
-    typ:    v.druh === 'viz' ? 'sprint' : ((v.druh === 'skill' || v.druh === 'kat') ? $('zTypCiela').value : 'count'),
-    hodnota: Math.round(Number($('zHodnota').value)),
+    v, typ, hodnota,
     body:   Math.round(Number($('zBody').value)),
     termin: $('zTermin').value || null,
     pozn:   ($('zPozn').value || '').trim() || null
@@ -638,6 +865,17 @@ function hodnotyCiela() {
 
 // Kontrola cieľa — vráti text chyby, alebo '' ak je všetko v poriadku
 function chybaCiela(c) {
+  if (c.v.druh === 'tech') {
+    if (!c.v.stupne.length) return ZD.ulohove(c.v.tema) ? 'Vyber aspoň jednu úlohu.' : 'Vyber aspoň jeden stupeň.';
+    if (c.typ === 'pokusy' && !(c.hodnota >= 1 && c.hodnota <= 100)) return 'Počet úspešných pokusov musí byť 1 až 100.';
+    return '';
+  }
+  if (c.v.druh === 'kniha') {
+    if (!c.v.K.kapitoly.length) return 'Táto kniha nie je na stránke známa.';
+    if (c.typ === 'kapitoly' && c.v.po < c.v.od) return '„Po kapitolu“ nesmie byť pred „Od kapitoly“.';
+    if (c.typ === 'test' && !(c.hodnota >= 1 && c.hodnota <= c.v.K.test.uloh)) return `Body v teste musia byť 1 až ${c.v.K.test.uloh}.`;
+    return '';
+  }
   if (c.typ === 'sprint') {
     if (!(c.hodnota >= 1 && c.hodnota <= VIZ_X_MAX && c.body >= 1 && c.body <= VIZ_Y_MAX))
       return `Počet šprintov musí byť 1 až ${VIZ_X_MAX} a body 1 až ${VIZ_Y_MAX}.`;
@@ -653,9 +891,35 @@ function chybaCiela(c) {
 }
 
 // Veta, ktorá po slovensky povie, čo hráč musí urobiť
+// „1., 2. a 3. stupeň“, „úlohy 1, 2 a 7“
+function zoznamStupnov(tema, stupne) {
+  const sp = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' a ' + a[a.length - 1] : String(a[0]);
+  return ZD.ulohove(tema) ? (stupne.length > 1 ? 'úlohy ' : 'úlohu ') + sp(stupne)
+                          : sp(stupne.map(x => x + '.')) + ' stupeň';
+}
+
 function vetaZadania(c) {
   const v = c.v, b = s => `<b>${escapeHtml(String(s))}</b>`;
   let t;
+  if (v.druh === 'tech') {
+    const co = `${b(zoznamStupnov(v.tema, v.stupne))} v téme ${b(v.nazov)}`;
+    t = c.typ === 'zvladnut'
+      ? `Hráč splní zadanie, keď zvládne ${co} (${ZD.SERIA} úspešné pozície za sebou; čo už má zvládnuté, ostáva zvládnuté)`
+      : `Hráč splní zadanie, keď po zadaní úspešne vyrieši ${co} ${b(c.hodnota + '-krát')}`;
+    t += c.termin ? ` do ${b(datumSk(c.termin))}.` : ' (bez termínu).';
+    if (v.stupne.length > 1) t += ` Každ${ZD.ulohove(v.tema) ? 'á úloha' : 'ý stupeň'} bude samostatné zadanie.`;
+    return t;
+  }
+  if (v.druh === 'kniha') {
+    if (c.typ === 'test') {
+      t = `Hráč splní zadanie, keď v záverečnom teste knihy ${b(v.nazov)} získa aspoň ${b(c.hodnota + ' ' + pl(c.hodnota, 'bod', 'body', 'bodov'))}` +
+          ` (z ${v.K.test.uloh}; na odznak treba ${v.K.test.hranica})`;
+    } else {
+      const kap = v.od === v.po ? `v kapitole ${v.od}` : `v kapitolách ${v.od}–${v.po}`;
+      t = `Hráč splní zadanie, keď v knihe ${b(v.nazov)} vyrieši všetky úlohy ${b(kap)} (${c.hodnota} ${pl(c.hodnota, 'úloha', 'úlohy', 'úloh')})`;
+    }
+    return t + (c.termin ? ` do ${b(datumSk(c.termin))}.` : ' (bez termínu).');
+  }
   if (c.typ === 'sprint') {
     t = `Hráč splní zadanie, keď po zadaní odohrá ${b(c.hodnota + ' ' + pl(c.hodnota, 'šprint', 'šprinty', 'šprintov'))} ` +
         `${b(v.nazov)} (${v.dlzka} s) s aspoň ${b(c.body + ' ' + pl(c.body, 'bodom', 'bodmi', 'bodmi'))}`;
@@ -680,9 +944,11 @@ function aktualizujZadanie() {
   const n = vybrani.length;
 
   $('zPocet').textContent = n ? `(označených ${n})` : '(zaškrtni hráčov v tabuľke)';
-  $('lHodnota').textContent = c.typ === 'sprint' ? 'Koľkokrát'
+  $('lHodnota').textContent = c.typ === 'sprint' || c.typ === 'pokusy' ? 'Koľkokrát'
                             : c.typ === 'elo'    ? 'Cieľové ELO'
+                            : c.typ === 'test'   ? 'Aspoň bodov'
                             : (v.druh === 'typ' ? 'Počet koncoviek' : 'Počet úloh');
+  $('fHodnota').hidden = c.typ === 'zvladnut' || c.typ === 'kapitoly';
   $('zHodnota').step = c.typ === 'elo' ? 10 : 1;
   $('zPrah').placeholder = v.druh === 'viz' ? 'bodov' : 'ELO';
 
@@ -691,6 +957,7 @@ function aktualizujZadanie() {
   $('zVeta').className = 'veta' + (chyba ? ' chyba' : '');
   $('zZadaj').disabled = !n || !!chyba;
   $('zZadaj').textContent = n ? `Zadať ${n} ${pl(n, 'hráčovi', 'hráčom', 'hráčom')}` : 'Zadať';
+  if (n && v.druh === 'tech' && v.stupne.length > 1) { const z = n * v.stupne.length; $('zZadaj').textContent += ` (${z} ${pl(z, 'zadanie', 'zadania', 'zadaní')})`; }
 
   // Upozornenia a pomôcky k označeným hráčom
   const upoz = [];
@@ -698,6 +965,13 @@ function aktualizujZadanie() {
     const duplicitne = vybrani.filter(h => otvorenePre(h, v).length).length;
     if (duplicitne) upoz.push(`<div class="upoz">ℹ️ ${duplicitne} z označených už ${pl(duplicitne, 'má', 'majú', 'má')} ` +
       `otvorené zadanie z tejto oblasti (stĺpec Otvorené zadanie). Nové zadanie pribudne vedľa neho.</div>`);
+    if (v.druh === 'tech' || v.druh === 'kniha') {
+      const uz = vybrani.filter(h => splnil(h, v, c)).length;
+      const co = v.druh === 'tech' ? (c.typ === 'zvladnut' ? 'zvolené ' + (ZD.ulohove(v.tema) ? 'úlohy' : 'stupne') + ' zvládnuté' : null)
+               : v.ciel === 'test' ? `test s aspoň ${c.hodnota} bodmi` : 'tieto kapitoly hotové';
+      if (uz && co) upoz.push(`<div class="upoz">⚠️ ${uz} z označených už ${pl(uz, 'má', 'majú', 'má')} ${co} — ` +
+        `zadanie by ${pl(uz, 'mal', 'mali', 'malo')} splnené hneď.</div>`);
+    }
     if (c.typ === 'elo') {
       const uz = vybrani.filter(h => teraz(h, v) >= c.hodnota).length;
       if (uz) upoz.push(`<div class="upoz">⚠️ ${uz} z označených už ${pl(uz, 'má', 'majú', 'má')} ELO ${c.hodnota} alebo viac — ` +
@@ -719,24 +993,35 @@ function aktualizujZadanie() {
 // ─── Uloženie ───────────────────────────────────────────────────────────────
 // Všetky kľúče musia byť v každom riadku rovnaké — PostgREST pri hromadnom
 // vkladaní berie stĺpce z prvého riadku.
-function riadokZadania(h, c) {
+function riadkyZadania(h, c) {
   const v = c.v;
   const r = { player_id: h.id, trener_id: USER_ID, deadline: c.termin, note: c.pozn };
   if (v.druh === 'viz') {
-    return Object.assign(r, { skill: 'viz_' + v.typ, target_type: 'sprint', target_value: c.hodnota,
-                              viz_dlzka: v.dlzka, viz_min_skore: c.body });
+    return [Object.assign(r, { skill: 'viz_' + v.typ, target_type: 'sprint', target_value: c.hodnota,
+                               viz_dlzka: v.dlzka, viz_min_skore: c.body })];
   }
-  return Object.assign(r, {
+  if (v.druh === 'tech') {                 // každý stupeň (úloha) je samostatné zadanie
+    return v.stupne.map(st => Object.assign({}, r, { target_type: c.typ, target_value: c.hodnota, tema: v.tema, stupen: st }));
+  }
+  if (v.druh === 'kniha') {
+    return [Object.assign(r, { target_type: c.typ, target_value: c.hodnota, kniha: v.kniha,
+                               kapitola: c.typ === 'kapitoly' ? v.od : null, kapitola_do: c.typ === 'kapitoly' ? v.po : null })];
+  }
+  return [Object.assign(r, {
     skill:        v.druh === 'typ' ? null : (v.druh === 'motiv' ? 'taktika' : v.skill),
     motiv:        v.druh === 'motiv' ? v.motiv : null,
     endgame_type: v.druh === 'typ' ? v.typ : null,
     target_type:  c.typ,
     target_value: c.hodnota,
     baseline_elo: teraz(h, v)
-  });
+  })];
 }
 
 function popisCiela(c) {
+  if (c.v.druh === 'tech')  return c.typ === 'zvladnut' ? 'zvládnuť ' + zoznamStupnov(c.v.tema, c.v.stupne)
+                                                       : `${zoznamStupnov(c.v.tema, c.v.stupne)} ${c.hodnota}× úspešne`;
+  if (c.typ === 'kapitoly') return (c.v.od === c.v.po ? `kapitola ${c.v.od}` : `kapitoly ${c.v.od}–${c.v.po}`) + ` (${c.hodnota} úloh)`;
+  if (c.typ === 'test')     return `záverečný test aspoň na ${c.hodnota} ${pl(c.hodnota, 'bod', 'body', 'bodov')}`;
   if (c.typ === 'sprint') return `${c.hodnota}× aspoň ${c.body} ${pl(c.body, 'bod', 'body', 'bodov')} (šprint ${c.v.dlzka} s)`;
   if (c.typ === 'elo')    return `dosiahnuť ELO ${c.hodnota}`;
   return `vyriešiť ${c.hodnota} ${c.v.druh === 'typ' ? pl(c.hodnota, 'koncovku', 'koncovky', 'koncoviek') : pl(c.hodnota, 'úlohu', 'úlohy', 'úloh')}`;
@@ -751,7 +1036,7 @@ async function zadaj() {
   const chyba = chybaCiela(c);
   if (chyba) { hlas(escapeHtml(chyba), 'error'); return; }
 
-  const riadky = vybrani.map(h => riadokZadania(h, c));
+  const riadky = vybrani.flatMap(h => riadkyZadania(h, c));
   $('zZadaj').disabled = true;
   hlas('Zadávam...');
   try {
@@ -762,14 +1047,19 @@ async function zadaj() {
       throw new Error('databáza uložila ' + (ulozene ? ulozene.length : 0) + ' z ' + riadky.length);
     const co = c.v.druh === 'viz' ? '👁️ ' + c.v.nazov
              : c.v.druh === 'motiv' ? 'Taktika — ' + c.v.nazov
-             : c.v.druh === 'typ' ? '♚ ' + c.v.nazov : c.v.nazov;
-    hlas(`✅ Zadané ${riadky.length} ${pl(riadky.length, 'hráčovi', 'hráčom', 'hráčom')} — ${escapeHtml(co)}: ` +
-         `${popisCiela(c)}${c.termin ? ', termín ' + datumSk(c.termin) : ''}. ` +
-         `Plnenie uvidíš v záložke <a href="#prehlad" onclick="prepni('prehlad'); return false;">Prehľad zadaní</a>.`, 'success');
+             : c.v.druh === 'typ' ? '♚ ' + c.v.nazov
+             : c.v.druh === 'tech' ? ZD.OBLASTI[c.v.oblast].ikona + ' ' + c.v.nazov
+             : c.v.druh === 'kniha' ? '📚 ' + c.v.nazov : c.v.nazov;
+    // Najprv sa obnoví prehľad (stĺpec Otvorené zadanie, počet v záložke), až potom hláška
     oznaceni.clear();
     $('zLenOznaceni').checked = false;
-    await nacitajPrehlad();
+    try { await nacitajPrehlad(); } catch (e) { console.warn('Prehľad zadaní sa neobnovil:', e); }
     renderHraci();
+    hlas(`✅ Zadané ${vybrani.length} ${pl(vybrani.length, 'hráčovi', 'hráčom', 'hráčom')}` +
+         `${riadky.length > vybrani.length ? ` (${riadky.length} ${pl(riadky.length, 'zadanie', 'zadania', 'zadaní')})` : ''} — ${escapeHtml(co)}: ` +
+         `${popisCiela(c)}${c.termin ? ', termín ' + datumSk(c.termin) : ''}. ` +
+         `Plnenie uvidíš v záložke <a href="#prehlad" onclick="prepni('prehlad'); return false;">Prehľad zadaní</a>.`, 'success');
+
   } catch (e) {
     const t = String(e.message || e);
     hlas('Zadanie sa nepodarilo uložiť: ' + escapeHtml(t), 'error');
@@ -791,14 +1081,20 @@ async function predvyplnZAdresy() {
   if (oblast && [...$('zOblast').options].some(o => o.value === oblast)) $('zOblast').value = oblast;
   if (q.get('dlzka') === '120') $('zDlzka').value = '120';
   await pripravCo(q.get('co'));
+  if (q.get('stupne')) pripravDoplnky(q.get('stupne').split(',').map(Number).filter(Boolean));
+  if (q.get('ciel') === 'test' || q.get('ciel') === 'kapitoly') { $('zKnihaCo').value = q.get('ciel'); pripravDoplnky(); }
+  if (q.get('od')) $('zKapOd').value = q.get('od');
+  if (q.get('po')) $('zKapDo').value = q.get('po');
 
   const ids = (q.get('hraci') || '').split(',').map(Number).filter(Boolean);
   let chybaju = 0;
   ids.forEach(id => { if (hraci.some(h => h.id === id)) oznaceni.add(id); else chybaju++; });
   if (oznaceni.size) $('zLenOznaceni').checked = true;
 
-  if (q.get('ciel') === 'elo' || q.get('ciel') === 'count') $('zTypCiela').value = q.get('ciel');
   await poZmeneCo();
+  if (['elo', 'count', 'zvladnut', 'pokusy'].includes(q.get('ciel')) && [...$('zTypCiela').options].some(o => o.value === q.get('ciel'))) {
+    $('zTypCiela').value = q.get('ciel'); nastavHodnotu();
+  }
   if (q.get('hodnota')) $('zHodnota').value = q.get('hodnota');
   if (q.get('body')) $('zBody').value = q.get('body');
   if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('termin') || '')) $('zTermin').value = q.get('termin');
@@ -823,6 +1119,10 @@ async function predvyplnZAdresy() {
 //   vizualizácia → šprinty daného typu a dĺžky s aspoň Y bodmi po zadaní
 // Cieľ na ELO sa počíta tu, z aktuálneho ELO hráča.
 function computeProgress(a, player, pocty) {
+  if (ZD.je(a)) {
+    const p = ZD.pokrok(a, pocty.get(a.id) || 0);
+    return { pct: p.pct, done: p.done, txt: p.txt };
+  }
   if (VizZadania.je(a)) {
     const n = pocty.get(a.id) || 0;
     const x = Math.max(1, Number(a.target_value) || 1);
@@ -853,7 +1153,7 @@ async function nacitajPrehlad() {
   // prihláseného trénera, takže vráti pokrok len pre zadania, ktoré tu vidí.
   const pocty = new Map();
   chybaPokroku = '';
-  const ids = rows.filter(r => r.target_type === 'count' || r.endgame_type || VizZadania.je(r)).map(r => r.id);
+  const ids = rows.filter(r => r.target_type === 'count' || r.endgame_type || VizZadania.je(r) || ZD.je(r)).map(r => r.id);
   if (ids.length) {
     try {
       const vysledok = await sbFetch('rpc/pokrok_zadani', { method: 'POST', body: JSON.stringify({ p_ids: ids }) }) || [];
@@ -875,7 +1175,7 @@ async function nacitajPrehlad() {
   // Filter „Čo trénuje“ podľa toho, čo sa naozaj vyskytuje (zachová voľbu)
   const sk = $('pCo'), drz = sk.value;
   const nazvy = new Map();
-  allRows.forEach(x => { const k = klucZadania(x.a); if (!nazvy.has(k)) nazvy.set(k, nazovZadania(x.a)); });
+  allRows.forEach(x => { const k = klucZadania(x.a); if (!nazvy.has(k)) nazvy.set(k, nazovFiltra(x.a)); });
   sk.innerHTML = '<option value="">Všetko</option>';
   [...nazvy.entries()].sort((x, y) => x[1].localeCompare(y[1], 'sk')).forEach(([k, nazov]) => {
     const o = document.createElement('option');
@@ -932,7 +1232,8 @@ function renderPrehlad() {
       ? `<span class="badge done">✅ Splnené${a.completed_at ? ' (uzavreté)' : ''}</span>`
       : x.late ? '<span class="badge late">⏰ Po termíne</span>'
                : '<span class="badge run">Prebieha</span>';
-    const goal = VizZadania.je(a)       ? `${VizZadania.ciel(a)} · šprint ${a.viz_dlzka} s`
+    const goal = ZD.je(a)               ? escapeHtml(ZD.ciel(a))
+               : VizZadania.je(a)       ? `${VizZadania.ciel(a)} · šprint ${a.viz_dlzka} s`
                : a.target_type === 'elo' ? `ELO ${a.target_value}`
                : `${a.target_value} ${a.endgame_type ? 'koncoviek' : 'úloh'}`;
     let dl = '—';
@@ -1029,8 +1330,22 @@ async function init() {
 
   // Udalosti — nové zadanie
   $('zOblast').addEventListener('change', () => { zmenaVyberu(); });
-  $('zCo').addEventListener('change', () => { poZmeneCo(); });
+  $('zCo').addEventListener('change', () => { pripravDoplnky(); poZmeneCo(); });
   $('zDlzka').addEventListener('change', () => { poZmeneCo(); });
+  $('zStupne').addEventListener('change', e => {
+    const l = e.target.closest('label'); if (l) l.classList.toggle('on', e.target.checked);
+    renderHraci();
+  });
+  $('zKnihaCo').addEventListener('change', () => { pripravDoplnky(); poZmeneCo(); });
+  ['zKapOd', 'zKapDo'].forEach(id => $(id).addEventListener('change', () => {
+    if (id === 'zKapOd' && Number($('zKapDo').value) < Number($('zKapOd').value)) $('zKapDo').value = $('zKapOd').value;
+    renderHraci();
+  }));
+  $('zNesplnene').addEventListener('click', () => {
+    const v = vyber(), c = hodnotyCiela();
+    zobrazeni().forEach(h => { if (!splnil(h, v, c)) oznaceni.add(h.id); });
+    renderHraci();
+  });
   $('zTypCiela').addEventListener('change', () => { nastavHodnotu(); aktualizujZadanie(); });
   ['zHodnota', 'zBody', 'zTermin', 'zPozn'].forEach(id => $(id).addEventListener('input', aktualizujZadanie));
   ['zSkupina', 'zLenOznaceni'].forEach(id => $(id).addEventListener('change', renderHraci));
