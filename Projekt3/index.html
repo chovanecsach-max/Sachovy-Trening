@@ -480,8 +480,8 @@ body {
     <button class="sub-btn" onclick="goCasovaMapa()">
       <div class="sub-icon i-mix">⏱</div>Časová mapa
     </button>
-    <button class="sub-btn" onclick="goPrehlad()">
-      <div class="sub-icon i-strategia">📋</div>Prehľad zadaní
+    <button class="sub-btn" onclick="goZadavanie()">
+      <div class="sub-icon i-strategia">📌</div>Zadávanie úloh
     </button>
     <button class="sub-btn" onclick="goReport()">
       <div class="sub-icon i-koncovka">📄</div>Mesačný report
@@ -625,7 +625,7 @@ body {
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-11-29';
+(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-01';
 
 // Hlavné menu: všetky tlačidlá v jednom rade; keď ich je viac než 9, v dvoch
 // rovnakých radoch. Tlačidlá sa zobrazujú postupne (Zadania, Súťaže, Hry sa
@@ -917,7 +917,7 @@ function goAdmin()         { location.href = "admin.html"; }
 function goStats()         { location.href = "statistika.html"; }
 function goSlabiny()       { location.href = "slabinova-mapa.html"; }
 function goZadania()       { location.href = "zadania.html"; }
-function goPrehlad()       { location.href = "zadania-prehlad.html"; }
+function goZadavanie()     { location.href = "zadavanie.html"; }
 function goReport()        { location.href = "report.html"; }
 function goKoncovky()      { location.href = "koncovky-analyza.html"; }
 function goKoncovkyMapa()  { location.href = "koncovky-mapa.html"; }

@@ -69,6 +69,7 @@ input[type="text"] { min-width: 190px; }
 .below-list .val { font-weight: bold; padding: 2px 7px; border-radius: 5px; }
 .below-none { font-size: 13px; color: #166534; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 10px 12px; }
 .assign-box { margin-top: 14px; border-top: 1px dashed #cbd5e1; padding-top: 12px; }
+.asg-pozn { font-size: 12px; color: #64748b; margin-left: 10px; }
 .asg-status { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; }
 .asg-status.ok  { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
 .asg-status.err { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
@@ -154,7 +155,7 @@ input[type="text"] { min-width: 190px; }
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 // Vypíše sa v konzole, alebo na mobile po pridaní ?verzia do adresy.
 // Mechanika je v player.js pri funkcii verzie().
-(window.VERZIE = window.VERZIE || {})['koncovky-mapa.html'] = '2026-11-15';
+(window.VERZIE = window.VERZIE || {})['koncovky-mapa.html'] = '2026-12-01';
 
 const USER_ROLE        = sessionStorage.getItem('user_role') || '';
 const USER_ID          = sessionStorage.getItem('user_id') || '';
@@ -483,7 +484,6 @@ function showBelow() {
     el.style.display = ''; return;
   }
 
-  const d = new Date(); d.setDate(d.getDate() + 14);
   const items = below.map(x => {
     const c = coverColor(x.solved);
     return `<li><label><input type="checkbox" class="pchk" value="${x.id}" checked>
@@ -495,21 +495,8 @@ function showBelow() {
     <div class="below-tools"><a onclick="checkAll(true)">Označiť všetkých</a><a onclick="checkAll(false)">Zrušiť označenie</a></div>
     <ul class="below-list">${items}</ul>
     <div class="assign-box">
-      <div class="filter-row">
-        <div class="filter-field">
-          <label>Cieľ (počet úloh)</label>
-          <input type="number" id="asgValue" min="1" max="200" step="1" value="${thr}">
-        </div>
-        <div class="filter-field">
-          <label>Termín</label>
-          <input type="date" id="asgDeadline" value="${d.toISOString().substring(0,10)}">
-        </div>
-        <div class="filter-field">
-          <label>Poznámka (nepovinné)</label>
-          <input type="text" id="asgNote" placeholder="napr. pozri si aj teóriu">
-        </div>
-        <button class="primary" onclick="createAssignments()">📌 Zadať úlohu označeným</button>
-      </div>
+      <button class="primary" onclick="zadajOznacenym()">📌 Zadať úlohu označeným →</button>
+      <span class="asg-pozn">Otvorí sa Zadávanie úloh s označenými hráčmi a typom ${escapeHtml(type)}. Tam vyberieš počet, termín a poznámku.</span>
       <div id="asgStatus" class="asg-status" style="display:none;"></div>
     </div>`;
   el.style.display = '';
@@ -519,35 +506,15 @@ function checkAll(state) {
   document.querySelectorAll('.pchk').forEach(b => { b.checked = state; });
 }
 
-async function createAssignments() {
-  const boxes = [...document.querySelectorAll('.pchk:checked')];
-  if (!boxes.length) { setAsgStatus('Označ aspoň jedného hráča.', 'err'); return; }
-
-  const type  = document.getElementById('thrType').value;
-  const value = Number(document.getElementById('asgValue').value);
-  const dl    = document.getElementById('asgDeadline').value || null;
-  const note  = (document.getElementById('asgNote').value || '').trim() || null;
-  if (!value || value < 1 || value > 200) { setAsgStatus('Zadaj počet úloh medzi 1 a 200.', 'err'); return; }
-
-  // Pri koncovkách je cieľ vždy počtový — vlastné ELO pre typy neexistuje.
-  const rows = boxes.map(b => ({
-    player_id:    Number(b.value),
-    trener_id:    USER_ID,
-    skill:        null,
-    endgame_type: type,
-    target_type:  'count',
-    target_value: value,
-    deadline:     dl,
-    note:         note
-  }));
-
-  setAsgStatus('Zadávam...', 'ok');
-  try {
-    await sbFetch('assignments', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify(rows) });
-    setAsgStatus(`✅ Zadané ${rows.length} hráčom — ${type}: vyriešiť ${value} koncoviek${dl ? ', termín ' + dl : ''}.`, 'ok');
-  } catch (e) {
-    setAsgStatus('Chyba pri zadávaní: ' + e.message, 'err');
-  }
+// Zadáva sa na jednom mieste — na stránke Zadávanie úloh. Mapa tam pošle
+// označených hráčov, typ koncovky a prah ako návrh počtu koncoviek.
+function zadajOznacenym() {
+  const ids = [...document.querySelectorAll('.pchk:checked')].map(b => b.value);
+  if (!ids.length) { setAsgStatus('Označ aspoň jedného hráča.', 'err'); return; }
+  const type = document.getElementById('thrType').value;
+  const thr  = Math.min(200, Number(document.getElementById('thrValue').value) || 20);
+  const q = new URLSearchParams({ oblast: 'koncovka', co: type, hraci: ids.join(','), ciel: 'count', hodnota: thr, z: 'koncovky' });
+  location.href = 'zadavanie.html?' + q.toString();
 }
 
 // ─── Inicializácia ───────────────────────────────────────────────────────────

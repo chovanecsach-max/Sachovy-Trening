@@ -339,14 +339,14 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
     <p>Trénerské nástroje sú v menu pod tlačidlom <strong>Tréner</strong>.</p>
     <table>
       <tr><th>Nástroj</th><th>Na čo slúži</th></tr>
-      <tr><td><strong>Slabinová mapa</strong></td><td>Farebná tabuľka ELO po zručnostiach a kategóriách. Ukáže, kde má kto medzeru. Odtiaľto sa zadávajú zadania zo zručností a kategórií.</td></tr>
-      <tr><td><strong>Mapa koncoviek</strong></td><td>To isté pre dvanásť typov koncoviek. Odtiaľto sa zadávajú zadania na koncovky.</td></tr>
+      <tr><td><strong>Slabinová mapa</strong></td><td>Farebná tabuľka ELO po zručnostiach a kategóriách. Ukáže, kde má kto medzeru. Označených hráčov pošle jedným tlačidlom do Zadávania úloh.</td></tr>
+      <tr><td><strong>Mapa koncoviek</strong></td><td>To isté pre typy koncoviek. Označených hráčov pošle do Zadávania úloh.</td></tr>
       <tr><td><strong>Súťaže</strong></td><td>Vytváranie súťaží a výsledky.</td></tr>
       <tr><td><strong>Časová mapa</strong></td><td>Koľko kto trénuje a ako pravidelne.</td></tr>
-      <tr><td><strong>Prehľad zadaní</strong></td><td>Všetky zadané úlohy a ich plnenie.</td></tr>
+      <tr><td><strong>Zadávanie úloh</strong></td><td>Jedno miesto na zadávanie: vyberieš, čo trénovať, hráčov a cieľ. V druhej záložke je <strong>Prehľad zadaní</strong> — všetky zadané úlohy a ich plnenie.</td></tr>
       <tr><td><strong>Mesačný report</strong></td><td>Mesačné zhrnutie po hráčoch — postup ELO, chyby, zadania.</td></tr>
       <tr><td><strong>Prehľad hier</strong></td><td>Ako hráči postupujú v hrách — kapitoly, hviezdičky, príprava a skúška.</td></tr>
-      <tr><td><strong>Prehľad vizualizácie</strong></td><td>Šprinty hráčov vo vizualizácii a ich zlepšenie. Odtiaľto sa zadávajú zadania z vizualizácie.</td></tr>
+      <tr><td><strong>Prehľad vizualizácie</strong></td><td>Šprinty hráčov vo vizualizácii a ich zlepšenie. Označených hráčov pošle do Zadávania úloh.</td></tr>
       <tr><td><strong>Analýza koncoviek</strong>, <strong>Administrácia</strong></td><td>Len pre admina.</td></tr>
     </table>
     <div class="info">Prehľad hier a Prehľad vizualizácie sa v menu ukážu, keď sú hry alebo vizualizácia otvorené aj trénerom.</div>
@@ -361,7 +361,7 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
     </ul>
 
     <h3>Návrhy zadaní</h3>
-    <p>Nad mapou sa môžu objaviť žlté návrhy typu <em>„Absolútne väzby sú o 230 bodov pod priemerom skupiny, pod prahom sú traja hráči"</em>. Jedno kliknutie vytvorí zadanie všetkým vypísaným.</p>
+    <p>Nad mapou sa môžu objaviť žlté návrhy typu <em>„Absolútne väzby sú o 230 bodov pod priemerom skupiny, pod prahom sú traja hráči"</em>. Kliknutie otvorí Zadávanie úloh už vyplnené pre všetkých vypísaných (20 úloh, termín o 30 dní) — stačí skontrolovať a potvrdiť.</p>
     <div class="info">Sú to <strong>návrhy, nie automatika</strong>. Program vidí čísla, ty vidíš dieťa — rozhodnutie zostáva na tebe. Návrh sa ukáže len vtedy, keď zaostávajú aspoň dvaja hráči; slabina jedného sa hromadným zadaním nerieši.</div>
   </div>
 
@@ -400,15 +400,21 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
   </div>
 
   <div class="karta">
-    <h2>Zadania</h2>
-    <p>Zadanie sa vytvára na troch miestach. Vždy označíš hráčov a vyplníš cieľ, termín a prípadne poznámku pre hráča.</p>
+    <h2>Zadávanie úloh</h2>
+    <p>Všetky zadania sa vytvárajú na jednom mieste — <strong>Tréner → Zadávanie úloh</strong>. Postupuješ v troch krokoch:</p>
+    <ol>
+      <li><strong>Čo trénovať</strong> — oblasť (zručnosti, taktika, stratégia, koncovka, vizualizácia) a podrobnosť: zručnosť, motív taktiky, typ koncovky alebo typ úloh a dĺžku šprintu.</li>
+      <li><strong>Komu</strong> — zaškrtneš hráčov. Pri každom vidíš, ako je na tom teraz (ELO, pri vizualizácii najlepší šprint za 30 dní) a či už má z tejto oblasti otvorené zadanie. Tlačidlo <em>Označiť tých, čo majú menej ako…</em> označí naraz všetkých pod zvolenou hranicou.</li>
+      <li><strong>Cieľ a termín</strong> — stránka ponúkne len ciele, ktoré pre danú oblasť dávajú zmysel, a jednou vetou zhrnie, čo musí hráč urobiť.</li>
+    </ol>
     <table>
-      <tr><th>Kde</th><th>Čo zadáš</th><th>Čo sa ráta</th></tr>
-      <tr><td><strong>Slabinová mapa</strong></td><td>Zručnosť alebo kategóriu: <strong>počet úloh</strong> („vyriešiť 20 úloh z vidličiek") alebo <strong>cieľové ELO</strong> („dosiahnuť 1400 v taktike").</td><td>Pri počte len úlohy vyriešené na prvý pokus od zadania.</td></tr>
-      <tr><td><strong>Mapa koncoviek</strong></td><td>Typ koncovky a <strong>počet koncoviek</strong> („vyriešiť 10 vežových koncoviek").</td><td>Len koncovky daného typu vyriešené na prvý pokus od zadania.</td></tr>
-      <tr><td><strong>Prehľad vizualizácie</strong></td><td>Typ úloh, šprint 60 alebo 120 s, <strong>koľkokrát</strong> a <strong>aspoň koľko bodov</strong> („Farba poľa · šprint 60 s: 5× aspoň 20 bodov").</td><td>Len šprinty daného typu a dĺžky s aspoň toľkými bodmi, odohrané po zadaní.</td></tr>
+      <tr><th>Oblasť</th><th>Čo zadáš</th><th>Čo sa ráta</th></tr>
+      <tr><td><strong>Zručnosti, taktika, stratégia, koncovka</strong></td><td><strong>Počet úloh</strong> („vyriešiť 20 úloh z vidličiek") alebo <strong>cieľové ELO</strong> („dosiahnuť 1400 v taktike").</td><td>Pri počte len úlohy vyriešené na prvý pokus od zadania.</td></tr>
+      <tr><td><strong>Motív taktiky, typ koncovky</strong></td><td>Len <strong>počet úloh</strong> („vyriešiť 10 vežových koncoviek") — vlastné ELO nemajú.</td><td>Len úlohy s daným motívom alebo koncovky daného typu, vyriešené na prvý pokus od zadania.</td></tr>
+      <tr><td><strong>Vizualizácia</strong></td><td>Typ úloh, šprint 60 alebo 120 s, <strong>koľkokrát</strong> a <strong>aspoň koľko bodov</strong> („Farba poľa · šprint 60 s: 5× aspoň 20 bodov").</td><td>Len šprinty daného typu a dĺžky s aspoň toľkými bodmi, odohrané po zadaní.</td></tr>
     </table>
-    <p>Opakovanie tej istej pozície zadanie na počet úloh nesplní. Plnenie všetkých zadaní vidíš v <strong>Prehľade zadaní</strong>; pri vizualizácii napríklad <code>3 / 5 šprintov</code>.</p>
+    <p>Slabinová mapa, Mapa koncoviek a Prehľad vizualizácie majú pri označených hráčoch tlačidlo <strong>Zadať úlohu označeným →</strong>. Otvorí Zadávanie úloh s týmito hráčmi a s tým, čo si mal v mape vybraté — doplníš cieľ a termín.</p>
+    <p>Opakovanie tej istej pozície zadanie na počet úloh nesplní. Plnenie všetkých zadaní vidíš v záložke <strong>Prehľad zadaní</strong>; pri vizualizácii napríklad <code>3 / 5 šprintov</code>. Tam môžeš zadanie aj uzavrieť alebo zmazať.</p>
     <p>Termín je pre hráča orientačný: kým zadanie nie je splnené a termín uplynul, svieti ako <strong>Po termíne</strong>. Splniť ho môže aj potom.</p>
   </div>
 
@@ -439,8 +445,8 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
     </ul>
 
     <h3>Zadanie z vizualizácie</h3>
-    <p>Zaškrtni hráčov v prvom stĺpci a pod tabuľkou vyplň typ úloh, šprint, koľkokrát, aspoň koľko bodov, termín a poznámku. Formulár ukáže doterajšie najlepšie výsledky označených hráčov, aby sa dala nastaviť primeraná latka.</p>
-    <div class="pozor">Kým vizualizácia nie je otvorená všetkým hráčom, zadanie môžu splniť len testeri. Formulár na to upozorní.</div>
+    <p>Zaškrtni hráčov v prvom stĺpci, pod tabuľkou vyber typ úloh a klikni <strong>Zadať úlohu označeným →</strong>. Otvorí sa Zadávanie úloh, kde nastavíš koľkokrát, aspoň koľko bodov, termín a poznámku. Pri hráčoch tam vidíš ich najlepšie šprinty za posledných 30 dní, aby sa dala nastaviť primeraná latka.</p>
+    <div class="pozor">Kým vizualizácia nie je otvorená všetkým hráčom, zadanie môžu splniť len testeri. Zadávanie úloh na to upozorní.</div>
   </div>
 
   <div class="karta">
@@ -576,7 +582,7 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['dokumentacia.html'] = '2026-10-07';
+(window.VERZIE = window.VERZIE || {})['dokumentacia.html'] = '2026-12-01';
 
 // Prepínanie sekcií. Zvolená sa uloží do adresy, aby sa dal poslať odkaz
 // priamo na časť dokumentácie — napríklad hráčovi na „Čo hľadám".

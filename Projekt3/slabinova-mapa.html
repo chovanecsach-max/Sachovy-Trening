@@ -110,6 +110,7 @@ input[type="text"], input[type="date"] {
   padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: white;
 }
 input[type="text"] { min-width: 200px; }
+.asg-pozn { font-size: 12px; color: #64748b; margin-left: 10px; }
 .asg-status { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; }
 .asg-status.ok  { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
 .asg-status.err { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
@@ -172,7 +173,7 @@ tr.detail-row > td { background: #f8fafc; border-radius: 8px; padding: 12px 14px
           <option value="all">Všetci hráči</option>
         </select>
       </div>
-      <button class="secondary" onclick="goPrehlad()">📋 Prehľad zadaní</button>
+      <button class="secondary" onclick="goZadavanie()">📌 Zadávanie úloh</button>
       <button class="secondary" onclick="goHome()">Späť do menu</button>
     </div>
   </div>
@@ -351,7 +352,7 @@ function setStatus(text, type = '') {
 }
 
 function goHome() { location.href = 'index.html'; }
-function goPrehlad() { location.href = 'zadania-prehlad.html'; }
+function goZadavanie() { location.href = 'zadavanie.html'; }
 
 // ─── Len skutoční hráči ──────────────────────────────────────────────────────
 // Mapa hodnotí zverencov, takže záznamy trénerov/adminov sa vynechávajú —
@@ -514,119 +515,20 @@ function showBelow() {
     </label></li>`;
   }).join('');
 
-  // Predvolený termín: o 14 dní
-  const d = new Date(); d.setDate(d.getDate() + 14);
-  const defDeadline = localDay(d);
-
-  const pk = podkategoriaPre(col);
-  const podkatHtml = pk ? `
-        <div class="filter-field">
-          <label>${pk.nadpis}</label>
-          <select id="asgSub"><option value="">${pk.vsetky}</option></select>
-        </div>` : '';
-
   el.innerHTML = `
     <div class="below-head">${col.full} — pod prahom ${thr}: ${below.length} z ${mapPlayers.length}</div>
     <div class="below-tools"><a onclick="checkAll(true)">Označiť všetkých</a><a onclick="checkAll(false)">Zrušiť označenie</a></div>
     <ul class="below-list">${items}</ul>
     <div class="assign-box">
-      <div class="filter-row">${podkatHtml}
-        <div class="filter-field">
-          <label>Typ cieľa</label>
-          <select id="asgType">
-            <option value="elo">Dosiahnuť ELO</option>
-            <option value="count">Vyriešiť počet úloh</option>
-          </select>
-        </div>
-        <div class="filter-field">
-          <label>Hodnota</label>
-          <input type="number" id="asgValue" min="1" max="2600" step="10" value="${thr}">
-        </div>
-        <div class="filter-field">
-          <label>Termín</label>
-          <input type="date" id="asgDeadline" value="${defDeadline}">
-        </div>
-        <div class="filter-field">
-          <label>Poznámka (nepovinné)</label>
-          <input type="text" id="asgNote" placeholder="napr. pozri si aj teóriu">
-        </div>
-        <button class="primary" onclick="createAssignments()">📌 Zadať úlohu označeným</button>
-      </div>
+      <button class="primary" onclick="zadajOznacenym()">📌 Zadať úlohu označeným →</button>
+      <span class="asg-pozn">Otvorí sa Zadávanie úloh s označenými hráčmi. Tam vyberieš cieľ, termín, prípadne motív taktiky alebo typ koncovky.</span>
       <div id="asgStatus" class="asg-status" style="display:none;"></div>
     </div>`;
   el.style.display = '';
-
-  // Pri prepnutí typu cieľa prednastav zmysluplnú hodnotu
-  document.getElementById('asgType').onchange = function () {
-    const v = document.getElementById('asgValue');
-    v.value = (this.value === 'count') ? 20 : thr;
-    v.step  = (this.value === 'count') ? 5 : 10;
-  };
-
-  if (pk) pripravPodkategoriu(pk);
 }
 
 function checkAll(state) {
   document.querySelectorAll('.pchk').forEach(b => { b.checked = state; });
-}
-
-// ─── Podkategória zadania: motív taktiky / typ koncovky ─────────────────────
-// Pri základných kategóriách sa dá zadať aj len jeden motív taktiky (Vidlička,
-// Mat 2. ťahom, …) alebo jeden typ koncovky (Vežové, …). Cieľ je vtedy vždy
-// počet úloh — vlastné ELO pre motív ani typ koncovky neexistuje.
-// Zoznamy s počtami dodá server jednou požiadavkou (pocty_motivov,
-// pocty_typov_koncoviek), načítajú sa až keď treba a len raz.
-const PODKATEGORIE = {
-  elo_taktika:  { druh: 'motiv', nadpis: 'Motív',        vsetky: 'Všetky taktiky',  rpc: 'pocty_motivov',         kluc: 'motiv' },
-  elo_koncovka: { druh: 'typ',   nadpis: 'Typ koncovky', vsetky: 'Všetky koncovky', rpc: 'pocty_typov_koncoviek', kluc: 'typ' }
-};
-const _podkategorie = {};
-
-function podkategoriaPre(col) {
-  return (colSet === 'basic' && col && PODKATEGORIE[col.field]) || null;
-}
-
-function nacitajPodkategorie(pk) {
-  if (!_podkategorie[pk.rpc]) {
-    _podkategorie[pk.rpc] = sbFetch('rpc/' + pk.rpc, { method: 'POST', body: '{}' })
-      .then(d => {
-        const zoznam = (Array.isArray(d) ? d : []).filter(x => x && x[pk.kluc] && x.pocet > 0);
-        // Maty za motívmi v poradí 1., 2., 3. ťahom — rovnako ako v menu Taktika
-        const jeMat = x => /^Mat \d/.test(x[pk.kluc]);
-        return zoznam.filter(x => !jeMat(x)).concat(
-          zoznam.filter(jeMat).sort((a, b) => a[pk.kluc].localeCompare(b[pk.kluc], 'sk', { numeric: true })));
-      })
-      .catch(e => {
-        console.warn('Podkategórie sa nenačítali:', e);
-        delete _podkategorie[pk.rpc];      // pri ďalšom otvorení skús znova
-        return [];
-      });
-  }
-  return _podkategorie[pk.rpc];
-}
-
-// Naplní výber podkategórie a prepojí ho s typom cieľa
-async function pripravPodkategoriu(pk) {
-  const sel = document.getElementById('asgSub');
-  if (!sel) return;
-  const zoznam = await nacitajPodkategorie(pk);
-  if (document.getElementById('asgSub') !== sel) return;   // panel sa medzitým prekreslil
-  zoznam.forEach(x => {
-    const o = document.createElement('option');
-    o.value = x[pk.kluc];
-    o.textContent = `${x[pk.kluc]} (${x.pocet})`;
-    sel.appendChild(o);
-  });
-  sel.onchange = function () {
-    const typ = document.getElementById('asgType');
-    const elo = typ.querySelector('option[value="elo"]');
-    if (this.value) {
-      elo.disabled = true;
-      if (typ.value !== 'count') { typ.value = 'count'; typ.onchange(); }
-    } else {
-      elo.disabled = false;
-    }
-  };
 }
 
 function setAsgStatus(text, type) {
@@ -637,58 +539,24 @@ function setAsgStatus(text, type) {
   el.style.display = '';
 }
 
-// ─── Vytvorenie zadaní pre označených hráčov ────────────────────────────────
-async function createAssignments() {
-  const boxes = [...document.querySelectorAll('.pchk:checked')];
-  if (!boxes.length) { setAsgStatus('Označ aspoň jedného hráča.', 'err'); return; }
+// ─── Zadanie pre označených hráčov ──────────────────────────────────────────
+// Zadáva sa na jednom mieste — na stránke Zadávanie úloh. Mapa tam pošle
+// označených hráčov, zručnosť alebo kategóriu a prah ako návrh cieľového ELO.
+// Odkaz pre Zadávanie úloh: oblasť a podrobnosť podľa stĺpca mapy
+function odkazZadania(col, ids, extra) {
+  const kluc = col.field.replace('elo_', '');          // 'fork', 'taktika', …
+  const q = new URLSearchParams(Object.assign(
+    colSet === 'basic' ? { oblast: kluc } : { oblast: 'zrucnosti', co: kluc },
+    { hraci: ids.join(',') }, extra));
+  return 'zadavanie.html?' + q.toString();
+}
 
-  const i     = Number(document.getElementById('thrSkill').value || 0);
-  const col   = activeCols()[i];
-  const skill = col.field.replace('elo_', '');          // 'fork', 'checks', …
-  const type  = document.getElementById('asgType').value;
-  const value = Number(document.getElementById('asgValue').value);
-  const dl    = document.getElementById('asgDeadline').value || null;
-  const note  = (document.getElementById('asgNote').value || '').trim() || null;
-  const pk    = podkategoriaPre(col);
-  const subEl = document.getElementById('asgSub');
-  const sub   = (pk && subEl) ? subEl.value : '';
-
-  if (sub && type !== 'count')                 { setAsgStatus('Pri motíve alebo type koncovky môže byť cieľ len počet úloh.', 'err'); return; }
-  if (!value || value <= 0)                    { setAsgStatus('Zadaj platnú hodnotu cieľa.', 'err'); return; }
-  if (type === 'elo'   && (value < 800 || value > 2600)) { setAsgStatus('ELO cieľ musí byť medzi 800 a 2600.', 'err'); return; }
-  if (type === 'count' && value > 500)         { setAsgStatus('Počet úloh je príliš vysoký (max 500).', 'err'); return; }
-
-  // Motív taktiky:  skill 'taktika' + motiv
-  // Typ koncovky:    skill prázdne + endgame_type (rovnako ako z Mapy koncoviek)
-  // Všetky kľúče musia byť v každom riadku rovnaké — PostgREST pri hromadnom
-  // vkladaní berie stĺpce z prvého riadku.
-  const rows = boxes.map(b => ({
-    player_id:    Number(b.value),
-    trener_id:    USER_ID,
-    skill:        (sub && pk.druh === 'typ') ? null : skill,
-    motiv:        (sub && pk.druh === 'motiv') ? sub : null,
-    endgame_type: (sub && pk.druh === 'typ') ? sub : null,
-    target_type:  type,
-    target_value: value,
-    baseline_elo: Number(b.dataset.val),
-    deadline:     dl,
-    note:         note
-  }));
-
-  setAsgStatus('Zadávam...', 'ok');
-  try {
-    await sbFetch('assignments', {
-      method: 'POST',
-      prefer: 'return=minimal',
-      body: JSON.stringify(rows)
-    });
-    const cielText = (type === 'elo')
-      ? `dosiahnuť ELO ${value}`
-      : `vyriešiť ${value} úloh`;
-    setAsgStatus(`✅ Zadané ${rows.length} hráčom — ${col.full}${sub ? ' — ' + sub : ''}: ${cielText}${dl ? ', termín ' + dl : ''}.`, 'ok');
-  } catch (e) {
-    setAsgStatus('Chyba pri zadávaní: ' + e.message, 'err');
-  }
+function zadajOznacenym() {
+  const ids = [...document.querySelectorAll('.pchk:checked')].map(b => b.value);
+  if (!ids.length) { setAsgStatus('Označ aspoň jedného hráča.', 'err'); return; }
+  const col = activeCols()[Number(document.getElementById('thrSkill').value || 0)];
+  const thr = Number(document.getElementById('thrValue').value) || '';
+  location.href = odkazZadania(col, ids, { ciel: 'elo', hodnota: thr, z: 'slabiny' });
 }
 
 // ─── Návrhy zadaní ──────────────────────────────────────────────────────────
@@ -753,43 +621,23 @@ function renderNavrhy(players) {
             pod priemerom skupiny (${n.priemerStlpca}).
             Pod prahom ${n.prah}: ${mena}${dalsi} — spolu ${n.hraci.length}.
             Návrh: <strong>20 úloh</strong> do ${dl}.</span>
-          <button id="navrhBtn${idx}" onclick="zadajZNavrhu(${idx})">Zadať ${n.hraci.length} hráčom</button>
+          <button id="navrhBtn${idx}" onclick="zadajZNavrhu(${idx})">Zadať ${n.hraci.length} hráčom →</button>
         </div>`;
       }).join('');
   el.style.display = '';
   window._navrhy = navrhy;
 }
 
-// Vytvorí zadania priamo z návrhu — rovnakou cestou ako ručné zadávanie
-async function zadajZNavrhu(idx) {
+// Návrh sa otvorí v Zadávaní úloh už vyplnený (hráči, 20 úloh, termín o 30 dní);
+// tréner ho tam len skontroluje a potvrdí
+function zadajZNavrhu(idx) {
   const n = (window._navrhy || [])[idx];
   if (!n) return;
-  const btn = document.getElementById('navrhBtn' + idx);
-  if (btn) { btn.disabled = true; btn.textContent = 'Zadávam...'; }
-
-  const skill = n.col.field.replace('elo_', '');
   const dl = new Date(Date.now() + 30 * 86400000).toISOString().substring(0, 10);
-
-  const rows = n.hraci.map(p => ({
-    player_id:    p.id,
-    trener_id:    USER_ID,
-    skill:        skill,
-    target_type:  'count',
-    target_value: 20,
-    baseline_elo: Number(p[n.col.field] ?? activeDefault()),
-    deadline:     dl,
-    note:         'Návrh z mapy — zručnosť pod priemerom skupiny'
-  }));
-
-  try {
-    await sbFetch('assignments', {
-      method: 'POST', prefer: 'return=minimal', body: JSON.stringify(rows)
-    });
-    if (btn) btn.textContent = `✅ Zadané ${rows.length} hráčom`;
-  } catch (e) {
-    if (btn) { btn.disabled = false; btn.textContent = 'Skúsiť znova'; }
-    alert('Chyba pri zadávaní: ' + e.message);
-  }
+  location.href = odkazZadania(n.col, n.hraci.map(p => p.id), {
+    ciel: 'count', hodnota: 20, termin: dl,
+    pozn: colSet === 'basic' ? 'Návrh z mapy — kategória pod priemerom skupiny' : 'Návrh z mapy — zručnosť pod priemerom skupiny',
+    z: 'navrh' });
 }
 
 function renderMap(players) {
