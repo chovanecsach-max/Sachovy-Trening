@@ -2926,6 +2926,8 @@ const KpkpUlohy = (function (E) {
 //    bk = pešiak: krkrK[wr*64+br] — čierny kráľ zobral pešiaka, biely na ťahu
 //  Hodnoty výstupov: 0 remíza, 1 vyhrá biely, 2 vyhrá čierny.
 //  Pozície s čiernym na ťahu sa počítajú o ťah dopredu (stavCierneho).
+//  Šachovnica je súmerná zľava doprava: bloky sú len pre pešiaka na stĺpcoch
+//  a–d; pozícia s pešiakom na stĺpcoch e–h sa pri čítaní zrkadlí (pole ^ 7).
 // ============================================================================
 const KrpkrEngine = (function (KPK) {
   'use strict';
@@ -3081,7 +3083,13 @@ const KrpkrEngine = (function (KPK) {
     if (!b) throw new Error('Riešenia nie sú načítané (blok ' + pes + '/' + wk + '/' + bk + ').');
     return b;
   }
-  const kodW = p => blok(p.p, p.wk, p.bk)[p.wr * 64 + p.br];
+  // Pozícia zrkadlená tak, aby pešiak stál na stĺpcoch a–d (pole ^ 7)
+  const zrk = (p, s) => (s < 0 || F(p.p) <= 3) ? s : s ^ 7;
+  function norm(p) {
+    if (F(p.p) <= 3) return p;
+    return { wk: p.wk ^ 7, wr: p.wr < 0 ? -1 : p.wr ^ 7, bk: p.bk ^ 7, br: p.br < 0 ? -1 : p.br ^ 7, p: p.p ^ 7 };
+  }
+  const kodW = p => { const q = norm(p); return blok(q.p, q.wk, q.bk)[q.wr * 64 + q.br]; };
 
   // Bloky na posúdenie čierneho na ťahu v pozícii p (všetky ťahy čierneho a ich výsledok)
   function blokyCierneho(p, out) {
@@ -3105,8 +3113,8 @@ const KrpkrEngine = (function (KPK) {
     if (R(p.p) < 6 && t !== p.wk && t !== p.bk) blokyCierneho({ wk: p.wk, bk: p.bk, p: t }, out);
   }
   function potrebneBloky(p, naTahu) {
-    const out = new Set();
-    if (naTahu === 'w') blokyBieleho(p, out); else blokyCierneho(p, out);
+    const out = new Set(), q = norm(p);
+    if (naTahu === 'w') blokyBieleho(q, out); else blokyCierneho(q, out);
     return Array.from(out);
   }
   // Pripraví (načíta) bloky na posúdenie pozície p. Vráti Promise.
@@ -3160,18 +3168,19 @@ const KrpkrEngine = (function (KPK) {
   const VYS = ['remiza', 'vyhra', 'prehra'];            // hodnoty výstupov z pohľadu bieleho
   // Po ťahu čierneho, ktorým zobral pešiaka alebo vežu (biely na ťahu): 'vyhra' | 'remiza' | 'prehra'
   function poBrani(p, t) {
-    const pes = p.p;
+    const q = norm(p), pes = q.p, na = zrk(p, t.na);
     if (t.berie === 'P') {
-      if (t.kto === 'K') return VYS[blok(pes, p.wk, pes)[p.wr * 64 + p.br]];
-      return VYS[blok(pes, p.wk, p.bk)[4096 + p.wr]];
+      if (t.kto === 'K') return VYS[blok(pes, q.wk, pes)[q.wr * 64 + q.br]];
+      return VYS[blok(pes, q.wk, q.bk)[4096 + q.wr]];
     }
-    if (t.kto === 'K') return VYS[blok(pes, p.wk, t.na)[4160 + p.br]];
-    return VYS[blok(pes, p.wk, p.bk)[4160 + t.na]];
+    if (t.kto === 'K') return VYS[blok(pes, q.wk, na)[4160 + q.br]];
+    return VYS[blok(pes, q.wk, q.bk)[4160 + na]];
   }
   // Po premene pešiaka (bez brania) na figúru fig (čierny na ťahu): 'vyhra' | 'remiza' | 'prehra'
   const BITY = { Q: 0, R: 2, B: 4, N: 6 };
   function poPremene(p, fig) {
-    const v = (blok(p.p, p.wk, p.bk)[4224 + p.wr * 64 + p.br] >> BITY[fig]) & 3;
+    const q = norm(p);
+    const v = (blok(q.p, q.wk, q.bk)[4224 + q.wr * 64 + q.br] >> BITY[fig]) & 3;
     return v === 3 ? null : VYS[v];
   }
 
@@ -3268,8 +3277,26 @@ const KrpkrUlohy = (function (E) {
   // Limit ťahov úlohy „vyhraj“ podľa najkratšej cesty (rovnaký vzorec ako na stránke)
   const limit = n => Math.max(2 * n, n + 4);
 
-  // Pevné úlohy (číslo = poradie vo výbere; zatiaľ len úlohy s vežovým pešiakom)
+  // Pevné úlohy (číslo = poradie vo výbere; úlohy 7 a 8 ešte pribudnú)
   const ULOHY = [
+    { cislo: 1, nazov: 'Lucenova pozícia – stavba mosta', diagram: '9-1', typ: 'vyhra',
+      fen: '4K3/4P1k1/8/8/8/8/r7/5R2 w - - 0 1',
+      popis: 'Pešiak na 7. rade: šachom odtlač kráľa, vežu na 4. rad a kráľ vyjde spod pešiaka – veža postaví most.' },
+    { cislo: 2, nazov: 'Philidorova pozícia', diagram: '9-17', typ: 'remiza',
+      fen: '4k3/R7/8/4PK2/8/8/8/1r6 b - - 0 1',
+      popis: 'Kráľ pred pešiakom, veža na 6. rade. Keď pešiak vstúpi na 6. rad, veža ide dolu a šachuje zozadu.' },
+    { cislo: 3, nazov: 'Obrana zozadu', diagram: '9-17', typ: 'remiza',
+      fen: '4k3/R7/8/4PK2/8/8/8/1r6 w - - 0 1',
+      popis: 'Biely kráľ už vstúpi na 6. rad: veža ide za pešiaka a kráľ sa drží na krátkej strane.' },
+    { cislo: 4, nazov: 'Pešiak na 6. rade – biely na ťahu', diagram: '9-7', typ: 'vyhra',
+      fen: '8/4K1k1/4P3/8/8/8/r7/3R4 w - - 0 1',
+      popis: 'Kráľ sa skryje pred pešiaka, pešiak hneď postúpi a šach na poslednom rade zablokuje veža.' },
+    { cislo: 5, nazov: 'Pešiak na 6. rade – šachy zboku', diagram: '9-7', typ: 'remiza',
+      fen: '8/4K1k1/4P3/8/8/8/r7/3R4 b - - 0 1',
+      popis: 'Tá istá pozícia, na ťahu je čierny: šachy zboku z dlhej strany, kráľ ostáva na krátkej strane.' },
+    { cislo: 6, nazov: 'Pasívna obrana prehráva', diagram: '9-4', typ: 'vyhra',
+      fen: 'r5k1/8/5PK1/8/8/8/8/1R6 w - - 0 1',
+      popis: 'Strelcový pešiak na 6. rade: veža na 7. rad, hrozba matu na poslednom rade a pešiak postúpi so šachom.' },
     { cislo: 9, nazov: 'Vežový pešiak na 7. rade', diagram: '9-40', typ: 'remiza',
       fen: 'R7/P5k1/8/2K5/8/8/8/r7 w - - 0 1',
       popis: 'Veža za pešiakom, kráľ na g7 alebo h7 – a šachy zozadu, keď sa biely kráľ priblíži.' },
@@ -3316,7 +3343,8 @@ const KrpkrUlohy = (function (E) {
   }
 
   // ─── Počítač bráni (čierny proti vyhranej pozícii hráča) ───────────────────
-  // Hrá ťah, po ktorom cieľ bieleho príde najneskôr; medzi rovnakými náhodne.
+  // Hrá ťah, po ktorom cieľ bieleho príde najneskôr. Medzi rovnakými radšej taký,
+  // po ktorom veža nestojí napadnutá (nedáva ju zadarmo), potom šach, inak náhodne.
   // Keby mal ťah, ktorým neprehrá (hráč predtým chyboval), zahrá ten.
   function obrana(p, nahoda) {
     const s = E.stavCierneho(p);
@@ -3327,7 +3355,18 @@ const KrpkrUlohy = (function (E) {
       const vyhra = rem.filter(t => t.cierny);
       return vyhra.length ? (vyhra.find(t => t.berie) || vyber(vyhra)) : (rem.find(t => t.berie) || vyber(rem));
     }
-    return vyber(s.tahy.filter(t => t.h === s.n));
+    let naj = null;
+    for (const t of s.tahy) {
+      if (t.h !== s.n) continue;
+      let body = nahoda();
+      if (!t.berie) {
+        const q = E.poTahuCierneho(p, t);
+        if (!E.tahyBieleho(q).some(x => x.berie)) body += 2;       // veža ostane v bezpečí
+        if (E.vSachuBiely(q)) body += 1;                           // šach
+      }
+      if (!naj || body > naj.body) naj = { t: t, body: body };
+    }
+    return naj.t;
   }
 
   // ─── Počítač útočí (biely v remízovej pozícii) ─────────────────────────────
@@ -4555,7 +4594,7 @@ const PravidlaKrpkr = (function (E, U, P) {
 
   return {
     kluc: 'krpkr', nazov: 'Veža a pešiak proti veži',
-    popis: 'vybrané pozície z teórie: vežový pešiak, Vančurova pozícia (ďalšie úlohy pribudnú)',
+    popis: 'pozície z teórie: Lucena, Philidor, obrana zozadu a zboku, pasívna obrana, vežový pešiak, Vančura (úlohy 7 a 8 pribudnú)',
     ikony: ['wK', 'wR', 'wP', 'bK', 'bR'], tema: 'konc-krpkr', pgnNazov: 'V+P proti V',
     // Riešenia sú po kúskoch v databáze; tu sa ako „tabuľka“ načíta kráľ a pešiak
     // proti kráľovi (rozhoduje, čo nastane, keď čierny kráľ zoberie vežu).
@@ -4563,6 +4602,7 @@ const PravidlaKrpkr = (function (E, U, P) {
     cesta: 'najkratšia cesta k cieľu', ciel: 'premenu alebo zisk veže', cielNom: 'premena alebo zisk veže',
     oddialenie: 'cieľ oddialený', pgnZisk: 'veža získaná', pgnPremena: 'pešiak premenený',
     hracText: { w: 'hráš bielymi', b: 'hráš čiernymi' },
+    upozornenie: 'Úloha je splnená, keď pešiaka premeníš alebo získaš vežu a pozícia ostane vyhraná.',
     volbyPremeny: ['Q', 'R', 'B', 'N'], farbaPremeny: 'w',
     STROP_REMIZA: U.STROP_REMIZA, BEZ_SKUSKY: U.BEZ_SKUSKY,
     stropSkusok: U.STROP_SKUSOK,                           // podľa čísla úlohy
@@ -5249,6 +5289,176 @@ const VZORY = [
   },
 
   /* ───────────────── VEŽA A PEŠIAK PROTI VEŽI (pevné úlohy) ───────────────── */
+  {
+    id: 'krpkr-1', koncovka: 'krpkr', uloha: 1, typ: 'vyhra', nazov: 'Lucenova pozícia – stavba mosta',
+    fen: '4K3/4P1k1/8/8/8/8/r7/5R2 w - - 0 1',
+    uvod: 'Najdôležitejšia vyhraná pozícia vežových koncoviek – veľa iných koncoviek sa vyhráva tak, že sa do nej prevedú. Pešiak stojí na 7. rade, ale biely kráľ ho blokuje na poli premeny. Keď vyjde, čierna veža ho začne šachovať. Čierny kráľ je od pešiaka odrezaný vežou na stĺpci f.',
+    tahy: [
+      ['Vg1+', 'Čierny kráľ musí ustúpiť na stĺpec h. Vyhrávajú aj iné ťahy vežou, ale tento plán je najjasnejší a funguje v každej podobnej pozícii.'],
+      ['Kh7', 'Pole f7 je teraz voľné pre bieleho kráľa.'],
+      ['Vg4', '<b>Stavba mosta</b>: veža na 4. rade neskôr zablokuje šachy po stĺpci. (Počítač pozná aj o ťah či dva rýchlejšiu cestu, most je však plán, ktorý treba vedieť.)', { tien: ['a4-h4'] }],
+      ['Vd2', 'Čierny nemá užitočný ťah, len čaká.'],
+      ['Kf7', 'Kráľ vychádza z rohu cez pole, ktoré uvoľnil čierny kráľ.'],
+      ['Vf2+', 'Čierny začína šachovať po stĺpcoch.'],
+      ['Ke6', 'Kráľ ide dopredu, smerom k veži na g4.'],
+      ['Ve2+', 'Čierny šachuje ďalej.'],
+      ['Kf6', 'Kráľ ostáva pri pešiakovi. (Na Kd5? by prišlo Vxe7 – pešiak by ostal bez ochrany.)'],
+      ['Vf2+', 'Čierny šachuje ďalej, znova po stĺpci f.'],
+      ['Ke5', 'Kráľ sa priblížil k veži. Teraz príde posledný šach…'],
+      ['Ve2+', 'Posledný šach – a ten už veža zablokuje…'],
+      ['Ve4', '…a veža ho zablokuje: <b>most je hotový</b>. Šachy skončili.', { znac: ['e4'] }],
+      ['Vd2', 'Čierny už premene nezabráni.'],
+      ['e8D', 'Pešiak sa premenil a pozícia je vyhraná.']
+    ],
+    legenda: 'štvrtý rad, kde veža postaví most',
+    zaver: 'Odtlač kráľa šachom, postav vežu na 4. rad, vyveď kráľa a pri šachu sa veža postaví medzi – most.',
+    zaklad: [
+      'Šachom odtlač čierneho kráľa ešte o stĺpec ďalej (Vg1+), aby tvoj kráľ mohol vyjsť cez f7.',
+      'Vežu postav na 4. rad (Vg4) – bude z nej most.',
+      'Kráľ vyjde z rohu a po šachoch sa približuje k veži (Kf7–e6–f6–e5).',
+      'Pri ďalšom šachu sa veža postaví medzi (Ve4). Šachy skončia a pešiak sa premení.'
+    ]
+  },
+  {
+    id: 'krpkr-2', koncovka: 'krpkr', uloha: 2, typ: 'remiza', nazov: 'Philidorova pozícia',
+    fen: '4k3/R7/8/4PK2/8/8/8/1r6 b - - 0 1',
+    uvod: 'Najdôležitejšia obranná pozícia. Pešiak je na 5. rade, čierny kráľ stojí pred ním na poli premeny a biely kráľ ešte nevstúpil na 6. rad.',
+    tahy: [
+      ['Vb6', 'Veža zatarasí 6. rad – biely kráľ naň nemôže vstúpiť a podporiť pešiaka. (Kým tam biely kráľ nie je, drží aj niekoľko iných ťahov, ale toto je ťah, ktorý treba poznať.)', { tien: ['a6-h6'] }],
+      ['e6', 'Iný spôsob pokroku biely nemá. Pešiak postúpil, ale zobral vlastnému kráľovi úkryt na e6.'],
+      ['Vb1', 'Veža ide <b>hneď dolu</b> (drží aj Vb2, Vb3, Vb4) a odteraz šachuje bieleho kráľa zozadu.'],
+      ['Kf6', 'Biely kráľ vstúpil na 6. rad…'],
+      ['Vf1+', '…ale pred šachmi zozadu sa nemá kde skryť.'],
+      ['Ke5', 'Kráľ musel ustúpiť.'],
+      ['Ve1+', 'Šachy pokračujú a biely nemá ako pokročiť – remíza.']
+    ],
+    legenda: 'šiesty rad, ktorý veža stráži',
+    zaver: 'Kým pešiak nie je na 6. rade, patrí veža na 6. rad. Keď pešiak vstúpi na 6. rad, veža ide dolu a šachuje zozadu.',
+    zaklad: [
+      'Kráľ zostáva pred pešiakom.',
+      'Veža ide na 6. rad (Vb6) – biely kráľ nemôže vstúpiť na 6. rad a podporiť pešiaka.',
+      'S vežou na 6. rade čakaj, kým pešiak nepostúpi na e6.',
+      'Len čo pešiak vstúpi na e6, veža ide hneď dolu a šachuje bieleho kráľa zozadu. Pole e6 obsadil jeho vlastný pešiak, takže sa pred šachmi nemá kde skryť.'
+    ]
+  },
+  {
+    id: 'krpkr-3', koncovka: 'krpkr', uloha: 3, typ: 'remiza', nazov: 'Obrana zozadu',
+    fen: '4k3/R7/8/4PK2/8/8/8/1r6 w - - 0 1',
+    uvod: 'Tá istá pozícia ako v úlohe 2, ale na ťahu je biely. Biely kráľ vstúpi na 6. rad skôr, než sa tam dostane čierna veža, takže Philidorova obrana už nejde. Čierny musí poznať druhý spôsob obrany.',
+    tahy: [
+      ['Kf6', 'Biely kráľ vstúpil na 6. rad.'],
+      ['Ve1', 'Jediný ťah, ktorý drží remízu: veža ide <b>za pešiaka</b>. Z diaľky ho drží na mieste a v pravej chvíli bude šachovať zozadu.'],
+      ['Ke6', 'Hrozí mat Va8#.'],
+      ['Kf8', 'Kráľ uhne na <b>krátku stranu</b> (drží aj Kd8).'],
+      ['Va8+', 'Biely šachuje na poslednom rade.'],
+      ['Kg7', 'Kráľ ustúpi, ale od pešiaka sa nevzďaľuje.'],
+      ['Kd6', 'Biely kráľ ide podporiť pešiaka z druhej strany.'],
+      ['Kf7', 'Jediný ťah, ktorý drží remízu: kráľ sa hneď vracia k pešiakovi a zatarasí mu cestu.'],
+      ['Va7+', 'Biely šachuje, ale kráľ sa vráti pred pešiaka.'],
+      ['Ke8', 'Kráľ je späť pred pešiakom.'],
+      ['Ke6', 'Biely kráľ sa vrátil…'],
+      ['Kf8', '…a pozícia sa opakuje. Biely nemá ako pokročiť – remíza.']
+    ],
+    zaver: 'Keď biely kráľ už stojí na 6. rade pred pešiakom, veža ide za pešiaka a čierny kráľ sa drží na krátkej strane. Keď biely kráľ odíde od pešiaka, tvoj kráľ sa k nemu hneď vráti.',
+    zaklad: [
+      'Veža ide za pešiaka na stĺpec e (Ve1). Z diaľky ho drží na mieste a v pravej chvíli šachuje zozadu.',
+      'Keď hrozí mat na poslednom rade, kráľ uhne – najlepšie na krátku stranu (f8, g7). Dlhá strana patrí veži.',
+      'Keď biely kráľ odíde od pešiaka, čierny kráľ sa k nemu hneď vráti (Kf7).'
+    ]
+  },
+  {
+    id: 'krpkr-4', koncovka: 'krpkr', uloha: 4, typ: 'vyhra', nazov: 'Pešiak na 6. rade – biely na ťahu',
+    fen: '8/4K1k1/4P3/8/8/8/r7/3R4 w - - 0 1',
+    uvod: 'Pešiak je na 6. rade. Čierny sa bráni správne: kráľ na krátkej strane (g7), veža na dlhej strane (a2). Rozhoduje, kto je na ťahu – tu je to biely.',
+    tahy: [
+      ['Ke8', 'Kráľ sa skryje pred šachmi zboku – <b>pred pešiaka</b>. (Vyhráva aj Vg1+.)'],
+      ['Kf6', 'Čierny kráľ sa blíži k pešiakovi.'],
+      ['e7', 'Jediný ťah, ktorý vyhráva: pešiak hneď postúpi, kým ho čierny kráľ nenapadne.'],
+      ['Va8+', 'Šach na 8. rade.'],
+      ['Vd8', 'Jediný ťah, ktorý vyhráva: veža zablokuje šach. (Na Kd7? by prišlo Va7+ a pešiak padne.)'],
+      ['Va7', 'Čierna veža viaže pešiaka.'],
+      ['Vd6+', 'Šach odženie čierneho kráľa od pešiaka (vyhráva aj Vd7).'],
+      ['Kg7', 'Kráľ ustúpi.'],
+      ['Vd1', 'Biely kráľ teraz vyjde spod pešiaka.'],
+      ['Va8+', 'Čierny šachuje, kým môže.'],
+      ['Kd7', 'Kráľ vychádza…'],
+      ['Va7+', 'Čierny šachuje ďalej.'],
+      ['Ke6', '…a drží sa pri pešiakovi.'],
+      ['Va6+', 'Ďalší šach, tentoraz po 6. rade.'],
+      ['Vd6', 'Veža sa postaví medzi – podobne ako most v Lucenovej pozícii.'],
+      ['Va8', 'Čierna veža stráži pole premeny.'],
+      ['Vd8', 'Veža zablokuje 8. rad a pole premeny už stráži biela veža.'],
+      ['Va6+', 'Čierny šachuje ďalej…'],
+      ['Kd5', '…biely kráľ ide k čiernej veži, aby šachy skončili.'],
+      ['Va5+', 'Čierny šachuje ďalej po 5. rade.'],
+      ['Kc4', 'Kráľ ide ďalej k čiernej veži.'],
+      ['Va4+', 'Posledný šach, ktorý čierny ešte má.'],
+      ['Kb3', 'Kráľ napadol vežu a šachy sa skončili.'],
+      ['Va1', 'Veža ustúpi.'],
+      ['e8D', 'Pešiak sa premenil a pozícia je vyhraná.']
+    ],
+    zaver: 'S pešiakom na 6. rade sa kráľ skryje pred pešiaka, pešiak hneď postúpi a šach na poslednom rade zablokuje veža.',
+    zaklad: [
+      'Kráľ sa skryje pred šachmi zboku – pred pešiaka na e8.',
+      'Pešiak hneď postúpi na e7, kým ho čierny kráľ nenapadne.',
+      'Šach na 8. rade zablokuje veža (Vd8).',
+      'Šachom odoženieš čierneho kráľa a tvoj kráľ vyjde spod pešiaka; pred šachmi sa skryje za vežu.'
+    ]
+  },
+  {
+    id: 'krpkr-5', koncovka: 'krpkr', uloha: 5, typ: 'remiza', nazov: 'Pešiak na 6. rade – šachy zboku',
+    fen: '8/4K1k1/4P3/8/8/8/r7/3R4 b - - 0 1',
+    uvod: 'Tá istá pozícia ako v úlohe 4, ale na ťahu je čierny. Stihne šachovať skôr, než sa biely kráľ skryje na e8. Veža stojí na dlhej strane ďaleko od pešiaka – medzi ňou a pešiakom sú tri stĺpce (b, c, d).',
+    uvodTien: ['b2-d2'],
+    tahy: [
+      ['Va7+', 'Jediný ťah, ktorý drží remízu: <b>šach zboku</b> hneď teraz.'],
+      ['Vd7', 'Biela veža zablokovala šach.'],
+      ['Va8', 'Veža ostáva na stĺpci a, ďaleko od pešiaka (drží aj Va1 až Va5).'],
+      ['Vd8', 'Biely ponúka výmenu veží.'],
+      ['Va7+', 'Šach zboku znova.'],
+      ['Kd6', 'Kráľ ide k veži.'],
+      ['Va6+', 'Jediný ťah, ktorý drží remízu – šach.'],
+      ['Ke5', 'Kráľ ustúpi.'],
+      ['Va5+', 'Znova jediný ťah, ktorý drží – šach.'],
+      ['Vd5', 'Biela veža zablokovala šach, ale biely kráľ už odišiel od pešiaka.'],
+      ['Va8', 'Veža ide späť ďaleko od pešiaka.'],
+      ['Vd7+', 'Biely šachuje a čaká, kam kráľ pôjde.'],
+      ['Kg6', 'Jediný ťah, ktorý drží remízu: kráľ ide dopredu k pešiakovi, nie na posledný rad. Pešiak e6 je napadnutý – remíza.']
+    ],
+    legenda: 'stĺpce medzi vežou a pešiakom',
+    zaver: 'Kráľ na krátkej strane, veža na dlhej strane ďaleko od pešiaka a šachy zboku. Kto je na ťahu, rozhoduje – porovnaj s úlohou 4.',
+    zaklad: [
+      'Šachuj zboku z dlhej strany – a to hneď (Va7+).',
+      'Veža musí stáť ďaleko od pešiaka: medzi vežou a pešiakom aspoň tri stĺpce. Inak ju biely kráľ napadne alebo biela veža zablokuje šachy.',
+      'Kráľ zostáva na krátkej strane blízko pešiaka (g7, g6), nie na poslednom rade.',
+      'Keď biely kráľ odíde od pešiaka, tvoj kráľ ho napadne.'
+    ]
+  },
+  {
+    id: 'krpkr-6', koncovka: 'krpkr', uloha: 6, typ: 'vyhra', nazov: 'Pasívna obrana prehráva',
+    fen: 'r5k1/8/5PK1/8/8/8/8/1R6 w - - 0 1',
+    uvod: 'Čierny kráľ stojí na poslednom rade a veža sa bráni tiež z posledného radu. Proti strelcovému (aj centrálnemu) pešiakovi taká pasívna obrana prehráva. Výnimka: s jazdcovým pešiakom (g6, kráľ h6) by čierny ušiel do rohu (Kh8!) a udržal remízu.',
+    tahy: [
+      ['Vb7', 'Veža obsadí 7. rad. (Pozor na predčasné f7+? Kf8 – čierny kráľ by stál bezpečne pred pešiakom.)'],
+      ['Vc8', 'Čierny môže len čakať.'],
+      ['Vg7+', 'Šach odtlačí kráľa z g8.'],
+      ['Kf8', 'Kráľ ustúpi.'],
+      ['Vh7', 'Hrozí <b>mat Vh8#</b>: pole e7 stráži pešiak f6.', { znac: ['h8'] }],
+      ['Kg8', 'Kráľ napadol vežu.'],
+      ['f7+', 'Pešiak postupuje <b>so šachom</b>.'],
+      ['Kf8', 'Kráľ musí ustúpiť.'],
+      ['Vh8+', 'Šach na poslednom rade…'],
+      ['Ke7', '…kráľ musí uhnúť…'],
+      ['Vxc8', '…a biela veža zoberie čiernu.']
+    ],
+    zaver: 'Proti pasívnej obrane na poslednom rade hľadaj matové hrozby a postup pešiaka so šachom. Pasívna obrana drží len proti jazdcovému pešiakovi.',
+    zaklad: [
+      'Veža obsadí 7. rad.',
+      'Šachom odtlačíš čierneho kráľa z g8.',
+      'Vytvoríš hrozbu matu na poslednom rade (Vh8#).',
+      'Pešiak postúpi so šachom (f7+) a biely získa vežu.'
+    ]
+  },
   {
     id: 'krpkr-9', koncovka: 'krpkr', uloha: 9, typ: 'remiza', nazov: 'Vežový pešiak na 7. rade',
     fen: 'R7/P5k1/8/2K5/8/8/8/r7 w - - 0 1',

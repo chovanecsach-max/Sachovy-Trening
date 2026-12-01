@@ -274,7 +274,7 @@ const OBLASTI = {
       { kluc: 'konc-krkp', nazov: 'Veža proti pešiakovi', kratko: 'V proti P' },
       { kluc: 'konc-kqkr', nazov: 'Dáma proti veži', kratko: 'D proti V' },
       // pevné úlohy: namiesto stupňov čísla úloh
-      { kluc: 'konc-krpkr', nazov: 'Veža a pešiak proti veži', kratko: 'V+P proti V', stupne: [9, 10] }
+      { kluc: 'konc-krpkr', nazov: 'Veža a pešiak proti veži', kratko: 'V+P proti V', stupne: [1, 2, 3, 4, 5, 6, 9, 10] }
     ],
     ulohy: true,                             // úloha „vyhraj“ alebo „udrž remízu“
     konce: [
@@ -399,9 +399,9 @@ function render() {
 
   $('thead').innerHTML =
     '<tr><th class="vlavo" rowspan="2">Hráč</th>' +
-    TEMY.map(t => `<th class="tema" colspan="${stupneTemy(t).length}">${escapeHtml(t.nazov)}</th>`).join('') +
+    TEMY.map(t => `<th class="tema" colspan="${stupneTemy(t).length}">${escapeHtml(t.nazov)}${t.stupne ? ' – úlohy' : ''}</th>`).join('') +
     '<th class="prvy" rowspan="2">Pozícií</th><th rowspan="2">Naposledy</th></tr>' +
-    '<tr>' + TEMY.map(t => stupneTemy(t).map((s, i) => `<th class="${i === 0 ? 'prvy' : ''}">${nazovStupna(t.kluc, s)}</th>`).join('')).join('') + '</tr>';
+    '<tr>' + TEMY.map(t => stupneTemy(t).map((s, i) => `<th class="${i === 0 ? 'prvy' : ''}" title="${nazovStupna(t.kluc, s)}">${t.stupne ? s + '.' : nazovStupna(t.kluc, s)}</th>`).join('')).join('') + '</tr>';
 
   $('tbody').innerHTML = zoznam.map(h => {
     const skupina = viacSkupin && h.skupina_meno ? `<span class="skupina">${escapeHtml(h.skupina_meno)}</span>` : '';
