@@ -35,9 +35,9 @@ input[type=file] { font-size: 14px; }
 <body>
 <div class="app">
   <h1>🧩 Nahrávanie riešení koncoviek</h1>
-  <p class="subtitle">Koncovka <b>veža a pešiak proti veži</b> má riešenia po kúskoch – sú priveľké na SQL editor.
-    Tu vyberieš súbory <b>krpkr-….dat</b> (dostaneš ich od Clauda), klikneš na Nahrať a stránka ich uloží do databázy.
-    Nahrávať môže len admin. Nahrať ten istý súbor znova nevadí – kúsky sa len prepíšu.</p>
+  <p class="subtitle">Koncovky <b>veža a pešiak proti veži</b> a <b>strelec a pešiak proti strelcovi</b> majú riešenia po kúskoch – sú priveľké na SQL editor.
+    Tu vyberieš súbory <b>krpkr-….dat</b> alebo <b>kbpkb-….dat</b> (dostaneš ich od Clauda), klikneš na Nahrať a stránka ich uloží do databázy.
+    Stránka sama spozná, ku ktorej koncovke súbor patrí. Nahrávať môže len admin. Nahrať ten istý súbor znova nevadí – kúsky sa len prepíšu.</p>
 
   <div class="status" id="status" hidden></div>
 
@@ -62,25 +62,28 @@ input[type=file] { font-size: 14px; }
 <script src="js/player.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['koncovky-nahravanie.html'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['koncovky-nahravanie.html'] = '2026-12-01b';
 
 const $ = id => document.getElementById(id);
-const KLUC = 'krpkr';                     // veža a pešiak proti veži
+// Koncovky s riešeniami po kúskoch: značka na začiatku súboru → kľúč v databáze
+const ZNACKY = { KVPV: 'krpkr', KSPS: 'kbpkb' };
+const KONCOVKY = { krpkr: 'veža a pešiak proti veži', kbpkb: 'strelec a pešiak proti strelcovi' };
 const DAVKA = 200;                        // koľko kúskov ide na jedno volanie databázy
 const nazovPola = s => 'abcdefgh'[s & 7] + ((s >> 3) + 1);
 const mb = n => (n / 1048576).toFixed(2).replace('.', ',') + ' MB';
-let subory = [];                          // načítané súbory: { meno, pesiak, bloky: [{ wk, bk, data }], md5 }
+let subory = [];                          // načítané súbory: { meno, kluc, pesiak, bloky: [{ wk, bk, data }], md5 }
 
 function setStatus(text, typ) {
   const s = $('status');
   s.textContent = text; s.className = 'status' + (typ ? ' ' + typ : ''); s.hidden = !text;
 }
 
-// Súbor kúskov: 'KVPV', verzia 1, pole pešiaka, počet (2 B), md5 (16 B), potom kúsky:
-// biely kráľ, čierny kráľ, dĺžka (2 B), dáta
+// Súbor kúskov: značka ('KVPV' veža a pešiak proti veži, 'KSPS' strelec a pešiak proti strelcovi),
+// verzia 1, pole pešiaka, počet (2 B), md5 (16 B), potom kúsky: biely kráľ, čierny kráľ, dĺžka (2 B), dáta
 function citajSubor(meno, buf) {
   const b = new Uint8Array(buf);
-  if (b.length < 24 || String.fromCharCode(b[0], b[1], b[2], b[3]) !== 'KVPV' || b[4] !== 1) throw new Error(meno + ': toto nie je súbor riešení koncoviek');
+  const kluc = b.length >= 24 ? ZNACKY[String.fromCharCode(b[0], b[1], b[2], b[3])] : null;
+  if (!kluc || b[4] !== 1) throw new Error(meno + ': toto nie je súbor riešení koncoviek');
   const pesiak = b[5], n = b[6] | (b[7] << 8);
   const md5 = Array.from(b.subarray(8, 24), x => x.toString(16).padStart(2, '0')).join('');
   const bloky = [];
@@ -93,7 +96,7 @@ function citajSubor(meno, buf) {
     o += 4 + len;
   }
   if (o !== b.length) throw new Error(meno + ': súbor má navyše dáta');
-  return { meno, pesiak, bloky, md5, bajtov: b.length };
+  return { meno, kluc, pesiak, bloky, md5, bajtov: b.length };
 }
 function base64(u8) {
   let s = '';
@@ -101,29 +104,35 @@ function base64(u8) {
   return btoa(s);
 }
 
-let stavDb = [];
+let stavDb = [];                          // [{ kluc, pesiak, blokov, bajtov, md5 }]
 async function nacitajStav() {
+  const novy = [];
   try {
-    stavDb = await sbFetch('rpc/technika_bloky_stav', { method: 'POST', body: JSON.stringify({ p_kluc: KLUC }) }) || [];
+    for (const kluc of Object.keys(KONCOVKY)) {
+      const r = await sbFetch('rpc/technika_bloky_stav', { method: 'POST', body: JSON.stringify({ p_kluc: kluc }) }) || [];
+      for (const x of r) novy.push(Object.assign({ kluc: kluc }, x));
+    }
   } catch (e) {
     $('stav').innerHTML = `<span class="zle">Stav sa nepodarilo načítať: ${escapeHtml(e.message || String(e))}</span>` +
-      '<br><span class="slabo">Je spustený skript 24-koncovky-veza-pesiak.sql?</span>';
+      '<br><span class="slabo">Sú spustené skripty 24-koncovky-veza-pesiak.sql a 26-koncovky-strelec-pesiak.sql?</span>';
     return;
   }
+  stavDb = novy;
   $('stav').innerHTML = stavDb.length
-    ? '<table><tr><th>Pole pešiaka</th><th>Kúskov</th><th>Veľkosť</th><th>Odtlačok</th></tr>' +
-      stavDb.map(x => `<tr><td>${nazovPola(x.pesiak)}</td><td>${x.blokov}</td><td>${mb(Number(x.bajtov))}</td><td class="slabo">${x.md5}</td></tr>`).join('') + '</table>'
+    ? '<table><tr><th>Koncovka</th><th>Pole pešiaka</th><th>Kúskov</th><th>Veľkosť</th><th>Odtlačok</th></tr>' +
+      stavDb.map(x => `<tr><td>${KONCOVKY[x.kluc]}</td><td>${nazovPola(x.pesiak)}</td><td>${x.blokov}</td><td>${mb(Number(x.bajtov))}</td><td class="slabo">${x.md5}</td></tr>`).join('') + '</table>'
     : 'Zatiaľ nie je nahraté nič.';
   kresliZoznam();
 }
+const vDb = s => stavDb.find(x => x.kluc === s.kluc && x.pesiak === s.pesiak);
 
 function kresliZoznam() {
   $('zoznam').innerHTML = subory.length
-    ? '<table style="margin-top:10px"><tr><th>Súbor</th><th>Pole pešiaka</th><th>Kúskov</th><th>Veľkosť</th><th>V databáze</th></tr>' +
+    ? '<table style="margin-top:10px"><tr><th>Súbor</th><th>Koncovka</th><th>Pole pešiaka</th><th>Kúskov</th><th>Veľkosť</th><th>V databáze</th></tr>' +
       subory.map(s => {
-        const d = stavDb.find(x => x.pesiak === s.pesiak);
+        const d = vDb(s);
         const zhoda = d && Number(d.blokov) === s.bloky.length && d.md5 === s.md5;
-        return `<tr><td>${escapeHtml(s.meno)}</td><td>${nazovPola(s.pesiak)}</td><td>${s.bloky.length}</td><td>${mb(s.bajtov)}</td>` +
+        return `<tr><td>${escapeHtml(s.meno)}</td><td>${KONCOVKY[s.kluc]}</td><td>${nazovPola(s.pesiak)}</td><td>${s.bloky.length}</td><td>${mb(s.bajtov)}</td>` +
                `<td>${zhoda ? '<span class="ok">✓ nahraté a neporušené</span>' : d ? '<span class="zle">líši sa – nahraj znova</span>' : 'ešte nie'}</td></tr>`;
       }).join('') + '</table>'
     : '';
@@ -141,7 +150,7 @@ $('subory').addEventListener('change', async e => {
 });
 
 async function ulozDavku(s, davka) {
-  const telo = JSON.stringify({ p_kluc: KLUC, p_pesiak: s.pesiak, p_bloky: davka.map(b => ({ wk: b.wk, bk: b.bk, d: base64(b.data) })) });
+  const telo = JSON.stringify({ p_kluc: s.kluc, p_pesiak: s.pesiak, p_bloky: davka.map(b => ({ wk: b.wk, bk: b.bk, d: base64(b.data) })) });
   for (let pokus = 1; ; pokus++) {
     try {
       const n = await sbFetch('rpc/technika_bloky_uloz', { method: 'POST', body: telo });
@@ -170,7 +179,7 @@ $('nahraj').addEventListener('click', async () => {
       }
     }
     await nacitajStav();
-    const zle = subory.filter(s => { const d = stavDb.find(x => x.pesiak === s.pesiak); return !d || Number(d.blokov) !== s.bloky.length || d.md5 !== s.md5; });
+    const zle = subory.filter(s => { const d = vDb(s); return !d || Number(d.blokov) !== s.bloky.length || d.md5 !== s.md5; });
     if (zle.length) setStatus('Nahraté, ale kontrola nesedí pri: ' + zle.map(s => s.meno).join(', ') + '. Skús ich nahrať znova.', 'error');
     else setStatus('✓ Hotovo – všetky súbory sú v databáze a kontrola sedí.', 'ok');
   } catch (e) {

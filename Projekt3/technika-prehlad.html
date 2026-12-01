@@ -214,7 +214,7 @@ td.priebeh .chyba { color: #b91c1c; font-weight: bold; }
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-12-01b';
 
 // Údaje pripravujú funkcie technika_prehlad a technika_hrac
 // (pozri 11-technika-prehlad.sql a 12-koncovky.sql). Tréner vidí len hráčov
@@ -264,7 +264,7 @@ const OBLASTI = {
   },
   konc: {
     titul: 'Prehľad základných koncoviek', ikona: '♙',
-    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, pešiak proti pešiakovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi, dáma proti veži, veža a pešiak proti veži',
+    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, pešiak proti pešiakovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi, dáma proti veži, veža a pešiak proti veži, strelec a pešiak proti strelcovi',
     kluc: 'koncovky', trening: 'Základné koncovky', menoTreningu: 'Základné koncovky',
     stlpecTemy: 'Koncovka',
     temy: [
@@ -274,7 +274,8 @@ const OBLASTI = {
       { kluc: 'konc-krkp', nazov: 'Veža proti pešiakovi', kratko: 'V proti P' },
       { kluc: 'konc-kqkr', nazov: 'Dáma proti veži', kratko: 'D proti V' },
       // pevné úlohy: namiesto stupňov čísla úloh
-      { kluc: 'konc-krpkr', nazov: 'Veža a pešiak proti veži', kratko: 'V+P proti V', stupne: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
+      { kluc: 'konc-krpkr', nazov: 'Veža a pešiak proti veži', kratko: 'V+P proti V', stupne: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+      { kluc: 'konc-kbpkb', nazov: 'Strelec a pešiak proti strelcovi', kratko: 'S+P proti S', stupne: [1, 2, 3, 4, 5, 6] }
     ],
     ulohy: true,                             // úloha „vyhraj“ alebo „udrž remízu“
     konce: [
@@ -293,7 +294,7 @@ const OBLASTI = {
     legendaDetailu:
       '<b>Úloha</b> – „vyhraj“ (hráč má bielych) alebo „udrž remízu“ (hráč má čiernych). ' +
       '<b>Ťahy</b> – koľko ťahov hráč zahral; pri výhre aj koľko ich mal k dispozícii. ' +
-      '<b>Najkratšia cesta</b> – pri výhre na koľko ťahov sa dalo pri najlepšej obrane premeniť pešiaka (kráľ a pešiak), získať pešiaka (dáma alebo veža proti pešiakovi) alebo získať vežu (dáma proti veži). ' +
+      '<b>Najkratšia cesta</b> – pri výhre na koľko ťahov sa dalo pri najlepšej obrane premeniť pešiaka (kráľ a pešiak), získať pešiaka (dáma alebo veža proti pešiakovi), získať vežu (dáma proti veži) alebo premeniť pešiaka či získať vežu alebo strelca súpera (veža a pešiak proti veži, strelec a pešiak proti strelcovi). ' +
       '<b>Oddialenie</b> – o koľko ťahov spolu hráč cieľ oddialil nepresnými ťahmi (0 = hral najkratšou cestou). ' +
       '<b>Priebeh</b> – zahrané ťahy; <span class="dobre">!</span> = jediný ťah, ktorý výsledok držal, ' +
       '<span class="zle">?</span> = ťah, ktorý výsledok pokazil. Tlačidlom <b>Ukázať</b> si pozíciu prejdeš ťah po ťahu – otvorí sa tesne pred chybou.'
@@ -307,8 +308,9 @@ const nazovTemy = k => (TEMY.find(t => t.kluc === k) || { nazov: k }).nazov;
 const stupneTemy = t => t.stupne || STUPNE;
 const ulohove = k => !!(TEMY.find(t => t.kluc === k) || {}).stupne;
 const nazovStupna = (k, s) => ulohove(k) ? s + '. úloha' : s + '. stupeň';
-// (pri dáme proti veži je „zisk“ zisk veže)
-const nazovKonca = (k, tema) => k === 'zisk' && tema === 'konc-kqkr' ? 'získal vežu' : (NAZVY_KONCA[k] || k);
+// („zisk“ je pri dáme proti veži a pri veži a pešiakovi proti veži zisk veže, pri strelcovi a pešiakovi proti strelcovi zisk strelca)
+const ZISK = { 'konc-kqkr': 'získal vežu', 'konc-krpkr': 'získal vežu', 'konc-kbpkb': 'získal strelca' };
+const nazovKonca = (k, tema) => k === 'zisk' && ZISK[tema] ? ZISK[tema] : (NAZVY_KONCA[k] || k);
 const nazovUlohy = u => u === 'remiza' ? 'udrž remízu' : 'vyhraj';
 document.title = OBL.titul;
 
@@ -425,7 +427,7 @@ function render() {
   $('legenda').innerHTML =
     `<b>✓</b> – stupeň je zvládnutý: ${OBL.uspech} ${treba}-krát za sebou. ` +
     `Raz zvládnutý stupeň ostáva zvládnutý. ` +
-    (TEMY.some(t => t.stupne) ? 'Veža a pešiak proti veži nemá stupne, ale pevné úlohy (pozície z teórie) – každá úloha sa zvláda zvlášť. ' : '') +
+    (TEMY.some(t => t.stupne) ? 'Veža a pešiak proti veži a strelec a pešiak proti strelcovi nemajú stupne, ale pevné úlohy (pozície z teórie) – každá úloha sa zvláda zvlášť. ' : '') +
     `<b>2 / ${treba}</b> – koľko úspešných pozícií za sebou má hráč práve teraz. ` +
     `Malé čísla pod tým (napr. 7 z 12) – koľko pozícií zvládol zo všetkých, ktoré na stupni odohral. ` +
     OBL.neuspech + ' ' +
@@ -534,6 +536,17 @@ function zFen(fen) {
 }
 const POLE = t => 'abcdefgh'.indexOf(t[0]) + 8 * (Number(t[1]) - 1);
 const FIG = { D: 'Q', V: 'R', S: 'B', J: 'N' };
+// Môže figúra typ ('K', 'Q', 'R', 'B', 'N') z poľa z prejsť na pole na (cesta voľná)?
+function dosiahne(typ, z, na, kusy) {
+  const dx = (na & 7) - (z & 7), dy = (na >> 3) - (z >> 3);
+  if (typ === 'K') return Math.max(Math.abs(dx), Math.abs(dy)) === 1;
+  if (typ === 'N') return Math.abs(dx * dy) === 2;
+  const sikmo = dx !== 0 && Math.abs(dx) === Math.abs(dy), rovno = (dx === 0) !== (dy === 0);
+  if ((typ === 'B' && !sikmo) || (typ === 'R' && !rovno) || (typ === 'Q' && !sikmo && !rovno)) return false;
+  const krok = Math.sign(dx) + 8 * Math.sign(dy);
+  for (let s = z + krok; s !== na; s += krok) if (kusy[s]) return false;
+  return true;
+}
 
 // Prehrá priebeh (slovenská notácia zo stránky Základné koncovky) od štartovacej
 // pozície. Vracia zoznam polťahov { text, strana, z, na, kusy (rozloženie po ťahu),
@@ -546,11 +559,19 @@ function prehraj(fen, zapis) {
   for (const slovo of String(zapis).split(/\s+/)) {
     if (!slovo || /^\d+\.$/.test(slovo) || slovo === '…' || slovo === '...') continue;
     const cisty = slovo.replace(/[+#!?]+$/, '');
-    let m = cisty.match(/^([KDV])?(x)?([a-h][1-8])([DVSJ])?$/), z = -1, na, typ, prem = '';
+    let m = cisty.match(/^([KDVSJ])?(x)?([a-h][1-8])([DVSJ])?$/), z = -1, na, typ, prem = '';
     const velke = strana === 'w';
-    const hladaj = p => { for (const s in kusy) if (kusy[s] === p) return Number(s); return -1; };
-    if (m && m[1]) {                                    // kráľ, dáma alebo veža
-      typ = m[1] === 'K' ? 'K' : m[1] === 'D' ? 'Q' : 'R';
+    // figúra p, ktorá môže prejsť na pole na (keď sú dve rovnaké, tá, ktorá tam dosiahne)
+    const hladaj = p => {
+      let prva = -1;
+      for (const s in kusy) if (kusy[s] === p) {
+        if (prva < 0) prva = Number(s);
+        if (dosiahne(typ, Number(s), na, kusy)) return Number(s);
+      }
+      return prva;
+    };
+    if (m && m[1]) {                                    // kráľ, dáma, veža, strelec alebo jazdec
+      typ = m[1] === 'K' ? 'K' : FIG[m[1]];
       na = POLE(m[3]);
       z = hladaj(velke ? typ : typ.toLowerCase());
     } else {
