@@ -622,10 +622,11 @@ body {
 <script src="js/knihy.js"></script>
 <script src="js/vizualizacia-pristup.js"></script>
 <script src="js/vizualizacia-zadania.js"></script>
+<script src="js/zadania-druhy.js"></script>
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-01b';
 
 // Hlavné menu: všetky tlačidlá v jednom rade; keď ich je viac než 9, v dvoch
 // rovnakých radoch. Tlačidlá sa zobrazujú postupne (Zadania, Súťaže, Hry sa
@@ -987,7 +988,7 @@ async function loadAssignmentBadge() {
   try {
     const player = await getCurrentPlayer();
     if (!player) return;
-    const rows = await sbFetch(`assignments?player_id=eq.${player.id}&select=skill,endgame_type,motiv,target_type,target_value,created_at,completed_at,viz_dlzka,viz_min_skore`);
+    const rows = await sbFetch(`assignments?player_id=eq.${player.id}&select=id,skill,endgame_type,motiv,target_type,target_value,created_at,completed_at,viz_dlzka,viz_min_skore,tema,stupen,kniha,kapitola,kapitola_do`);
     if (!rows || !rows.length) return;
 
     // Má aspoň jedno zadanie — zobraz tlačidlo aj trénerovi/adminovi
@@ -1011,8 +1012,14 @@ async function loadAssignmentBadge() {
       sprinty = await VizZadania.nacitaj([player.user_id], needViz.map(r => r.created_at).sort()[0]);
     }
 
+    // Matovanie, základné koncovky a knihy — pokrok spočíta databáza (pokrok_zadani)
+    let pocty = new Map();
+    const needDruhy = rows.filter(r => ZadaniaDruhy.je(r) && !r.completed_at);
+    if (needDruhy.length) pocty = await ZadaniaDruhy.nacitajPokrok(needDruhy.map(r => r.id));
+
     const open = rows.filter(a => {
       if (a.completed_at) return false;                 // ručne uzavreté trénerom
+      if (ZadaniaDruhy.je(a)) return !ZadaniaDruhy.pokrok(a, pocty.get(a.id) || 0).done;
       if (VizZadania.je(a)) return !VizZadania.pokrok(sprinty, a, player.user_id).done;
       if (a.target_type === 'elo' && !a.endgame_type) {
         // 1000 = predvolená hodnota ELO stĺpcov v databáze (do resetu 1200)

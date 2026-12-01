@@ -43,6 +43,8 @@
   .types{display:grid;gap:10px}
   .tcard{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--card);
          border-radius:14px;padding:14px 16px;text-align:left;color:var(--ink);transition:border-color .15s, transform .05s}
+  .tcard.zadane{border-color:#d97706;box-shadow:0 0 0 3px #fde68a}
+  .tzad{display:inline-block;margin-top:3px;font-size:12px;font-weight:bold;color:#b45309}
   .tcard:hover{border-color:var(--accent2)}
   .tcard:active{transform:scale(.99)}
   .tcard:disabled{opacity:.6;cursor:wait}
@@ -778,13 +780,13 @@ const Rozbal = (function () {
     return gunzip(src);
   }
 
-  return { gunzip: gunzip, rozbal: rozbal };
+  return { gunzip: gunzip, rozbal: rozbal, inflate: inflate };
 })();
 </script>
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-11-30';
+(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-12-01';
 
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
@@ -1199,6 +1201,14 @@ function nacitajTabulku(typ) {
    Výber stupňa a matu
    ========================================================= */
 let stupen = 0;
+// Zadanie od trénera: zo stránky Moje zadania sa sem príde s ?mat=veza&stupen=2.
+// Vyberie sa ten stupeň a karta matu sa zvýrazní (hrať sa začne až klikom).
+const ZADANE = (() => {
+  const q = new URLSearchParams(location.search);
+  const typ = q.get('mat'), st = Number(q.get('stupen'));
+  return (typ && st >= 1 && st <= 3) ? { typ, stupen: st - 1 } : null;
+})();
+if (ZADANE) stupen = ZADANE.stupen;
 
 function show(name) {
   $('scr-start').hidden = name !== 'start';
@@ -1219,10 +1229,11 @@ function kresliVyber() {
     const z = postup(k, stupen);
     const stav = z.zvladnute ? '<span class="tstav hotovo">✓ zvládnuté</span>'
                : z.pokusy    ? `<span class="tstav">séria ${Math.min(z.seria, POSTUP)} / ${POSTUP}</span>` : '';
-    return `<button class="tcard" data-typ="${k}">
+    const zad = ZADANE && ZADANE.typ === k && ZADANE.stupen === stupen;
+    return `<button class="tcard${zad ? ' zadane' : ''}" data-typ="${k}">
       <span class="ticon">${m.figury.map(f => `<img src="img/Pieces/${f}.svg" alt="">`).join('')}</span>
       <span class="tbody"><span class="tname">${m.nazov}</span><br>
-        <span class="tdesc">${m.popis} · najkratší mat: ${od}–${po} ${pl(po, 'ťah', 'ťahy', 'ťahov')}</span></span>
+        <span class="tdesc">${m.popis} · najkratší mat: ${od}–${po} ${pl(po, 'ťah', 'ťahy', 'ťahov')}</span>${zad ? '<br><span class="tzad">📌 zadanie od trénera</span>' : ''}</span>
       ${stav}
     </button>`;
   }).join('');

@@ -43,6 +43,8 @@
   .types{display:grid;gap:10px}
   .tcard{display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--card);
          border-radius:14px;padding:14px 16px;text-align:left;color:var(--ink);transition:border-color .15s, transform .05s}
+  .tcard.zadane{border-color:#d97706;box-shadow:0 0 0 3px #fde68a}
+  .tzad{display:inline-block;margin-top:3px;font-size:12px;font-weight:bold;color:#b45309}
   .tcard:hover{border-color:var(--accent2)}
   .tcard:active{transform:scale(.99)}
   .tcard:disabled{opacity:.6;cursor:wait}
@@ -5580,7 +5582,7 @@ const VZORY = [
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['zakladne-koncovky.html'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['zakladne-koncovky.html'] = '2026-12-01b';
 
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
@@ -5821,6 +5823,15 @@ function zlyhaloNacitanie(h) {
    Výber stupňa a koncovky
    ========================================================= */
 let stupen = 0;
+// Zadanie od trénera: zo stránky Moje zadania sa sem príde s ?k=kpk&st=2
+// (pri koncovke s pevnými úlohami st = číslo úlohy). Vyberie sa ten stupeň,
+// resp. otvorí zoznam úloh, a karta sa zvýrazní (hrať sa začne až klikom).
+const ZADANE = (() => {
+  const q = new URLSearchParams(location.search);
+  const k = q.get('k'), st = Number(q.get('st'));
+  return (k && st >= 1) ? { k, st } : null;
+})();
+const tZad = '<br><span class="tzad">📌 zadanie od trénera</span>';
 
 function show(name) {
   $('scr-start').hidden = name !== 'start';
@@ -5852,9 +5863,10 @@ function kresliVyber() {
       stav = hotove === m.pevneUlohy.length ? '<span class="tstav hotovo">✓ všetky úlohy</span>'
            : hral ? `<span class="tstav">úlohy ${hotove} / ${m.pevneUlohy.length}</span>` : '<span class="tstav">pevné úlohy</span>';
     }
-    return `<button class="tcard" data-koncovka="${k}">
+    const zad = ZADANE && ZADANE.k === k && (m.pevneUlohy || ZADANE.st - 1 === stupen);
+    return `<button class="tcard${zad ? ' zadane' : ''}" data-koncovka="${k}">
       <span class="ticon">${m.ikony.map(f => `<img src="img/Pieces/${f}.svg" alt="">`).join('')}</span>
-      <span class="tbody"><span class="tname">${m.nazov}</span><br><span class="tdesc">${m.popis}</span></span>
+      <span class="tbody"><span class="tname">${m.nazov}</span><br><span class="tdesc">${m.popis}</span>${zad ? tZad : ''}</span>
       ${stav}
     </button>`;
   }).join('');
@@ -5912,9 +5924,10 @@ function otvorUlohy(k) {
       const z = postup(k, u.cislo - 1);
       const stav = z.zvladnute ? '<span class="tstav hotovo">✓ zvládnutá</span>'
                  : z.pokusy    ? `<span class="tstav">séria ${Math.min(z.seria, POSTUP)} / ${POSTUP}</span>` : '';
-      return `<button class="tcard ucard" data-uloha="${u.cislo}">
+      const zad = ZADANE && ZADANE.k === k && ZADANE.st === u.cislo;
+      return `<button class="tcard ucard${zad ? ' zadane' : ''}" data-uloha="${u.cislo}">
         <span class="ucislo">${u.cislo}</span>
-        <span class="tbody"><span class="tname">${u.nazov}</span><br><span class="tdesc"><span class="typ ${u.typ}">${u.typ === 'vyhra' ? 'vyhraj' : 'udrž remízu'}</span>${u.popis}</span></span>
+        <span class="tbody"><span class="tname">${u.nazov}</span><br><span class="tdesc"><span class="typ ${u.typ}">${u.typ === 'vyhra' ? 'vyhraj' : 'udrž remízu'}</span>${u.popis}</span>${zad ? tZad : ''}</span>
         ${stav}
       </button>`;
     }).join('') + '</div>' +
@@ -7161,6 +7174,11 @@ async function init() {
   }
   // Postup zo skúšobnej verzie (z 29. 11. 2026) sa držal v prehliadači – už netreba.
   try { localStorage.removeItem('koncovky-postup-' + (sessionStorage.getItem('user_id') || 'neznamy')); } catch (e) {}
+  // Zadanie od trénera: stupeň, resp. zoznam úloh koncovky s pevnými úlohami
+  if (ZADANE && KONCOVKY[ZADANE.k]) {
+    if (KONCOVKY[ZADANE.k].pevneUlohy) otvoreneUlohy = ZADANE.k;
+    else if (ZADANE.st <= STUPNE.length) stupen = ZADANE.st - 1;
+  }
   kresliVyber();
   kresliVzory();
   // Menšie riešenia sa vypýtajú hneď (po jednom), aby prvá pozícia nečakala.

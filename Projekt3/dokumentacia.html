@@ -303,7 +303,7 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
       <li>„vyriešiť 10 vežových koncoviek",</li>
       <li>„Farba poľa · šprint 60 s: 5× aspoň 20 bodov".</li>
     </ul>
-    <p>Postup vidíš priebežne a tlačidlo <strong>Trénovať →</strong> ťa pustí rovno do správneho tréningu. Pri zadaní z vizualizácie otvorí správny šprint a hore uvidíš pás so zadaním.</p>
+    <p>Postup vidíš priebežne a tlačidlo <strong>Trénovať →</strong> ťa pustí rovno do správneho tréningu. Pri zadaní z vizualizácie otvorí správny šprint a hore uvidíš pás so zadaním. Pri matovaní a základných koncovkách vyberie zadaný stupeň (úlohu) a kartu označí nápisom <em>zadanie od trénera</em>; pri knihe otvorí obsah knihy alebo záverečný test.</p>
     <ul>
       <li>Pri zadaní na <strong>počet úloh</strong> sa rátajú len úlohy vyriešené <strong>na prvý pokus</strong> od momentu zadania.</li>
       <li>Pri zadaní z <strong>vizualizácie</strong> sa ráta len šprint rovnakého typu a dĺžky s aspoň predpísaným počtom bodov, odohraný po zadaní. Po každom šprinte sa dozvieš, či sa započítal.</li>
@@ -403,8 +403,8 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
     <h2>Zadávanie úloh</h2>
     <p>Všetky zadania sa vytvárajú na jednom mieste — <strong>Tréner → Zadávanie úloh</strong>. Postupuješ v troch krokoch:</p>
     <ol>
-      <li><strong>Čo trénovať</strong> — oblasť (zručnosti, taktika, stratégia, koncovka, vizualizácia) a podrobnosť: zručnosť, motív taktiky, typ koncovky alebo typ úloh a dĺžku šprintu.</li>
-      <li><strong>Komu</strong> — zaškrtneš hráčov. Pri každom vidíš, ako je na tom teraz (ELO, pri vizualizácii najlepší šprint za 30 dní) a či už má z tejto oblasti otvorené zadanie. Tlačidlo <em>Označiť tých, čo majú menej ako…</em> označí naraz všetkých pod zvolenou hranicou.</li>
+      <li><strong>Čo trénovať</strong> — oblasť (zručnosti, taktika, stratégia, koncovka, vizualizácia, matovanie, základné koncovky, knihy) a podrobnosť: zručnosť, motív taktiky, typ koncovky, typ úloh a dĺžku šprintu, mat alebo koncovku a stupne, knihu a kapitoly.</li>
+      <li><strong>Komu</strong> — zaškrtneš hráčov. Pri každom vidíš, ako je na tom teraz (ELO, pri vizualizácii najlepší šprint za 30 dní, pri matovaní a koncovkách stav v každom stupni, pri knihe hotové kapitoly a najlepší test) a či už má z tejto oblasti otvorené zadanie. Tlačidlo <em>Označiť tých, čo majú menej ako…</em> označí naraz všetkých pod zvolenou hranicou; pri matovaní, koncovkách a knihách <em>Označiť tých, čo to ešte nemajú splnené</em>.</li>
       <li><strong>Cieľ a termín</strong> — stránka ponúkne len ciele, ktoré pre danú oblasť dávajú zmysel, a jednou vetou zhrnie, čo musí hráč urobiť.</li>
     </ol>
     <table>
@@ -412,6 +412,8 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
       <tr><td><strong>Zručnosti, taktika, stratégia, koncovka</strong></td><td><strong>Počet úloh</strong> („vyriešiť 20 úloh z vidličiek") alebo <strong>cieľové ELO</strong> („dosiahnuť 1400 v taktike").</td><td>Pri počte len úlohy vyriešené na prvý pokus od zadania.</td></tr>
       <tr><td><strong>Motív taktiky, typ koncovky</strong></td><td>Len <strong>počet úloh</strong> („vyriešiť 10 vežových koncoviek") — vlastné ELO nemajú.</td><td>Len úlohy s daným motívom alebo koncovky daného typu, vyriešené na prvý pokus od zadania.</td></tr>
       <tr><td><strong>Vizualizácia</strong></td><td>Typ úloh, šprint 60 alebo 120 s, <strong>koľkokrát</strong> a <strong>aspoň koľko bodov</strong> („Farba poľa · šprint 60 s: 5× aspoň 20 bodov").</td><td>Len šprinty daného typu a dĺžky s aspoň toľkými bodmi, odohrané po zadaní.</td></tr>
+      <tr><td><strong>Matovanie, základné koncovky</strong></td><td>Mat alebo koncovku a jeden či viac stupňov (pri veži a pešiakovi proti veži úloh): <strong>zvládnuť</strong> („zvládni 2. stupeň matu vežou") alebo <strong>úspešne vyriešiť N-krát</strong> („úlohu 7 vyrieš 5-krát"). Každý stupeň je samostatné zadanie.</td><td>Zvládnutie: 3 úspešné pozície za sebou — stupeň zvládnutý skôr sa ráta hneď. N-krát: úspešné pozície odohrané po zadaní.</td></tr>
+      <tr><td><strong>Knihy</strong></td><td><strong>Kapitoly</strong> od–po („prejdi kapitoly 1–3") alebo <strong>záverečný test</strong> aspoň na toľko bodov.</td><td>Kapitoly: všetky úlohy v nich vyriešené (aj skôr). Test: najlepší pokus.</td></tr>
     </table>
     <p>Slabinová mapa, Mapa koncoviek a Prehľad vizualizácie majú pri označených hráčoch tlačidlo <strong>Zadať úlohu označeným →</strong>. Otvorí Zadávanie úloh s týmito hráčmi a s tým, čo si mal v mape vybraté — doplníš cieľ a termín.</p>
     <p>Opakovanie tej istej pozície zadanie na počet úloh nesplní. Plnenie všetkých zadaní vidíš v záložke <strong>Prehľad zadaní</strong>; pri vizualizácii napríklad <code>3 / 5 šprintov</code>. Tam môžeš zadanie aj uzavrieť alebo zmazať.</p>
@@ -582,7 +584,7 @@ td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['dokumentacia.html'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['dokumentacia.html'] = '2026-12-01b';
 
 // Prepínanie sekcií. Zvolená sa uloží do adresy, aby sa dal poslať odkaz
 // priamo na časť dokumentácie — napríklad hráčovi na „Čo hľadám".
