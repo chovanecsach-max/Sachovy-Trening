@@ -19,7 +19,7 @@
 //  ak je na stránke načítaný; inak zo zoznamu nižšie.
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['zadania-druhy.js'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['zadania-druhy.js'] = '2026-12-01c';
 
 const ZadaniaDruhy = (function () {
   'use strict';
@@ -44,7 +44,8 @@ const ZadaniaDruhy = (function () {
     'konc-krkp':   { oblast: 'koncovky',  kluc: 'krkp',    nazov: 'Veža proti pešiakovi' },
     'konc-kqkr':   { oblast: 'koncovky',  kluc: 'kqkr',    nazov: 'Dáma proti veži' },
     // pevné úlohy: namiesto stupňov čísla úloh
-    'konc-krpkr':  { oblast: 'koncovky',  kluc: 'krpkr',   nazov: 'Veža a pešiak proti veži', ulohy: 10 }
+    'konc-krpkr':  { oblast: 'koncovky',  kluc: 'krpkr',   nazov: 'Veža a pešiak proti veži', ulohy: 10 },
+    'konc-kbpkb':  { oblast: 'koncovky',  kluc: 'kbpkb',   nazov: 'Strelec a pešiak proti strelcovi', ulohy: 10 }
   };
   const SERIA = 3;     // koľko úspešných za sebou treba na zvládnutie (technika_seria_na_zvladnutie)
 
