@@ -274,9 +274,13 @@ var KARTA = [
   ['Kontrola', 'Čo je na mojom ťahu zlé?']
 ];
 var GLYF = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-var HRANICA = 24;
+var HRANICA = (nav.test && nav.test.hranica) || 24;
 var KAP = ['', 'Najprv súper a bezpečnosť', 'Kto stojí lepšie', 'Slabý kráľ súpera', 'Slabý pešiak súpera', 'Slabé pole – domov pre jazdca',
   'Súperova zlá figúra', 'Vlastný voľný pešiak', 'Zlepši najhoršiu figúru', 'Veže na otvorené stĺpce a 7. rad', 'Výhodná výmena', 'Vlastné slabiny a ťah s cieľom'];
+// názvy kapitol, hranica a odznak prichádzajú z js/knihy.js (podľa dielu); hodnoty vyššie sú len záloha
+if (nav.kapitoly){ KAP=['']; nav.kapitoly.forEach(function(k){ KAP[k.cislo]=k.nazov; }); }
+var ODZNAK = (nav.test && nav.test.odznak) || 'Stratég 1';
+var ODZNAK_TEXT = (nav.test && nav.test.text) || 'Zvládol si prvé mikroplány. Môžeš pokračovať do 2. dielu.';
 var SKUP = {A:'A – jeden ťah', B:'B – cieľ a ťah', C:'C – výber z dvoch ťahov a ťah'};
 
 var stav = { obr:'uvod', hra:0, krok:0, ply:0, chyby:0, chybyKrok:0, pomocka:false, vyber:null, fen:'', posledny:null, zamok:false, hviezdy:{}, body:{} };
@@ -807,11 +811,11 @@ function koniecTestu(){
   var uzMa = ulozisko.predosle().some(function(x){ return x.body>=HRANICA; });
   if (ok){
     var od=el('div','odznak'); var zn=el('span','znacka'); zn.innerHTML='<i></i><i></i><i></i>'; od.appendChild(zn);
-    var tx=el('div'); tx.appendChild(el('b', null, 'Odznak Stratég 1')); var pp=el('p', null, 'Zvládol si prvé mikroplány. Môžeš pokračovať do 2. dielu.'); pp.style.margin='2px 0 0'; tx.appendChild(pp);
+    var tx=el('div'); tx.appendChild(el('b', null, 'Odznak '+ODZNAK)); var pp=el('p', null, ODZNAK_TEXT); pp.style.margin='2px 0 0'; tx.appendChild(pp);
     od.appendChild(tx); d.appendChild(od);
   } else if (uzMa){
     var od2=el('div','odznak'); var zn2=el('span','znacka'); zn2.innerHTML='<i></i><i></i><i></i>'; od2.appendChild(zn2);
-    var tx2=el('div'); tx2.appendChild(el('b', null, 'Odznak Stratég 1')); var pp2=el('p', null, 'Ten už máš z predošlého pokusu.'); pp2.style.margin='2px 0 0'; tx2.appendChild(pp2);
+    var tx2=el('div'); tx2.appendChild(el('b', null, 'Odznak '+ODZNAK)); var pp2=el('p', null, 'Ten už máš z predošlého pokusu.'); pp2.style.margin='2px 0 0'; tx2.appendChild(pp2);
     od2.appendChild(tx2); d.appendChild(od2);
   } else {
     d.appendChild(el('p', null, 'Na úspech potrebuješ '+HRANICA+' bodov. Chýba ti ešte '+(HRANICA-s)+'. Zopakuj kapitoly, ktoré sú nižšie označené, a skús test znova.'));
@@ -863,7 +867,7 @@ uvod();
 <script src="js/knihy.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['kniha-test.html'] = '2026-10-31';
+(window.VERZIE = window.VERZIE || {})['kniha-test.html'] = '2026-12-01';
 // Prihlásenie, prístup, načítanie obsahu a postupu — pozri js/knihy.js.
 // Pri otvorení zo súboru (file://) sa prihlásenie preskočí.
 Knihy.spustiStranku('test');
