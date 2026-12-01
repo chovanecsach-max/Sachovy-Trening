@@ -3798,7 +3798,19 @@ const KbpkbUlohy = (function (E) {
       popis: 'Čierny strelec opustil dlhú uhlopriečku. Kráľ ide na a7, strelec zatarasí pole a6 a potom obsadí b7.' },
     { cislo: 6, nazov: 'Centuriniho pozícia', diagram: '6-11', typ: 'vyhra',
       fen: '2KB4/1P6/2k5/8/8/8/7b/8 w - - 0 1',
-      popis: 'Strelec striedavo hrozí cez a7 na b8 a na c7. Čierny kráľ nestihne strážiť obe polia naraz.' }
+      popis: 'Strelec striedavo hrozí cez a7 na b8 a na c7. Čierny kráľ nestihne strážiť obe polia naraz.' },
+    { cislo: 7, nazov: 'Kráľ za kráľom – dlhá cesta', diagram: '6-6', typ: 'remiza',
+      fen: '3b4/8/8/3K1k2/1P6/2B5/8/8 b - - 0 1',
+      popis: 'Capablanca – Janowski 1916: kráľ je ďaleko, ale za bieleho kráľa ešte dobehne. Každý jeho krok je jediný ťah.' },
+    { cislo: 8, nazov: 'Kráľ obrancu nestihne', diagram: '6-8', typ: 'vyhra',
+      fen: '3b4/8/6k1/8/2K5/1P6/3B4/8 w - - 0 1',
+      popis: 'Pešiak hneď dopredu, kráľ zatarasí čiernemu kráľovi cestu a ide k pešiakovi, strelec podporí jeho postup.' },
+    { cislo: 9, nazov: 'Strelec zastaví pešiaka', diagram: '6-12', typ: 'remiza',
+      fen: '8/1B6/8/K5k1/1P6/8/8/3b4 b - - 0 1',
+      popis: 'Strelec sa hneď postaví na uhlopriečku e2–a6 a stráži pole b5. Kráľ medzitým príde pred pešiaka.' },
+    { cislo: 10, nazov: 'Obranca je ďaleko', diagram: '6-4', typ: 'vyhra',
+      fen: '8/8/bk6/8/5K2/5BP1/8/8 w - - 0 1',
+      popis: 'Pešiak beží hneď dopredu a kráľ mu kryje cestu. Krátka uhlopriečka h7–g8 čiernemu strelcovi nestačí.' }
   ];
   function zFen(fen) {
     const p = { wk: -1, wb: -1, bk: -1, bb: -1, p: -1, nova: null };
@@ -3905,7 +3917,7 @@ const KbpkbUlohy = (function (E) {
   // Najviac toľkoto ťahov hráča v úlohe na remízu
   const STROP_REMIZA = 20;
   // Úloha na remízu sa uzná po toľkých rozhodujúcich miestach (podľa čísla úlohy, index = číslo − 1)
-  const STROP_SKUSOK = [5, 5, 5, 5, 5, 5];
+  const STROP_SKUSOK = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
 
   return { kluc: kluc, limit: limit, ULOHY: ULOHY, zFen: zFen, uloha: uloha, vyhravajuce: vyhravajuce, remizove: remizove,
            obrana: obrana, utok: utok, BEZ_SKUSKY: BEZ_SKUSKY, STROP_REMIZA: STROP_REMIZA, STROP_SKUSOK: STROP_SKUSOK };
@@ -5302,7 +5314,7 @@ const PravidlaKbpkb = (function (E, U, P) {
 
   return {
     kluc: 'kbpkb', nazov: 'Strelec a pešiak proti strelcovi',
-    popis: 'strelce rovnakej farby, pozície z teórie: prerušenie uhlopriečky, kráľ za kráľom, krátka uhlopriečka, vzájomný zugzwang, Centuriniho pozícia',
+    popis: 'strelce rovnakej farby, pozície z teórie: prerušenie uhlopriečky, kráľ za kráľom, krátka uhlopriečka, vzájomný zugzwang, Centuriniho pozícia, strelec zastaví pešiaka, obranca je ďaleko',
     ikony: ['wK', 'wB', 'wP', 'bK', 'bB'], tema: 'konc-kbpkb', pgnNazov: 'S+P proti S',
     // Riešenia sú len po kúskoch v databáze (aj to, čo nastane po zmene materiálu),
     // celú tabuľku netreba.
@@ -6423,13 +6435,134 @@ const VZORY = [
       'Biely strelec striedavo hrozí jedno aj druhé a kráľa naháňa.',
       'Napadnutím čierneho strelca (Sf6) získa tempo a cez d4 príde na a7.'
     ]
+  },
+  {
+    id: 'kbpkb-7', koncovka: 'kbpkb', uloha: 7, typ: 'remiza', nazov: 'Kráľ za kráľom – dlhá cesta',
+    fen: '3b4/8/8/3K1k2/1P6/2B5/8/8 b - - 0 1', uvodZnac: ['c4', 'd3'],
+    uvod: 'Dvoreckij, diagram 6-6 (Capablanca – Janowski, New York 1916). Janowski v tejto pozícii vzdal – a zbytočne, ako ukázal Averbach. Biely kráľ pôjde na c6 a b7, strelec preruší uhlopriečku a pešiak pôjde dopredu. Čierny kráľ sa pred pešiaka nedostane, ale za bieleho kráľa (na c4 alebo d3) ešte dobehne.',
+    tahy: [
+      ['Kf4', 'Jediný ťah, ktorý drží remízu. Kráľ beží k c4 po najkratšej ceste. (Na 1… Kg4? 2. Kc6 išiel kráľ o krok nesprávnym smerom a za bieleho kráľa sa už nedostane – biely vyhrá.)', { zle: ['g4'] }],
+      ['Sd4', 'Biely strelec zastaví čierneho kráľa na ceste cez e3.'],
+      ['Kf3', 'Jediný ťah, ktorý drží remízu. Kráľ obchádza cez f3 a e2.'],
+      ['b5', 'Pešiak postúpil.'],
+      ['Ke2', 'Jediný ťah, ktorý drží remízu.'],
+      ['Kc6', 'Biely kráľ ide k pešiakovi.'],
+      ['Kd3', 'Jediný ťah, ktorý drží remízu. Kráľ je za bielym kráľom a smeruje na c4.', { znac: ['c4'] }],
+      ['Sb6', 'Biely strelec ide vytlačiť čierneho strelca z uhlopriečky d8–a5.'],
+      ['Sg5', 'Strelec ostáva na uhlopriečke d8–h4 (drží aj Sf6, Sh4).'],
+      ['Sc7', 'Biely strelec ho z uhlopriečky d8–h4 vytlačí.'],
+      ['Se3', 'Jediný ťah, ktorý drží remízu. Strelec prejde na uhlopriečku a7–g1 a stráži pole b6.'],
+      ['Kd5', 'Najnebezpečnejší pokus: biely kráľ zatarasí čiernemu kráľovi pole c4.'],
+      ['Sd2', 'Jediný ťah, ktorý drží remízu. Strelec ide na uhlopriečku e1–a5.'],
+      ['Kc6', 'Biely kráľ sa vracia k pešiakovi.'],
+      ['Se3', 'Jediný ťah, ktorý drží remízu. Strelec sa vrátil a čierny kráľ je pripravený na c4 – remíza.']
+    ],
+    zaver: 'Aj keď je kráľ ďaleko, beží za bieleho kráľa po najkratšej ceste. Každý stratený ťah znamená prehru.',
+    zaklad: [
+      'Kráľ sa pred pešiaka nedostane, preto ide oblúkom „za bieleho kráľa“ – na c4 alebo d3.',
+      'Každý krok kráľa je jediný ťah – kráľ ide vždy po najkratšej ceste (f4–f3–e2–d3).',
+      'Strelec stráži pole pred pešiakom a v pravej chvíli sa vracia na uhlopriečku a7–g1 (Se3).'
+    ]
+  },
+  {
+    id: 'kbpkb-8', koncovka: 'kbpkb', uloha: 8, typ: 'vyhra', nazov: 'Kráľ obrancu nestihne',
+    fen: '3b4/8/6k1/8/2K5/1P6/3B4/8 w - - 0 1', bezKonca: true,
+    uvod: 'Dvoreckij, diagram 6-8 (analýza ku Capablanca – Janowski). Keby Capablanca hral presnejšie, vznikla by táto pozícia so strelcom na d2. Čierny kráľ sa teraz za bieleho kráľa nedostane – rozhoduje rýchlosť.',
+    tahy: [
+      ['b4', 'Jediný ťah, ktorý vyhráva. Pešiak hneď postúpi.'],
+      ['Kf5', 'Čierny kráľ sa ponáhľa za bieleho kráľa.'],
+      ['Kd5', 'Jediný ťah, ktorý vyhráva. Kráľ zatarasí čiernemu kráľovi cestu cez stred. (Na 2. Kc5? prejde čierny kráľ cez e4 za bieleho kráľa – remíza.)', { zle: ['c5'] }],
+      ['Kg4', 'Čierny kráľ musí obchádzať.'],
+      ['b5', 'Pešiak ide ďalej.'],
+      ['Kf3', 'Kráľ obchádza cez f3.'],
+      ['Kc6', 'Jediný ťah, ktorý vyhráva. Kráľ ide k pešiakovi.'],
+      ['Ke4', 'Čierny kráľ sa blíži.'],
+      ['Kb7', 'Kráľ ide k a6 (vyhráva aj 5. Se1).'],
+      ['Kd3', 'Čierny kráľ napadol strelca.'],
+      ['Se1', 'Jediný ťah, ktorý vyhráva. Strelec ustúpi pred kráľom.'],
+      ['Kc4', 'Čierny kráľ ide na b3.'],
+      ['Ka6', 'Jediný ťah, ktorý vyhráva. Kráľ podporí pešiaka.'],
+      ['Kb3', 'Kráľ chce zahnať strelca z uhlopriečky e1–a5.'],
+      ['Sa5', 'Jediný ťah, ktorý vyhráva. Strelec kryje pole b6. Výmenu čierny prijať nemôže – kráľ s pešiakom by vyhral.', { znac: ['b6'] }],
+      ['Sg5', 'Čierny strelec čaká.'],
+      ['b6', 'Jediný ťah, ktorý vyhráva. Pešiak pôjde na b7 a kráľ ho podporí – biely vyhrá.']
+    ],
+    zaver: 'Keď kráľ obrancu nestihne prísť za tvojho kráľa, rozhoduje rýchlosť: pešiak dopredu, kráľ k pešiakovi a strelec podporí ďalší postup.',
+    zaklad: [
+      'Pešiak hneď postúpi (b4).',
+      'Kráľ zatarasí čiernemu kráľovi cestu (Kd5) a ide k pešiakovi cez c6 na b7 a a6.',
+      'Strelec ustúpi tak, aby ho čierny kráľ nenapadol (Se1), a potom z a5 podporí postup pešiaka.',
+      'Pešiak postúpi na b6.'
+    ]
+  },
+  {
+    id: 'kbpkb-9', koncovka: 'kbpkb', uloha: 9, typ: 'remiza', nazov: 'Strelec zastaví pešiaka',
+    fen: '8/1B6/8/K5k1/1P6/8/8/3b4 b - - 0 1', uvodZnac: ['b5'],
+    uvod: 'Dvoreckij, diagram 6-12 (Zviagincev – Černin, Portorož 1997). Biely vyhrá, ak postúpi pešiakom na b6 a kráľom prenikne na a7. Čierny sa mohol ubrániť.',
+    tahy: [
+      ['Se2', 'Jediný ťah, ktorý drží remízu. Strelec sa hneď postaví na uhlopriečku e2–a6 a stráži b5. (Na 1… Kf6?, ako hral Černin, prišlo 2. b5 Ke7 3. b6 Se2 4. Sc6 Kd6 5. Sb5 – biely kráľ pôjde na a7 a pešiak sa premení.)', { zle: ['f6'], znac: ['b5'] }],
+      ['Sc6', 'Biely strelec podporí postup b5.'],
+      ['Kf6', 'Kráľ ide k pešiakovi (drží aj Kf4, Sc4, Sd3).'],
+      ['Kb6', 'Biely kráľ ide na a7.'],
+      ['Ke7', 'Čierny kráľ sa blíži k pešiakovi.'],
+      ['Ka7', 'Biely kráľ je pri pešiakovi.'],
+      ['Kd6', 'Kráľ ide pred pešiaka.'],
+      ['Sa4', 'Biely strelec ešte hľadá cestu.'],
+      ['Kc7', 'Kráľ stojí pred pešiakom a strelec stráži b5 – remíza.']
+    ],
+    zaver: 'Ak sa pešiak ešte nedostal ďaleko, strelec mu zatarasí postup a kráľ príde pred neho.',
+    zaklad: [
+      'Strelec sa hneď postaví na uhlopriečku e2–a6 a stráži pole b5 – pešiak nemôže postúpiť.',
+      'Kráľ medzitým ide k pešiakovi (f6–e7–d6–c7).',
+      'Kým strelec stráži b5 a kráľ stojí pred pešiakom, biely nemá ako pokročiť.'
+    ]
+  },
+  {
+    id: 'kbpkb-10', koncovka: 'kbpkb', uloha: 10, typ: 'vyhra', nazov: 'Obranca je ďaleko',
+    fen: '8/8/bk6/8/5K2/5BP1/8/8 w - - 0 1',
+    uvod: 'Dvoreckij, diagram 6-4 (Čarušin – Rozenholc, korešpondenčne 1986) po výmene pešiakov. Čierny kráľ je ďaleko od pešiaka g. Pole premeny g8 stráži čierny strelec z dlhej uhlopriečky a2–g8 alebo z krátkej uhlopriečky h7–g8.',
+    tahy: [
+      ['g4', 'Jediný ťah, ktorý vyhráva. Pešiak beží hneď dopredu. (Na 1. Kg5? sa čierny kráľ stihne vrátiť: 1… Kc5 – remíza.)', { zle: ['g5'] }],
+      ['Kc5', 'Čierny kráľ sa ponáhľa k pešiakovi.'],
+      ['g5', 'Pešiak ide ďalej (vyhráva aj 2. Ke5).'],
+      ['Kd6', 'Kráľ sa blíži.'],
+      ['g6', 'Jediný ťah, ktorý vyhráva.'],
+      ['Ke6', 'Kráľ chce na f6.'],
+      ['Kg5', 'Jediný ťah, ktorý vyhráva. Kráľ nepustí čierneho kráľa na f6.'],
+      ['Sc4', 'Strelec stráži g8 z uhlopriečky a2–g8.'],
+      ['g7', 'Pešiak je na 7. rade.'],
+      ['Kf7', 'Kráľ sa blíži k pešiakovi.'],
+      ['Kh6', 'Jediný ťah, ktorý vyhráva. Kráľ ide na h8.'],
+      ['Kf6', 'Čierny kráľ čaká.'],
+      ['Kh7', 'Kráľ ide ďalej k rohu.'],
+      ['Kg5', 'Čierny kráľ ide na h6.'],
+      ['Kh8', 'Kráľ stojí v rohu a stráži pole h7.', { znac: ['h7'] }],
+      ['Kh6', 'Čierny kráľ kryje pole h7.'],
+      ['Se4', 'Strelec mieri cez h7 na g8.'],
+      ['Sb3', 'Čierny strelec stráži g8 z dlhej uhlopriečky.'],
+      ['Sh7', 'Strelec ide na g8.'],
+      ['Sa2', 'Čierny strelec čaká na uhlopriečke a2–g8.'],
+      ['Sg8', 'Strelec je na uhlopriečke a2–g8. Ďalším ťahom ustúpi na f7 a čierneho strelca od poľa g8 odreže.'],
+      ['Sb1', 'Strelec ide na uhlopriečku b1–h7, aby mohol strážiť g8 z krátkej uhlopriečky h7–g8.'],
+      ['Sf7', 'Strelec uvoľnil pole g8 a prerušil uhlopriečku a2–g8. Hrozí premena.', { znac: ['g8'] }],
+      ['Sh7', 'Posledný pokus: strelec stráži g8 z krátkej uhlopriečky h7–g8 a kryje ho kráľ.'],
+      ['Sh5', 'Zugzwang: strelec sa z h7 pohnúť nesmie (pešiak by sa premenil) a čierny kráľ musí ustúpiť – pole g6 stráži biely strelec.'],
+      ['Kg5', 'Kráľ ustúpil a strelec na h7 ostal bez ochrany…'],
+      ['Kxh7', '…a biely kráľ ho zoberie. Pešiak sa premení – biely vyhrá.']
+    ],
+    zaver: 'Keď je kráľ obrancu ďaleko, pešiak beží hneď a kráľ mu kryje cestu. Krátka uhlopriečka pri rohu (h7–g8) obrancovi nestačí.',
+    zaklad: [
+      'Pešiak beží hneď dopredu, kým sa čierny kráľ nevráti (g4, g5, g6).',
+      'Kráľ ho sprevádza a zatarasí čiernemu kráľovi cestu (Kg5, Kh6).',
+      'Kráľ ide na h8 a strelec cez h7 a g8 príde na f7 – preruší uhlopriečku a2–g8. Krátka uhlopriečka h7–g8 čiernemu strelcovi nestačí.'
+    ]
   }
 ];
 </script>
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['zakladne-koncovky.html'] = '2026-12-01c';
+(window.VERZIE = window.VERZIE || {})['zakladne-koncovky.html'] = '2026-12-01d';
 
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
