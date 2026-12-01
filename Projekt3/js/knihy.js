@@ -40,7 +40,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-11-03c';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-01';
 
 const Knihy = (function () {
   'use strict';
@@ -73,7 +73,8 @@ const Knihy = (function () {
       ],
       ulohVKapitole: 5,
       // cislo = číslo „kapitoly“ testu v obsahu (úlohy 12.1 – 12.30)
-      test: { nazov: 'Test zo stratégie 1', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 1' }
+      test: { nazov: 'Test zo stratégie 1', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 1',
+              text: 'Zvládol si prvé mikroplány. Môžeš pokračovať do 2. dielu.' }
     },
     // 2. diel: 11 kapitol a záverečný test.
     //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-2' (nie spoločným 'knihy'),
@@ -100,7 +101,8 @@ const Knihy = (function () {
         { cislo: 11, nazov: 'Priestor a premena výhody',        subor: 'k11.js' }
       ],
       ulohVKapitole: 5,
-      test: { nazov: 'Test zo stratégie 2', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 2' }
+      test: { nazov: 'Test zo stratégie 2', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 2',
+              text: 'Zvládol si mikroplány 2. dielu.' }
     }
   };
   const PRVA = Object.keys(KNIHY)[0];
@@ -516,6 +518,11 @@ const Knihy = (function () {
     }
 
     const nav = { obsah: obsahUrl, vsetko: o.vsetko };
+    // test: hranica, odznak a názvy kapitol daného dielu (stránka testu ich ukáže vo výsledku)
+    if (typ === 'test') {
+      nav.test = { hranica: b.test.hranica, odznak: b.test.odznak, text: b.test.text };
+      nav.kapitoly = b.kapitoly.map(k => ({ cislo: k.cislo, nazov: k.nazov }));
+    }
     if (typ !== 'test') {
       nav.dalsia = (i + 1 < b.kapitoly.length)
         ? { text: 'Ďalšia kapitola', url: adresaKapitoly(kniha, b.kapitoly[i + 1].cislo),
