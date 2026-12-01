@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nahrávanie riešení koncoviek</title>
+<style>
+[hidden] { display: none !important; }
+body { font-family: Arial, sans-serif; background: #f4f4f6; margin: 0; padding: 12px; color: #111827; }
+.app { max-width: 760px; margin: 0 auto; background: white; border-radius: 14px;
+       box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 20px; }
+h1 { margin: 0 0 6px 0; text-align: center; font-size: 24px; }
+.subtitle { text-align: center; color: #475569; margin: 0 0 18px 0; font-size: 14px; line-height: 1.45; }
+h3 { margin: 18px 0 8px; font-size: 16px; color: #1e3a5f; }
+.card { border: 1px solid #d1d5db; border-radius: 12px; padding: 14px; margin-bottom: 14px; background: #f8fafc; }
+button { padding: 10px 16px; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-family: inherit; }
+button:disabled { opacity: .5; cursor: default; }
+.primary { background: #1e3a5f; color: white; }
+.secondary { background: #e5e7eb; color: #111827; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { background: #1e3a5f; color: white; padding: 7px 6px; font-size: 12px; text-align: left; }
+td { padding: 7px 6px; border-bottom: 1px solid #e5e7eb; font-variant-numeric: tabular-nums; }
+.ok { color: #166534; font-weight: bold; }
+.zle { color: #b91c1c; font-weight: bold; }
+.slabo { color: #64748b; font-size: 12px; }
+.status { margin: 12px 0; padding: 10px; border-radius: 10px; border: 1px solid #d1d5db; background: #f8fafc; color: #334155; font-size: 14px; }
+.status.error { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+.status.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.bar { height: 10px; background: #e5e7eb; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+.bar div { height: 100%; width: 0; background: #1e3a5f; transition: width .2s; }
+input[type=file] { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🧩 Nahrávanie riešení koncoviek</h1>
+  <p class="subtitle">Koncovka <b>veža a pešiak proti veži</b> má riešenia po kúskoch – sú priveľké na SQL editor.
+    Tu vyberieš súbory <b>krpkr-….dat</b> (dostaneš ich od Clauda), klikneš na Nahrať a stránka ich uloží do databázy.
+    Nahrávať môže len admin. Nahrať ten istý súbor znova nevadí – kúsky sa len prepíšu.</p>
+
+  <div class="status" id="status" hidden></div>
+
+  <h3>V databáze</h3>
+  <div class="card" id="stav">Načítavam…</div>
+
+  <h3>Nahrať súbory</h3>
+  <div class="card">
+    <input type="file" id="subory" accept=".dat" multiple>
+    <div id="zoznam"></div>
+    <div class="row">
+      <button class="primary" id="nahraj" disabled>Nahrať</button>
+      <button class="secondary" id="domov">← Úvod</button>
+    </div>
+    <div class="bar" id="bar" hidden><div id="barFill"></div></div>
+    <p class="slabo" id="priebeh"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script src="js/player.js"></script>
+<script>
+// ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
+(window.VERZIE = window.VERZIE || {})['koncovky-nahravanie.html'] = '2026-12-01';
+
+const $ = id => document.getElementById(id);
+const KLUC = 'krpkr';                     // veža a pešiak proti veži
+const DAVKA = 200;                        // koľko kúskov ide na jedno volanie databázy
+const nazovPola = s => 'abcdefgh'[s & 7] + ((s >> 3) + 1);
+const mb = n => (n / 1048576).toFixed(2).replace('.', ',') + ' MB';
+let subory = [];                          // načítané súbory: { meno, pesiak, bloky: [{ wk, bk, data }], md5 }
+
+function setStatus(text, typ) {
+  const s = $('status');
+  s.textContent = text; s.className = 'status' + (typ ? ' ' + typ : ''); s.hidden = !text;
+}
+
+// Súbor kúskov: 'KVPV', verzia 1, pole pešiaka, počet (2 B), md5 (16 B), potom kúsky:
+// biely kráľ, čierny kráľ, dĺžka (2 B), dáta
+function citajSubor(meno, buf) {
+  const b = new Uint8Array(buf);
+  if (b.length < 24 || String.fromCharCode(b[0], b[1], b[2], b[3]) !== 'KVPV' || b[4] !== 1) throw new Error(meno + ': toto nie je súbor riešení koncoviek');
+  const pesiak = b[5], n = b[6] | (b[7] << 8);
+  const md5 = Array.from(b.subarray(8, 24), x => x.toString(16).padStart(2, '0')).join('');
+  const bloky = [];
+  let o = 24;
+  for (let i = 0; i < n; i++) {
+    if (o + 4 > b.length) throw new Error(meno + ': súbor je neúplný');
+    const wk = b[o], bk = b[o + 1], len = b[o + 2] | (b[o + 3] << 8);
+    if (o + 4 + len > b.length) throw new Error(meno + ': súbor je neúplný');
+    bloky.push({ wk, bk, data: b.subarray(o + 4, o + 4 + len) });
+    o += 4 + len;
+  }
+  if (o !== b.length) throw new Error(meno + ': súbor má navyše dáta');
+  return { meno, pesiak, bloky, md5, bajtov: b.length };
+}
+function base64(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+let stavDb = [];
+async function nacitajStav() {
+  try {
+    stavDb = await sbFetch('rpc/technika_bloky_stav', { method: 'POST', body: JSON.stringify({ p_kluc: KLUC }) }) || [];
+  } catch (e) {
+    $('stav').innerHTML = `<span class="zle">Stav sa nepodarilo načítať: ${escapeHtml(e.message || String(e))}</span>` +
+      '<br><span class="slabo">Je spustený skript 24-koncovky-veza-pesiak.sql?</span>';
+    return;
+  }
+  $('stav').innerHTML = stavDb.length
+    ? '<table><tr><th>Pole pešiaka</th><th>Kúskov</th><th>Veľkosť</th><th>Odtlačok</th></tr>' +
+      stavDb.map(x => `<tr><td>${nazovPola(x.pesiak)}</td><td>${x.blokov}</td><td>${mb(Number(x.bajtov))}</td><td class="slabo">${x.md5}</td></tr>`).join('') + '</table>'
+    : 'Zatiaľ nie je nahraté nič.';
+  kresliZoznam();
+}
+
+function kresliZoznam() {
+  $('zoznam').innerHTML = subory.length
+    ? '<table style="margin-top:10px"><tr><th>Súbor</th><th>Pole pešiaka</th><th>Kúskov</th><th>Veľkosť</th><th>V databáze</th></tr>' +
+      subory.map(s => {
+        const d = stavDb.find(x => x.pesiak === s.pesiak);
+        const zhoda = d && Number(d.blokov) === s.bloky.length && d.md5 === s.md5;
+        return `<tr><td>${escapeHtml(s.meno)}</td><td>${nazovPola(s.pesiak)}</td><td>${s.bloky.length}</td><td>${mb(s.bajtov)}</td>` +
+               `<td>${zhoda ? '<span class="ok">✓ nahraté a neporušené</span>' : d ? '<span class="zle">líši sa – nahraj znova</span>' : 'ešte nie'}</td></tr>`;
+      }).join('') + '</table>'
+    : '';
+  $('nahraj').disabled = !subory.length;
+}
+
+$('subory').addEventListener('change', async e => {
+  subory = [];
+  setStatus('');
+  for (const f of e.target.files) {
+    try { subory.push(citajSubor(f.name, await f.arrayBuffer())); }
+    catch (err) { setStatus(err.message, 'error'); }
+  }
+  kresliZoznam();
+});
+
+async function ulozDavku(s, davka) {
+  const telo = JSON.stringify({ p_kluc: KLUC, p_pesiak: s.pesiak, p_bloky: davka.map(b => ({ wk: b.wk, bk: b.bk, d: base64(b.data) })) });
+  for (let pokus = 1; ; pokus++) {
+    try {
+      const n = await sbFetch('rpc/technika_bloky_uloz', { method: 'POST', body: telo });
+      if (Number(n) !== davka.length) throw new Error('databáza uložila ' + n + ' z ' + davka.length + ' kúskov');
+      return;
+    } catch (e) {
+      if (pokus >= 3) throw e;
+      await new Promise(r => setTimeout(r, 1500 * pokus));
+    }
+  }
+}
+
+$('nahraj').addEventListener('click', async () => {
+  $('nahraj').disabled = true; $('subory').disabled = true;
+  $('bar').hidden = false;
+  const spolu = subory.reduce((n, s) => n + s.bloky.length, 0);
+  let hotovo = 0;
+  setStatus('Nahrávam… nezatváraj stránku.');
+  try {
+    for (const s of subory) {
+      for (let i = 0; i < s.bloky.length; i += DAVKA) {
+        await ulozDavku(s, s.bloky.slice(i, i + DAVKA));
+        hotovo += Math.min(DAVKA, s.bloky.length - i);
+        $('barFill').style.width = (100 * hotovo / spolu).toFixed(1) + '%';
+        $('priebeh').textContent = `${s.meno}: ${Math.min(i + DAVKA, s.bloky.length)} z ${s.bloky.length} kúskov`;
+      }
+    }
+    await nacitajStav();
+    const zle = subory.filter(s => { const d = stavDb.find(x => x.pesiak === s.pesiak); return !d || Number(d.blokov) !== s.bloky.length || d.md5 !== s.md5; });
+    if (zle.length) setStatus('Nahraté, ale kontrola nesedí pri: ' + zle.map(s => s.meno).join(', ') + '. Skús ich nahrať znova.', 'error');
+    else setStatus('✓ Hotovo – všetky súbory sú v databáze a kontrola sedí.', 'ok');
+  } catch (e) {
+    console.error(e);
+    setStatus('Nahrávanie zlyhalo: ' + (e.message || e) + ' Skús to znova – už nahraté kúsky sa len prepíšu.', 'error');
+  }
+  $('nahraj').disabled = !subory.length; $('subory').disabled = false;
+});
+$('domov').addEventListener('click', () => { location.href = 'index.html'; });
+
+async function init() {
+  const ok = await refreshSession();
+  if (!ok) { location.href = 'login.html'; return; }
+  if ((sessionStorage.getItem('user_role') || '') !== 'admin') {
+    alert('Nahrávanie riešení je len pre admina.');
+    location.href = 'index.html';
+    return;
+  }
+  await nacitajStav();
+}
+init();
+</script>
+</body>
+</html>

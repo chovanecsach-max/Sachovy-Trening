@@ -214,7 +214,7 @@ td.priebeh .chyba { color: #b91c1c; font-weight: bold; }
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-11-30';
+(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-12-01';
 
 // Údaje pripravujú funkcie technika_prehlad a technika_hrac
 // (pozri 11-technika-prehlad.sql a 12-koncovky.sql). Tréner vidí len hráčov
@@ -264,7 +264,7 @@ const OBLASTI = {
   },
   konc: {
     titul: 'Prehľad základných koncoviek', ikona: '♙',
-    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, pešiak proti pešiakovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi, dáma proti veži',
+    podtitul: 'Kto ktorú koncovku zvládol – kráľ a pešiak proti kráľovi, pešiak proti pešiakovi, dáma proti pešiakovi na predposlednom rade, veža proti pešiakovi, dáma proti veži, veža a pešiak proti veži',
     kluc: 'koncovky', trening: 'Základné koncovky', menoTreningu: 'Základné koncovky',
     stlpecTemy: 'Koncovka',
     temy: [
@@ -272,7 +272,9 @@ const OBLASTI = {
       { kluc: 'konc-kpkp', nazov: 'Pešiak proti pešiakovi', kratko: 'P proti P' },
       { kluc: 'konc-kqkp', nazov: 'Dáma proti pešiakovi', kratko: 'D proti P' },
       { kluc: 'konc-krkp', nazov: 'Veža proti pešiakovi', kratko: 'V proti P' },
-      { kluc: 'konc-kqkr', nazov: 'Dáma proti veži', kratko: 'D proti V' }
+      { kluc: 'konc-kqkr', nazov: 'Dáma proti veži', kratko: 'D proti V' },
+      // pevné úlohy: namiesto stupňov čísla úloh
+      { kluc: 'konc-krpkr', nazov: 'Veža a pešiak proti veži', kratko: 'V+P proti V', stupne: [9, 10] }
     ],
     ulohy: true,                             // úloha „vyhraj“ alebo „udrž remízu“
     konce: [
@@ -301,6 +303,10 @@ const OBL = OBLASTI[new URLSearchParams(location.search).get('oblast') === 'konc
 const TEMY = OBL.temy;
 const STUPNE = [1, 2, 3];
 const nazovTemy = k => (TEMY.find(t => t.kluc === k) || { nazov: k }).nazov;
+// Stupne témy (koncovka s pevnými úlohami má namiesto nich čísla úloh)
+const stupneTemy = t => t.stupne || STUPNE;
+const ulohove = k => !!(TEMY.find(t => t.kluc === k) || {}).stupne;
+const nazovStupna = (k, s) => ulohove(k) ? s + '. úloha' : s + '. stupeň';
 // (pri dáme proti veži je „zisk“ zisk veže)
 const nazovKonca = (k, tema) => k === 'zisk' && tema === 'konc-kqkr' ? 'získal vežu' : (NAZVY_KONCA[k] || k);
 const nazovUlohy = u => u === 'remiza' ? 'udrž remízu' : 'vyhraj';
@@ -343,7 +349,7 @@ function predDnami(ts) {
 // Počet zvládnutých stupňov hráča (zo všetkých tém)
 function zvladnutych(h) {
   let n = 0;
-  for (const t of TEMY) for (const s of STUPNE) {
+  for (const t of TEMY) for (const s of stupneTemy(t)) {
     const z = ((h.temy || {})[t.kluc] || {})[s];
     if (z && z.zvladnute) n++;
   }
@@ -384,7 +390,7 @@ function render() {
   else if (sposob === 'aktivita') zoznam.sort((a, b) => String(b.naposledy || '').localeCompare(String(a.naposledy || '')));
   // 'meno' = poradie z databázy (priezvisko, meno)
 
-  const vsetkych = TEMY.length * STUPNE.length;
+  const vsetkych = TEMY.reduce((n, t) => n + stupneTemy(t).length, 0);
   $('tHraci').textContent = hraci.length;
   $('tTrenovali').textContent = hraci.filter(h => h.pokusy > 0).length;
   $('tStupne').textContent = hraci.reduce((s, h) => s + zvladnutych(h), 0);
@@ -393,14 +399,14 @@ function render() {
 
   $('thead').innerHTML =
     '<tr><th class="vlavo" rowspan="2">Hráč</th>' +
-    TEMY.map(t => `<th class="tema" colspan="${STUPNE.length}">${escapeHtml(t.nazov)}</th>`).join('') +
+    TEMY.map(t => `<th class="tema" colspan="${stupneTemy(t).length}">${escapeHtml(t.nazov)}</th>`).join('') +
     '<th class="prvy" rowspan="2">Pozícií</th><th rowspan="2">Naposledy</th></tr>' +
-    '<tr>' + TEMY.map(() => STUPNE.map((s, i) => `<th class="${i === 0 ? 'prvy' : ''}">${s}. stupeň</th>`).join('')).join('') + '</tr>';
+    '<tr>' + TEMY.map(t => stupneTemy(t).map((s, i) => `<th class="${i === 0 ? 'prvy' : ''}">${nazovStupna(t.kluc, s)}</th>`).join('')).join('') + '</tr>';
 
   $('tbody').innerHTML = zoznam.map(h => {
     const skupina = viacSkupin && h.skupina_meno ? `<span class="skupina">${escapeHtml(h.skupina_meno)}</span>` : '';
     let bunky = '';
-    for (const t of TEMY) STUPNE.forEach((s, i) => {
+    for (const t of TEMY) stupneTemy(t).forEach((s, i) => {
       const z = ((h.temy || {})[t.kluc] || {})[s];
       const prvy = i === 0 ? ' prvy' : '';
       if (!z || !z.pokusy) { bunky += `<td class="${prvy.trim()}"><span class="nic">–</span></td>`; return; }
@@ -419,6 +425,7 @@ function render() {
   $('legenda').innerHTML =
     `<b>✓</b> – stupeň je zvládnutý: ${OBL.uspech} ${treba}-krát za sebou. ` +
     `Raz zvládnutý stupeň ostáva zvládnutý. ` +
+    (TEMY.some(t => t.stupne) ? 'Veža a pešiak proti veži nemá stupne, ale pevné úlohy (pozície z teórie) – každá úloha sa zvláda zvlášť. ' : '') +
     `<b>2 / ${treba}</b> – koľko úspešných pozícií za sebou má hráč práve teraz. ` +
     `Malé čísla pod tým (napr. 7 z 12) – koľko pozícií zvládol zo všetkých, ktoré na stupni odohral. ` +
     OBL.neuspech + ' ' +
@@ -459,11 +466,11 @@ function vykresliDetail(d) {
     (OBL.ulohy ? '<th class="vlavo">Úloha</th>' : '') +
     OBL.konce.map(k => `<th>${escapeHtml(k.nazov)}</th>`).join('') + '<th>Spolu</th></tr>';
   let riadky = '';
-  for (const t of TEMY) for (const s of STUPNE) for (const u of ulohy) {
+  for (const t of TEMY) for (const s of stupneTemy(t)) for (const u of ulohy) {
     const moje = dovody.filter(x => x.tema === t.kluc && Number(x.stupen) === s && (!u || (x.uloha || 'vyhra') === u));
     if (!moje.length) continue;
     const spolu = moje.reduce((a, x) => a + Number(x.pocet), 0);
-    riadky += `<tr><td class="vlavo">${escapeHtml(t.nazov)}</td><td>${s}.</td>` +
+    riadky += `<tr><td class="vlavo">${escapeHtml(t.nazov)}</td><td>${t.stupne ? s + '. úloha' : s + '.'}</td>` +
       (u ? `<td class="vlavo">${nazovUlohy(u)}</td>` : '') +
       OBL.konce.map(k => {
         const n = moje.filter(m => k.konce.includes(m.koniec)).reduce((a, x) => a + Number(x.pocet), 0);
@@ -485,7 +492,7 @@ function vykresliDetail(d) {
     const vyhra = (p.uloha || 'vyhra') === 'vyhra';
     const tema = OBL.ulohy ? ((TEMY.find(t => t.kluc === p.tema) || {}).kratko || nazovTemy(p.tema)) : nazovTemy(p.tema);
     return `<tr><td class="vlavo">${escapeHtml(kedy(p.kedy))}</td>` +
-      `<td class="vlavo">${escapeHtml(tema)}</td><td>${p.stupen}.</td>` +
+      `<td class="vlavo">${escapeHtml(tema)}</td><td>${ulohove(p.tema) ? p.stupen + '. úl.' : p.stupen + '.'}</td>` +
       (OBL.ulohy ? `<td class="vlavo">${nazovUlohy(p.uloha)}</td>` : '') +
       `<td class="vlavo ${p.uspech ? 'dobre' : 'zle'}">${escapeHtml(nazovKonca(p.koniec, p.tema))}</td>` +
       `<td>${vyhra ? p.tahy + ' / ' + p.limit_tahov : p.tahy}</td>` +
@@ -629,7 +636,7 @@ function ukazPoziciu(p) {
   const chyba = tahy.findIndex(t => t.chyba);
   const dole = OBL.ulohy && p.uloha === 'remiza' ? 'b' : 'w';           // hráčove figúry dole, ako ich videl
   okno = { p: p, start: zFen(p.fen), tahy: tahy, i: chyba >= 0 ? chyba : 0, dole: dole };
-  $('pNadpis').textContent = nazovTemy(p.tema) + ', ' + p.stupen + '. stupeň';
+  $('pNadpis').textContent = nazovTemy(p.tema) + ', ' + nazovStupna(p.tema, p.stupen);
   $('pInfo').textContent = OBL.ulohy
     ? `Úloha: ${nazovUlohy(p.uloha)} (hráč má ${p.uloha === 'remiza' ? 'čiernych' : 'bielych'}). Na začiatku je na ťahu ${naTahu}. ` +
       `Koniec: ${nazovKonca(p.koniec, p.tema)}.`
