@@ -19,7 +19,7 @@
 //  ak je na stránke načítaný; inak zo zoznamu nižšie.
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['zadania-druhy.js'] = '2026-12-01c';
+(window.VERZIE = window.VERZIE || {})['zadania-druhy.js'] = '2026-12-02';
 
 const ZadaniaDruhy = (function () {
   'use strict';
@@ -34,6 +34,7 @@ const ZadaniaDruhy = (function () {
     koncovky:  { nazov: 'Základné koncovky', ikona: '♙', nastavenie: 'koncovky', stranka: 'zakladne-koncovky.html' }
   };
   const TEMY = {
+    'mat-veze':    { oblast: 'matovanie', kluc: 'veze',    nazov: 'Mat dvomi vežami' },
     'mat-dama':    { oblast: 'matovanie', kluc: 'dama',    nazov: 'Mat dámou' },
     'mat-veza':    { oblast: 'matovanie', kluc: 'veza',    nazov: 'Mat vežou' },
     'mat-strelci': { oblast: 'matovanie', kluc: 'strelci', nazov: 'Mat dvomi strelcami' },
