@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matovanie – mat dámou, vežou a dvomi strelcami</title>
+<title>Matovanie – základné maty</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f1117">
 <link rel="apple-touch-icon" href="ikona-180.png">
@@ -231,7 +231,7 @@
 
   <!-- ===== VÝBER ===== -->
   <section id="scr-start">
-    <p class="lead">Daj mat samotnému kráľovi. Hráš bielymi, čierneho kráľa vedie počítač. Pozor na pat a na nechránenú figúru – oboje znamená remízu.</p>
+    <p class="lead">Daj mat samotnému kráľovi. Hráš bielymi, čierneho kráľa vedie počítač. Pozor na pat – to je remíza. A nedaj kráľovi zobrať figúru – pozícia by nebola zvládnutá.</p>
     <div class="mode" id="stupne"></div>
     <p class="rules" id="rules"></p>
     <div class="types" id="types"></div>
@@ -327,8 +327,8 @@
 <script>
 // ============================================================================
 //  MatEngine — pravidlá a tabuľky koncoviek pre tréning matovania
-//  (kráľ + dáma, kráľ + veža, kráľ + dvaja strelci, kráľ + strelec a jazdec
-//  proti samotnému kráľovi)
+//  (kráľ + dáma, kráľ + veža, kráľ + dve veže, kráľ + dvaja strelci,
+//  kráľ + strelec a jazdec proti samotnému kráľovi)
 // ----------------------------------------------------------------------------
 //  Biely matuje, čierny má len kráľa. Pre každú pozíciu s bielym na ťahu je
 //  v tabuľke uložené, na koľko ťahov je mat pri najlepšej hre oboch strán.
@@ -345,6 +345,7 @@ const MatEngine = (function () {
   const TYPY = {
     dama:    { figury: ['Q'],      velkost: 10 * 64 * 64 },
     veza:    { figury: ['R'],      velkost: 10 * 64 * 64 },
+    veze:    { figury: ['R', 'R'], velkost: 10 * 64 * 2016 },     // dve veže (dvojica polí)
     strelci: { figury: ['B', 'B'], velkost: 10 * 64 * 32 * 32 },
     sj:      { figury: ['B', 'N'], velkost: 10 * 64 * 64 * 64 }      // strelec a jazdec
   };
@@ -508,7 +509,9 @@ const MatEngine = (function () {
   // stojí v trojuholníku a1–d1–d4 (10 polí). Každá iná pozícia sa do neho
   // preklopí: zrkadlovo podľa stĺpcov, podľa radov a podľa uhlopriečky a1–h8.
   // Tabuľka je tak 8-krát menšia. Strelci sa ukladajú ako „strelec na bielom
-  // poli“ a „strelec na čiernom poli“ — každý má len 32 možných polí.
+  // poli“ a „strelec na čiernom poli“ — každý má len 32 možných polí. Dve veže
+  // sú rovnaké, preto sa ukladá len dvojica ich polí (a < b): 64 · 63 / 2 = 2016.
+  const DVOJICA = (a, b) => a < b ? b * (b - 1) / 2 + a : a * (a - 1) / 2 + b;
   const TROJUHOLNIK = [[0, 0], [1, 0], [1, 1], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2], [3, 3]];
   const poleFarby = s => ((s >> 3) << 2) | ((s & 7) >> 1);     // poradie poľa medzi 32 poľami svojej farby
 
@@ -527,6 +530,7 @@ const MatEngine = (function () {
     };
     const wk = T(p.wk);
     if (typ === 'sj') return ((tri * 64 + wk) * 64 + T(p.f[0])) * 64 + T(p.f[1]);
+    if (typ === 'veze') return (tri * 64 + wk) * 2016 + DVOJICA(T(p.f[0]), T(p.f[1]));
     if (typ !== 'strelci') return (tri * 64 + wk) * 64 + T(p.f[0]);
     let a = T(p.f[0]), b = T(p.f[1]);
     if (!bielePole(a)) { const t = a; a = b; b = t; }      // a = strelec na bielom poli
@@ -545,6 +549,11 @@ const MatEngine = (function () {
       const b = i & 31; i = (i - b) / 32;
       const a = i & 31; i = (i - a) / 32;
       f = [zPolaFarby(a, true), zPolaFarby(b, false)];
+    } else if (typ === 'veze') {
+      const d = i % 2016; i = (i - d) / 2016;
+      let b = 1;
+      while ((b + 1) * b / 2 <= d) b++;
+      f = [d - b * (b - 1) / 2, b];
     } else if (typ === 'sj') {
       const b = i & 63; i = (i - b) / 64;
       const a = i & 63; i = (i - a) / 64;
@@ -786,15 +795,17 @@ const Rozbal = (function () {
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['matovanie.html'] = '2026-12-02';
 
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
    ========================================================= */
-// Štyri maty. stupne = pre 1., 2. a 3. stupeň: na koľko ťahov je zo štartovacej
-// pozície najkratší mat [od, do]. Najdlhší možný mat je 10 ťahov s dámou,
-// 16 s vežou, 19 s dvojicou strelcov a 33 so strelcom a jazdcom.
+// Päť matov. stupne = pre 1., 2. a 3. stupeň: na koľko ťahov je zo štartovacej
+// pozície najkratší mat [od, do]. Najdlhší možný mat je 7 ťahov s dvomi vežami,
+// 10 s dámou, 16 s vežou, 19 s dvojicou strelcov a 33 so strelcom a jazdcom.
 const MATY = {
+  veze:    { nazov: 'Mat dvomi vežami',    popis: 'kráľ a dve veže proti kráľovi',
+             figury: ['wK', 'wR', 'wR'], stupne: [[2, 3], [4, 5],  [6, 7]] },
   dama:    { nazov: 'Mat dámou',           popis: 'kráľ a dáma proti kráľovi',
              figury: ['wK', 'wQ'],       stupne: [[2, 3], [4, 6],  [7, 10]] },
   veza:    { nazov: 'Mat vežou',           popis: 'kráľ a veža proti kráľovi',
@@ -841,7 +852,7 @@ const PAUZA_OBRANY = 450;
    VZOROVÉ POSTUPY – ukážková partia ku každému matu s komentárom
    Hráč si ju prechádza ťah po ťahu (výber → Vzorové postupy).
      typ    – ku ktorému matu postup patrí (netreba, keď sa volá rovnako
-              ako mat: dama, veza, strelci, sj)
+              ako mat: veze, dama, veza, strelci, sj)
      nazov  – nadpis postupu (netreba, keď má byť rovnaký ako názov matu)
      start  – štartovacia pozícia: K = biely kráľ, D / V / S / J = biele
               figúry, malé k = čierny kráľ
@@ -862,6 +873,33 @@ const PAUZA_OBRANY = 450;
    (ak nemá bezMatu).
    ========================================================= */
 const VZORY = {
+  veze: {
+    start: 'Kh1 Va1 Vb2 kg5',
+    zaklad: [
+      'Veže sa striedajú: jedna stráži rad, aby sa kráľ nemohol vrátiť, druhá dáva <b>šach o rad vyššie</b>. Kráľ musí ustúpiť o ďalší rad.',
+      'Potom sa úlohy vymenia: veža, ktorá strážila, dá šach o ďalší rad vyššie. Veže tak stúpajú po <b>schodíkoch</b> až na okraj šachovnice.',
+      'Keď sa čierny kráľ k niektorej veži priblíži, <b>presuň ju na opačný koniec šachovnice</b> po tom istom rade. Plot ostane a kráľ na vežu nedosiahne.',
+      'Na okraji šachovnice je šach vežou <b>mat</b>. Vlastný kráľ pritom vôbec netreba.'
+    ],
+    uvod: 'Dve veže dajú mat aj bez pomoci kráľa – je to najľahší zo základných matov. Veže tlačia čierneho kráľa rad po rade k okraju šachovnice, ako keď ideš po schodoch. Oranžové polia ukazujú <b>klietku</b>: polia, na ktoré sa čierny kráľ ešte vie dostať.',
+    kroky: [
+      ['Va4', 'Kf5', 'Prvá veža postaví <b>plot</b> na 4. rade. Čierny kráľ ho neprekročí – dole sa už nedostane.',
+                     'Kráľ ide smerom k vežiam, chce ich napadnúť.'],
+      ['Vb5', 'Ke6', 'Druhá veža dáva <b>šach o rad vyššie</b>. Na 4. rad kráľ nemôže (je tam plot), musí ísť na 6. rad.',
+                     'Kráľ ustúpil o rad vyššie.'],
+      ['Va6', 'Kd7', 'Veže sa vymenia: veža zo 4. radu dáva šach na 6. rade. Veža na b5 stráži 5. rad, takže kráľ musí zase o rad vyššie.',
+                     'Kráľ ide ďalej k vežiam.'],
+      ['Vb7', 'Kc8', 'A znova šach o rad vyššie. Kráľovi zostal už len posledný rad.',
+                     'Pozor – kráľ napadol vežu na b7!'],
+      ['Vh7', 'Kb8', 'Veža utečie po 7. rade <b>na opačný koniec</b> šachovnice. Plot na 7. rade ostal a kráľ na vežu nedosiahne.',
+                     'Kráľ sa blíži k druhej veži. Šach z a8 (červené pole) by teraz nebol mat – kráľ by vežu zobral.',
+                     { zleOdp: ['a8'] }],
+      ['Vg6', 'Kc8', 'Aj druhá veža prejde na opačný koniec – po 6. rade na g6. Odtiaľ dá šach na 8. rade.',
+                     'Kráľ už nemá kam utiecť.'],
+      ['Vg8', '',    '<b>Mat!</b> Veža dáva šach na 8. rade a veža na h7 stráži 7. rad.']
+    ],
+    zaver: 'Veže sa striedajú – jedna stráži rad, druhá dáva šach o rad vyššie – po schodíkoch až na okraj. Keď sa kráľ priblíži k veži, presuň ju na opačný koniec šachovnice.'
+  },
   dama: {
     start: 'Ke3 Da5 kg6',
     zaklad: [
@@ -1085,7 +1123,7 @@ function zvuk(typ) { try { if (typeof playSound === 'function') playSound(typ); 
    Pri skúšaní zo súboru na disku sa postup drží len v prehliadači.
    ========================================================= */
 // Názvy tém v databáze
-const TEMA = { dama: 'mat-dama', veza: 'mat-veza', strelci: 'mat-strelci', sj: 'mat-sj' };
+const TEMA = { veze: 'mat-veze', dama: 'mat-dama', veza: 'mat-veza', strelci: 'mat-strelci', sj: 'mat-sj' };
 
 let POSTUP_DATA = {};                   // { 'dama-1': { pokusy, uspechy, seria, zvladnute }, … }
 const KLUC_LOKALNE = 'matovanie-postup-lokalne';
@@ -1509,12 +1547,13 @@ function zahraj(t) {
   h.casMs += CAS_PRIDAVOK * 1000;                           // prídavok za zahraný ťah
   h.zostava += CAS_PRIDAVOK * 1000;
   const pred = MatEngine.matDo(h.typ, h.p);                 // mat o koľko ťahov bol pred ťahom
+  const rozl = rozlisenie(h.typ, h.p, t);                   // Vad1 – keď môže ísť na pole aj druhá veža
   h.p = MatEngine.poTahuBieleho(h.p, t);
   h.posledny = { z: t.z, na: t.na };
   h.vybrane = -1; h.ciele = [];
   const st = MatEngine.stavCierneho(h.typ, h.p);
   const zaznam = {
-    kto: t.kto < 0 ? 'K' : MatEngine.TYPY[h.typ].figury[t.kto], z: t.z, na: t.na,
+    kto: t.kto < 0 ? 'K' : MatEngine.TYPY[h.typ].figury[t.kto], z: t.z, na: t.na, rozl: rozl,
     sach: MatEngine.vSachu(h.typ, h.p), mat: !!st.mat,
     zdrzanie: 0,          // o koľko ťahov tento ťah mat oddialil
     remiza: false,        // ťah pustil výhru (pat alebo stratená figúra)
@@ -1617,6 +1656,10 @@ function ukonci(dovod) {
   } else if (dovod === 'pat') {
     v.textContent = 'Pat – remíza';
     text = 'Čierny kráľ nie je v šachu a nemá žiadny ťah. Pred každým ťahom skontroluj, či kráľovi ostáva aspoň jedno voľné pole.';
+  } else if (dovod === 'figura' && h.typ === 'veze') {
+    v.textContent = 'Stratená veža';
+    text = 'Kráľ ti zobral vežu. S jednou vežou sa mat dať ešte dá, ale trvá to oveľa dlhšie – v tréningu sa stratená figúra počíta ako neúspech. ' +
+      'Veže drž ďalej od čierneho kráľa: keď sa k niektorej priblíži, presuň ju na opačný koniec šachovnice.';
   } else if (dovod === 'figura') {
     v.textContent = 'Stratená figúra – remíza';
     text = `Kráľ ti zobral ${MENO_FIGURY[h.zobrata]}. ` + (h.typ === 'strelci'
@@ -1707,8 +1750,20 @@ window.addEventListener('pagehide', () => {
 });
 
 // Zápis partie slovenskou notáciou (K, D, V, S) s vyznačeným zdržaním
+// Keď na to isté pole môže ísť aj druhá rovnaká figúra (dve veže), zápis
+// pridá stĺpec, z ktorého figúra ide (Vad1), pri rovnakom stĺpci rad (V1a3).
+function rozlisenie(typ, p, tah) {
+  const fig = MatEngine.TYPY[typ].figury, i = p.f.indexOf(tah.z);
+  if (i < 0) return '';
+  for (let j = 0; j < fig.length; j++) {
+    if (j === i || fig[j] !== fig[i]) continue;
+    if (!MatEngine.tahyBieleho(typ, p).some(x => x.kto === j && x.na === tah.na)) continue;
+    return (tah.z & 7) !== (p.f[j] & 7) ? 'abcdefgh'[tah.z & 7] : String((tah.z >> 3) + 1);
+  }
+  return '';
+}
 // Zápis ťahu bieleho a odpovede čierneho (bez značiek)
-const zapisBieleho = t => SK[t.kto] + nazovPola(t.na) + (t.mat ? '#' : t.sach ? '+' : '');
+const zapisBieleho = t => SK[t.kto] + (t.rozl || '') + nazovPola(t.na) + (t.mat ? '#' : t.sach ? '+' : '');
 const zapisCierneho = c => 'K' + (c.berie ? 'x' : '') + nazovPola(c.na);
 
 /* --- Prezeranie a skúmanie odohranej partie ---------------------------------
@@ -1738,7 +1793,7 @@ function hodnotaPozicie(h, p, cislo) {
 function polohaBieleho(h, pred, q, tah, cislo) {
   const st = MatEngine.stavCierneho(h.typ, q);
   const sach = MatEngine.vSachu(h.typ, q);
-  const zapis = zapisBieleho({ kto: tah.kto, na: tah.na, sach: sach, mat: !!st.mat });
+  const zapis = zapisBieleho({ kto: tah.kto, na: tah.na, sach: sach, mat: !!st.mat, rozl: rozlisenie(h.typ, pred, tah) });
   const m = MatEngine.matDo(h.typ, pred);
   let hodn, zdrzanie = 0, remiza = false;
   if (st.mat) {
@@ -1747,7 +1802,7 @@ function polohaBieleho(h, pred, q, tah, cislo) {
     hodn = { text: 'Pat – čierny kráľ nemá ťah a nie je v šachu. Remíza.', druh: 'zle' }; remiza = m >= 0;
   } else if (st.potrebne < 0) {
     const b = st.tahy.find(x => x.berie >= 0);
-    hodn = { text: b ? `Čierny kráľ zoberie ${MENO_FIGURY[MatEngine.TYPY[h.typ].figury[b.berie]]} – remíza.` : 'Po tomto ťahu sa mat už vynútiť nedá.', druh: 'zle' };
+    hodn = { text: b ? `Čierny kráľ zoberie ${MENO_FIGURY[MatEngine.TYPY[h.typ].figury[b.berie]]}` + (h.typ === 'veze' ? ' – úloha by nebola splnená.' : ' – remíza.') : 'Po tomto ťahu sa mat už vynútiť nedá.', druh: 'zle' };
     remiza = m >= 0;
   } else if (m < 0) {
     hodn = { text: 'Výhra už bola preč skôr.', druh: 'info' };
@@ -1938,13 +1993,13 @@ function fen(p, typ) {
 function pgn(h) {
   const d = new Date();
   const datum = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
-  const vysledok = h.koniec === 'mat' ? '1-0' : (h.koniec === 'pat' || h.koniec === 'figura') ? '1/2-1/2' : '*';
+  const vysledok = h.koniec === 'mat' ? '1-0' : (h.koniec === 'pat' || (h.koniec === 'figura' && h.typ !== 'veze')) ? '1/2-1/2' : '*';
   const koniec = { mat: 'mat', pat: 'pat', figura: 'stratená figúra', tahy: 'limit ťahov vyčerpaný',
                    cas: 'čas vypršal', vzdal: 'ukončené hráčom', odchod: 'odchod zo stránky' }[h.koniec] || '';
   const tahy = h.tahy.map((t, i) => {
-    let b = t.kto + nazovPola(t.na) + (t.mat ? '#' : t.sach ? '+' : '');
+    let b = t.kto + (t.rozl || '') + nazovPola(t.na) + (t.mat ? '#' : t.sach ? '+' : '');
     if (t.zdrzanie > 0) b += ` {mat oddialený o ${tahov(t.zdrzanie)}}`;
-    if (t.remiza) b += ' {tento ťah púšťa výhru}';
+    if (t.remiza) b += h.typ === 'veze' && h.koniec === 'figura' && i === h.tahy.length - 1 ? ' {po tomto ťahu kráľ zoberie vežu}' : ' {tento ťah púšťa výhru}';
     const c = t.cierny ? ' K' + (t.cierny.berie ? 'x' : '') + nazovPola(t.cierny.na) : '';
     return `${i + 1}. ${b}${c}`;
   }).join(' ');
@@ -1989,7 +2044,7 @@ $('v-sk-najlepsi').addEventListener('click', () => {
   const v = zobrazena(hra);
   if (!v || v.naTahu !== 'w') return;
   const fig = MatEngine.TYPY[hra.typ].figury, tahy = najlepsieTahy(hra, v.p);
-  hra.rada = { polia: [].concat(...tahy.map(t => [t.z, t.na])), text: tahy.map(t => SK[t.kto < 0 ? 'K' : fig[t.kto]] + nazovPola(t.na)).join(' alebo ') };
+  hra.rada = { polia: [].concat(...tahy.map(t => [t.z, t.na])), text: tahy.map(t => SK[t.kto < 0 ? 'K' : fig[t.kto]] + rozlisenie(hra.typ, v.p, t) + nazovPola(t.na)).join(' alebo ') };
   obnovPanel(); kresli();
 });
 $('v-pz-zac').addEventListener('click', () => { if (hra) prezri(0, true); });

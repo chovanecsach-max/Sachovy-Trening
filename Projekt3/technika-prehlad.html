@@ -214,7 +214,7 @@ td.priebeh .chyba { color: #b91c1c; font-weight: bold; }
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-12-01c';
+(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-12-02';
 
 // Údaje pripravujú funkcie technika_prehlad a technika_hrac
 // (pozri 11-technika-prehlad.sql a 12-koncovky.sql). Tréner vidí len hráčov
@@ -233,10 +233,11 @@ const NAZVY_KONCA = {
 const OBLASTI = {
   mat: {
     titul: 'Prehľad matovania', ikona: '♚',
-    podtitul: 'Kto ktorý mat zvládol – mat dámou, vežou, dvomi strelcami, strelcom a jazdcom',
+    podtitul: 'Kto ktorý mat zvládol – mat dvomi vežami, dámou, vežou, dvomi strelcami, strelcom a jazdcom',
     kluc: 'matovanie', trening: 'Tréning matovania', menoTreningu: 'Matovanie',
     stlpecTemy: 'Mat',
     temy: [
+      { kluc: 'mat-veze',    nazov: 'Mat dvomi vežami' },
       { kluc: 'mat-dama',    nazov: 'Mat dámou' },
       { kluc: 'mat-veza',    nazov: 'Mat vežou' },
       { kluc: 'mat-strelci', nazov: 'Mat dvomi strelcami' },
