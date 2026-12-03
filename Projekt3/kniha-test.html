@@ -104,6 +104,7 @@ body.prezeram #na-tahu{color:var(--modra);font-weight:700}
 .karta li{display:flex;gap:10px;align-items:center;padding:4px 6px;border-radius:8px;font-size:14px;color:var(--les-svetly)}
 .karta li .znacka{width:20px;height:17px;--farba:#cbd5e1}
 .karta li b{color:var(--les);font-weight:500;min-width:62px}
+.karta-dlha li b{min-width:104px}
 .karta li.teraz{background:#fef3c7;color:var(--les)}
 .karta li.teraz .znacka{--farba:var(--cervena)}
 .karta li.teraz b{font-weight:700}
@@ -240,8 +241,8 @@ body.pevne .tlacidla,body.pevne .tlacidla:not(:has(button:not([hidden]))){displa
         </svg>
         <div class="bublina"><div class="meno" id="meno">Kompas</div><p id="otazka"></p></div>
       </div>
-      <div class="karta" aria-label="Karta piatich krokov">
-        <h3>Karta piatich krokov</h3>
+      <div class="karta" id="karta-box" aria-label="Karta piatich krokov">
+        <h3 id="karta-nazov">Karta piatich krokov</h3>
         <ol id="karta"></ol>
       </div>
       <div class="text-obal" id="text-obal">
@@ -266,6 +267,8 @@ body.pevne .tlacidla,body.pevne .tlacidla:not(:has(button:not([hidden]))){displa
 window.spustiKnihu = function(K, ulozisko, nav){
 'use strict';
 nav = nav || {};
+// Karta krokov. 1. a 2. diel majú kartu piatich krokov (kroky 1 – 5).
+// Diel s vlastnou kartou ju posiela js/knihy.js v nav.karta (3. diel: kroky K0 – K6).
 var KARTA = [
   ['Súper', 'Čo zmenil súperov ťah? Čo hrozí?'],
   ['Š-B-H', 'Šachy, brania, hrozby – moje aj súperove?'],
@@ -273,6 +276,17 @@ var KARTA = [
   ['Figúra', 'Ktorá figúra pôjde k cieľu a kadiaľ?'],
   ['Kontrola', 'Čo je na mojom ťahu zlé?']
 ];
+var KARTA_OD = 1;        // číslo prvého kroku na karte
+var KARTA_PRED = '';     // písmeno pred číslom kroku
+var KARTA_TYPY = {ciel:3, figura:4, tah:4, ukazka:3, hrozba:1};   // krok karty podľa druhu otázky, keď ho úloha neuvádza
+var KARTA_NAZOV = '';    // nadpis vlastnej karty (pri karte piatich krokov ostáva nadpis zo stránky)
+if (nav.karta && nav.karta.kroky && nav.karta.kroky.length){
+  KARTA = nav.karta.kroky;
+  KARTA_OD = nav.karta.od || 0;
+  KARTA_PRED = nav.karta.predpona || '';
+  KARTA_TYPY = nav.karta.typy || {};
+  KARTA_NAZOV = nav.karta.nazov || '';
+}
 var GLYF = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 var HRANICA = (nav.test && nav.test.hranica) || 24;
 var KAP = ['', 'Najprv súper a bezpečnosť', 'Kto stojí lepšie', 'Slabý kráľ súpera', 'Slabý pešiak súpera', 'Slabé pole – domov pre jazdca',
@@ -412,16 +426,25 @@ function dalsiaNeriesena(od){
   for (var j=0;j<=od && j<K.hry.length;j++) if (!(K.hry[j].kolo in stav.body)) return j;
   return -1;
 }
+// aktivny = číslo kroku na karte (pri karte piatich krokov 1 – 5, pri krokoch K0 – K6 čísla 0 – 6); -1 = nijaký
 function kresliKartu(aktivny){
   var o=$('karta'); o.innerHTML='';
+  if (KARTA_NAZOV){
+    var box=$('karta-box');
+    $('karta-nazov').textContent=KARTA_NAZOV; box.setAttribute('aria-label', KARTA_NAZOV); box.classList.add('karta-dlha');
+  }
   KARTA.forEach(function(k,i){
-    var li=el('li', i+1===aktivny ? 'teraz' : '');
+    var c=i+KARTA_OD;
+    var li=el('li', c===aktivny ? 'teraz' : '');
     var zn=el('span','znacka'); zn.innerHTML='<i></i><i></i><i></i>'; li.appendChild(zn);
-    li.appendChild(el('b', null, (i+1)+' '+k[0])); li.appendChild(el('span', null, k[1]));
+    li.appendChild(el('b', null, KARTA_PRED+c+' '+k[0])); li.appendChild(el('span', null, k[1]));
     o.appendChild(li);
   });
 }
-function krokNaKartu(k){ return k.karta || {ciel:3, figura:4, tah:4, ukazka:3, hrozba:1}[k.typ] || 0; }
+function krokNaKartu(k){
+  var c = (k.karta != null && k.karta >= KARTA_OD) ? k.karta : KARTA_TYPY[k.typ];
+  return c == null ? -1 : c;
+}
 
 /* ---------- spätná väzba ---------- */
 function vazba(){ return $('vazba'); }
@@ -533,7 +556,7 @@ function zacniHru(i){
 function zacniKrok(){
   var k=krokAkt(); stav.chybyKrok=0; stav.vyber=null; stav.prezeram=false;
   $('otazka').textContent = k.otazka || '';
-  kresliKartu(0);
+  kresliKartu(-1);
   $('meno').textContent='Kompas · úloha '+(stav.hra+1)+' · skupina '+hraAkt().skupina;
   vycistiSpravu(); $('pomocka-box').innerHTML=''; $('volby').innerHTML='';
   if (k.typ==='ukazka') tlacidla({dalej:true, dalejText:'Ďalší ťah'});
@@ -867,7 +890,7 @@ uvod();
 <script src="js/knihy.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['kniha-test.html'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['kniha-test.html'] = '2026-12-03';
 // Prihlásenie, prístup, načítanie obsahu a postupu — pozri js/knihy.js.
 // Pri otvorení zo súboru (file://) sa prihlásenie preskočí.
 Knihy.spustiStranku('test');
