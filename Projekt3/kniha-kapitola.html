@@ -542,8 +542,10 @@ function volbaKlik(i, btn){
 }
 function ukazPomocku(){
   var k=krokAkt(); if (!k.pomocka) return;
+  // pri kroku s viacerými ťahmi môže mať druhý a ďalší ťah vlastnú pomôcku (pomocka_dalsie)
+  var pom = (k.typ==='tah' && k.pomocka_dalsie && hracovychTahov()>=1) ? k.pomocka_dalsie : k.pomocka;
   stav.pomocka=true;
-  $('pomocka-box').innerHTML=''; var d=el('div','pomocka'); d.textContent=k.pomocka; $('pomocka-box').appendChild(d); ukaz();
+  $('pomocka-box').innerHTML=''; var d=el('div','pomocka'); d.textContent=pom; $('pomocka-box').appendChild(d); ukaz();
   $('tl-pomocka').hidden=true;
 }
 function chyba(){
@@ -681,7 +683,9 @@ function vyhodnot(uci){
   }
   var spat2=p.fen_pred, posl2=stav.posledny;
   stav.zamok=true; nastav(spatFen(p.fen_pred, uci), uci);
-  pridaj('<span class="zle">Nie celkom.</span> '+esc(k.zle || 'Tento ťah nevedie k cieľu. Skús to znova.'), null, sprava());
+  // zle_dalsie = text po chybnom druhom a ďalšom ťahu kroku (prvý ťah je už zahraný)
+  var zleText = (k.zle_dalsie && hracovychTahov()>=1) ? k.zle_dalsie : k.zle;
+  pridaj('<span class="zle">Nie celkom.</span> '+esc(zleText || 'Tento ťah nevedie k cieľu. Skús to znova.'), null, sprava());
   return cakaj(1100).then(function(){ stav.zamok=false; nastav(spat2, posl2); });
 }
 function spatFen(fen, uci){ // len na krátke zobrazenie chybného ťahu
@@ -802,7 +806,7 @@ uvod();
 <script src="js/knihy.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['kniha-kapitola.html'] = '2026-12-03';
+(window.VERZIE = window.VERZIE || {})['kniha-kapitola.html'] = '2026-12-03b';
 // Prihlásenie, prístup, načítanie obsahu a postupu — pozri js/knihy.js.
 // Pri otvorení zo súboru (file://) sa prihlásenie preskočí.
 Knihy.spustiStranku('kapitola');
