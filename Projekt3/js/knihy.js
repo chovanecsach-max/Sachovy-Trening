@@ -40,7 +40,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-03';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-03b';
 
 const Knihy = (function () {
   'use strict';
@@ -113,7 +113,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1800 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-3/',
-      verzia: '2026-12-03a',
+      verzia: '2026-12-03b',
       vlastnyPristup: true,
       karta: {
         nazov: 'Kroky K0 – K6',
