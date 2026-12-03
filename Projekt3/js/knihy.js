@@ -40,7 +40,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-01';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-03';
 
 const Knihy = (function () {
   'use strict';
@@ -103,6 +103,39 @@ const Knihy = (function () {
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 2', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 2',
               text: 'Zvládol si mikroplány 2. dielu.' }
+    },
+    // 3. diel: kapitoly pribúdajú postupne, test príde po poslednej kapitole (pripravuje: true).
+    //  karta: tento diel nemá kartu piatich krokov, ale kroky K0 – K6. Stránka kapitoly a testu
+    //  ju dostane v nav.karta; „typy“ hovorí, ktorý krok sa zvýrazní, keď ho úloha neuvádza.
+    'cesta-stratega-3': {
+      nazov: 'Cesta stratéga',
+      diel: '3. diel',
+      popis: 'Stratégia pre hráčov do 1800 Elo',
+      ikona: '🧭',
+      priecinok: 'js/knihy/cesta-stratega-3/',
+      verzia: '2026-12-03a',
+      vlastnyPristup: true,
+      karta: {
+        nazov: 'Kroky K0 – K6',
+        od: 0,
+        predpona: 'K',
+        kroky: [
+          ['Bezpečnosť', 'Hrozí mi niečo? Šachy, brania, hrozby.'],
+          ['Súper',      'Čo sa zmenilo a čo chce súper?'],
+          ['Hodnotenie', 'Kráľ, aktivita, materiál, dámy, štruktúra.'],
+          ['Ciele',      'Kráľ, slabý pešiak, slabé pole, figúra?'],
+          ['Mikroplán',  'Cieľ – fáza – prostriedok.'],
+          ['Kandidáti',  'Ktoré ťahy plán plnia?'],
+          ['Kontrola',   'Čo je na mojom ťahu zlé?']
+        ],
+        typy: { hrozba: 1, ciel: 3, figura: 4, tah: 5, ukazka: 4 }
+      },
+      kapitoly: [
+        { cislo: 1,  nazov: 'Obmedzenie protihry – zabráň oslobodzujúcemu ťahu', subor: 'k01.js' }
+      ],
+      ulohVKapitole: 5,
+      test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
+              text: 'Zvládol si mikroplány 3. dielu.', pripravuje: true }
     }
   };
   const PRVA = Object.keys(KNIHY)[0];
@@ -518,6 +551,7 @@ const Knihy = (function () {
     }
 
     const nav = { obsah: obsahUrl, vsetko: o.vsetko };
+    if (b.karta) nav.karta = b.karta;      // diel s vlastnou kartou krokov (3. diel: K0 – K6)
     // test: hranica, odznak a názvy kapitol daného dielu (stránka testu ich ukáže vo výsledku)
     if (typ === 'test') {
       nav.test = { hranica: b.test.hranica, odznak: b.test.odznak, text: b.test.text };
