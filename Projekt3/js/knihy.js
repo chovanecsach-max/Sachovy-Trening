@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-06c';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-06d';
 
 const Knihy = (function () {
   'use strict';
@@ -118,7 +118,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1800 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-3/',
-      verzia: '2026-12-06',
+      verzia: '2026-12-06d',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Hodnotenie, plán a kroky K0 – K6' },
       karta: {
@@ -138,7 +138,8 @@ const Knihy = (function () {
       },
       kapitoly: [
         { cislo: 1,  nazov: 'Obmedzenie protihry – zabráň oslobodzujúcemu ťahu', subor: 'k01.js' },
-        { cislo: 2,  nazov: 'Kráľ v strede a rošády na opačné strany',          subor: 'k02.js' }
+        { cislo: 2,  nazov: 'Kráľ v strede a rošády na opačné strany',          subor: 'k02.js' },
+        { cislo: 3,  nazov: 'Pešiakový stred – sila a útok naň',                subor: 'k03.js' }
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
