@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cesta stratéga – úvod do dielu</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1117">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Šach tréning">
+
+<!--
+  Úvod do dielu knihy Cesta stratéga — krátka teória pred 1. kapitolou.
+  Adresa: kniha-uvod.html?kniha=cesta-stratega-1
+  Text je v súbore js/knihy/<kniha>/uvod.js (vyrába ho nástroj mimo webu, ručne sa neupravuje).
+  Úvod nemá úlohy: nič sa pri ňom neukladá do databázy a nič neodomyká.
+  V prehliadači si zapamätá len to, že ho hráč otvoril (obsah knihy potom ukáže ✓).
+-->
+
+<style>
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f6;
+  margin: 0;
+  padding: 10px;
+  color: #111827;
+}
+.app {
+  max-width: 1180px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  padding: 12px 14px 22px;
+  min-height: 60vh;
+}
+
+/* ── Tlačidlá (ako v hrách) ─────────────────────────────────────────── */
+button {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  font-family: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.primary   { background: #111827; color: white; font-weight: bold; }
+.primary:hover { background: #1f2937; }
+.secondary { background: #e5e7eb; color: #111827; }
+.secondary:hover { background: #d1d5db; }
+
+/* ── Horná lišta ────────────────────────────────────────────────────── */
+.lista {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.lista-nazov { font-size: 22px; font-weight: bold; }
+.lista-podtitul { font-size: 13px; color: #64748b; margin-top: 2px; }
+.lista button { white-space: nowrap; flex: none; }
+.lista-tlacidla { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* ── Text úvodu ─────────────────────────────────────────────────────── */
+.uvod { max-width: 780px; margin: 0 auto; font-size: 16px; line-height: 1.6; }
+.uvod h2 { font-size: 26px; line-height: 1.2; margin: 6px 0 2px; }
+.uvod .podnadpis { color: #64748b; font-size: 15px; margin: 0 0 16px; }
+
+/* Kompas */
+.sprievodca { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
+.avatar { flex: none; width: 64px; height: 64px; }
+.bublina {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #fffbeb;
+  border: 2px solid #fcd34d;
+  border-radius: 16px;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.bublina::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 20px;
+  border: 10px solid transparent;
+  border-right-color: #fcd34d;
+  border-left: 0;
+}
+.bublina .meno { font-weight: bold; font-size: 14px; color: #92400e; margin-bottom: 2px; }
+.bublina p { margin: 0 0 8px; }
+.bublina p:last-child { margin-bottom: 0; }
+
+/* Turistická značka (biela – červená – biela) pri nadpise časti */
+.znacka {
+  display: inline-flex; flex-direction: column; width: 22px; height: 19px;
+  border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px #cbd5e1; flex: none;
+}
+.znacka i { flex: 1; background: #fff; }
+.znacka i:nth-child(2) { background: #dc2626; }
+
+.cast { margin: 0 0 22px; }
+.cast h3 {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 19px; line-height: 1.3; margin: 0 0 8px;
+}
+.cast p { margin: 0 0 10px; }
+.cast ul { margin: 0 0 10px; padding-left: 22px; }
+.cast li { margin: 0 0 5px; }
+.cast li::marker { color: #b45309; }
+
+/* Karta krokov */
+.kroky {
+  list-style: none; margin: 4px 0 12px; padding: 10px 12px;
+  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px;
+  display: grid; gap: 6px;
+}
+.kroky li { display: grid; grid-template-columns: 38px 118px 1fr; gap: 10px; align-items: baseline; }
+.kroky .c {
+  align-self: center; justify-self: start;
+  min-width: 30px; padding: 2px 6px; border-radius: 8px; text-align: center;
+  background: #fef3c7; color: #92400e; font-weight: bold; font-size: 14px;
+}
+.kroky b { font-size: 15px; }
+.kroky span.o { color: #475569; font-size: 15px; }
+
+/* Spodné tlačidlá */
+.koniec {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  margin-top: 8px; padding-top: 14px; border-top: 1px solid #e5e7eb;
+}
+.koniec .pozn { color: #64748b; font-size: 14px; flex: 1 1 240px; }
+
+@media (max-width: 600px) {
+  .lista-nazov { font-size: 19px; }
+  .lista button { padding: 8px 10px; font-size: 14px; }
+  .uvod { font-size: 15px; }
+  .uvod h2 { font-size: 22px; }
+  .avatar { width: 48px; height: 48px; }
+  .bublina { padding: 10px 12px; font-size: 14px; }
+  .cast h3 { font-size: 17px; }
+  .kroky li { grid-template-columns: 36px 1fr; gap: 0 8px; }
+  .kroky .c { grid-row: span 2; align-self: start; margin-top: 2px; }
+  .kroky span.o { grid-column: 2; font-size: 14px; }
+  .koniec button { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="lista">
+    <div>
+      <div class="lista-nazov" id="nazov">Cesta stratéga</div>
+      <div class="lista-podtitul" id="podtitul"></div>
+    </div>
+    <div class="lista-tlacidla">
+      <button class="secondary" id="tlObsah">Obsah knihy</button>
+      <button class="secondary" onclick="location.href='index.html'">Späť na úvod</button>
+    </div>
+  </div>
+
+  <div class="uvod" id="uvod">
+    <p class="podnadpis">Načítavam úvod…</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script src="js/player.js"></script>
+<script src="js/knihy.js"></script>
+<script>
+// ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
+(window.VERZIE = window.VERZIE || {})['kniha-uvod.html'] = '2026-12-06';
+
+const KOMPAS_SVG =
+  '<svg class="avatar" viewBox="0 0 56 56" aria-hidden="true">' +
+  '<circle cx="28" cy="28" r="26" fill="#fff" stroke="#1e3a5f" stroke-width="2.5"/>' +
+  '<circle cx="28" cy="28" r="20" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>' +
+  '<path d="M28 9 L33 28 L28 47 L23 28 Z" fill="#1e3a5f"/>' +
+  '<path d="M28 9 L33 28 L23 28 Z" fill="#dc2626"/>' +
+  '<circle cx="28" cy="28" r="3" fill="#fff" stroke="#1e3a5f" stroke-width="1.5"/></svg>';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+// text zo súboru úvodu: najprv bezpečne escapovať, potom **tučné**
+function txt(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+function odseky(zoznam) { return (zoznam || []).map(p => '<p>' + txt(p) + '</p>').join(''); }
+
+function vykresli(kniha, U) {
+  const B = Knihy.KNIHY[kniha];
+  document.title = B.nazov + ' – ' + B.diel + ' – úvod';
+  document.getElementById('nazov').textContent = B.ikona + ' ' + B.nazov;
+  document.getElementById('podtitul').textContent = B.diel + ' · ' + B.popis;
+
+  let h = '<h2>' + txt(U.nazov) + '</h2>';
+  if (U.podtitul) h += '<p class="podnadpis">' + txt(U.podtitul) + '</p>';
+  h += '<div class="sprievodca">' + KOMPAS_SVG +
+       '<div class="bublina"><div class="meno">Kompas</div>' + odseky(U.kompas) + '</div></div>';
+  (U.casti || []).forEach(c => {
+    h += '<section class="cast"><h3><span class="znacka"><i></i><i></i><i></i></span>' +
+         '<span>' + txt(c.nadpis) + '</span></h3>';
+    h += odseky(c.odseky);
+    if (c.zoznam && c.zoznam.length) h += '<ul>' + c.zoznam.map(x => '<li>' + txt(x) + '</li>').join('') + '</ul>';
+    if (c.kroky && c.kroky.length) {
+      h += '<ol class="kroky">' + c.kroky.map(k =>
+        '<li><span class="c">' + esc(k[0]) + '</span><b>' + txt(k[1]) + '</b><span class="o">' + txt(k[2]) + '</span></li>'
+      ).join('') + '</ol>';
+    }
+    h += odseky(c.potom);
+    h += '</section>';
+  });
+  const prva = B.kapitoly[0];
+  h += '<div class="koniec">' +
+       '<span class="pozn">Úvod si môžeš kedykoľvek prečítať znova z obsahu knihy.</span>' +
+       '<button class="primary" id="tlPrva">Na kapitolu ' + prva.cislo + '</button>' +
+       '<button class="secondary" id="tlObsah2">Obsah knihy</button></div>';
+
+  const box = document.getElementById('uvod');
+  box.innerHTML = h;
+  document.getElementById('tlPrva').addEventListener('click', () => { location.href = Knihy.adresaKapitoly(kniha, prva.cislo); });
+  document.getElementById('tlObsah2').addEventListener('click', () => { location.href = Knihy.adresaObsahu(kniha); });
+}
+
+async function init() {
+  const kniha = Knihy.parametre().kniha, B = Knihy.KNIHY[kniha];
+  if (!B) { Knihy.oznam('📚', 'Kniha sa nenašla', 'Táto kniha neexistuje. Vyber ju v menu Knihy.'); return; }
+  document.getElementById('tlObsah').addEventListener('click', () => { location.href = Knihy.adresaObsahu(kniha); });
+  if (!B.uvod) {
+    Knihy.oznam('📚', 'Úvod sa pripravuje', 'Úvod k tomuto dielu ešte pripravujeme.',
+                [{ text: 'Obsah knihy', url: Knihy.adresaObsahu(kniha) }]);
+    return;
+  }
+  if (!await Knihy.prihlasenie(kniha)) return;
+  let U;
+  try {
+    U = await Knihy.nacitajData(kniha, B.uvod.subor);
+  } catch (e) {
+    console.error(e);
+    if (typeof reportError === 'function') { try { reportError('kniha úvod: ' + e.message, kniha); } catch (x) {} }
+    Knihy.oznam('⚠️', 'Úvod sa nenačítal', 'Skontroluj pripojenie a skús stránku načítať znova.',
+                [{ text: 'Načítať znova', url: location.href }, { text: 'Obsah knihy', url: Knihy.adresaObsahu(kniha) }]);
+    return;
+  }
+  vykresli(kniha, U);
+  Knihy.oznacUvod(kniha, Knihy.pouzivatel());
+}
+init();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e =>
+      console.warn('Service worker sa nezaregistroval:', e));
+  });
+}
+</script>
+</body>
+</html>
