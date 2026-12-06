@@ -8,6 +8,9 @@
 //  Stránky:  kniha.html?kniha=cesta-stratega-1            — obsah knihy
 //            kniha-kapitola.html?kniha=cesta-stratega-1&k=3 — kapitola
 //            kniha-test.html?kniha=cesta-stratega-1         — záverečný test
+//            kniha-uvod.html?kniha=cesta-stratega-1         — úvod do dielu (teória pred
+//                                     1. kapitolou, súbor js/knihy/<kniha>/uvod.js; bez úloh,
+//                                     nič neodomyká, prehliadač si pamätá len „prečítané“)
 //
 //  PRÍSTUP — rovnako ako pri hrách ho určuje tabuľka nastavenia:
 //      riadok 'knihy:<kniha>' (napr. 'knihy:cesta-stratega-1'); keď chýba,
@@ -40,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-03b';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-06';
 
 const Knihy = (function () {
   'use strict';
@@ -57,7 +60,8 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1400 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-1/',
-      verzia: '2026-10-29c',
+      verzia: '2026-12-06',
+      uvod: { subor: 'uvod.js', popis: 'Čo je stratégia a ako sa ňou riadiť' },
       kapitoly: [
         { cislo: 1,  nazov: 'Najprv súper a bezpečnosť',        subor: 'k01.js' },
         { cislo: 2,  nazov: 'Kto stojí lepšie',                 subor: 'k02.js' },
@@ -85,8 +89,9 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1600 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-2/',
-      verzia: '2026-11-03c',
+      verzia: '2026-12-06',
       vlastnyPristup: true,
+      uvod: { subor: 'uvod.js', popis: 'Od cieľa k plánu' },
       kapitoly: [
         { cislo: 1,  nazov: 'Súperov plán – profylaxia',        subor: 'k01.js' },
         { cislo: 2,  nazov: 'Materiál verzus aktivita',         subor: 'k02.js' },
@@ -113,8 +118,9 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1800 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-3/',
-      verzia: '2026-12-03b',
+      verzia: '2026-12-06',
       vlastnyPristup: true,
+      uvod: { subor: 'uvod.js', popis: 'Hodnotenie, plán a kroky K0 – K6' },
       karta: {
         nazov: 'Kroky K0 – K6',
         od: 0,
@@ -131,7 +137,8 @@ const Knihy = (function () {
         typy: { hrozba: 1, ciel: 3, figura: 4, tah: 5, ukazka: 4 }
       },
       kapitoly: [
-        { cislo: 1,  nazov: 'Obmedzenie protihry – zabráň oslobodzujúcemu ťahu', subor: 'k01.js' }
+        { cislo: 1,  nazov: 'Obmedzenie protihry – zabráň oslobodzujúcemu ťahu', subor: 'k01.js' },
+        { cislo: 2,  nazov: 'Kráľ v strede a rošády na opačné strany',          subor: 'k02.js' }
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
@@ -449,6 +456,16 @@ const Knihy = (function () {
   function adresaObsahu(kniha) { return 'kniha.html?kniha=' + encodeURIComponent(kniha); }
   function adresaKapitoly(kniha, n) { return 'kniha-kapitola.html?kniha=' + encodeURIComponent(kniha) + '&k=' + n; }
   function adresaTestu(kniha) { return 'kniha-test.html?kniha=' + encodeURIComponent(kniha); }
+  function adresaUvodu(kniha) { return 'kniha-uvod.html?kniha=' + encodeURIComponent(kniha); }
+
+  // Úvod do dielu: prehliadač si pamätá len to, že ho hráč otvoril (do databázy sa nič nepíše).
+  function klucUvodu(kniha, userId) { return 'kniha_uvod_' + kniha + '_' + (userId || 'lokalne'); }
+  function uvodPrecitany(kniha, userId) {
+    try { return localStorage.getItem(klucUvodu(kniha, userId)) === '1'; } catch (e) { return false; }
+  }
+  function oznacUvod(kniha, userId) {
+    try { localStorage.setItem(klucUvodu(kniha, userId), '1'); } catch (e) {}
+  }
 
   // Prihlásenie, údržba, platnosť a prístup. Vráti true, keď sa môže pokračovať.
   async function prihlasenie(kniha) {
@@ -587,6 +604,9 @@ const Knihy = (function () {
     adresaObsahu: adresaObsahu,
     adresaKapitoly: adresaKapitoly,
     adresaTestu: adresaTestu,
+    adresaUvodu: adresaUvodu,
+    uvodPrecitany: uvodPrecitany,
+    oznacUvod: oznacUvod,
     oznam: oznam,
     spustiStranku: spustiStranku,
     jeLokalne: jeLokalne,
