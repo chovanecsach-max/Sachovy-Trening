@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-06';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-06b';
 
 const Knihy = (function () {
   'use strict';
@@ -89,7 +89,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1600 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-2/',
-      verzia: '2026-12-06',
+      verzia: '2026-12-06b',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Od cieľa k plánu' },
       kapitoly: [
