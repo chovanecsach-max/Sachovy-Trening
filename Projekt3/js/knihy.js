@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-06h';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-06i';
 
 const Knihy = (function () {
   'use strict';
@@ -118,7 +118,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1800 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-3/',
-      verzia: '2026-12-06h',
+      verzia: '2026-12-06i',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Hodnotenie, plán a kroky K0 – K6' },
       karta: {
@@ -143,7 +143,8 @@ const Knihy = (function () {
         { cislo: 4,  nazov: 'Prielom – čo sa otvorí',                           subor: 'k04.js' },
         { cislo: 5,  nazov: 'Otvorený a polootvorený stĺpec – vstupné pole',    subor: 'k05.js' },
         { cislo: 6,  nazov: 'Strelec proti jazdcovi',                           subor: 'k06.js' },
-        { cislo: 7,  nazov: 'Dvojica strelcov',                                 subor: 'k07.js' }
+        { cislo: 7,  nazov: 'Dvojica strelcov',                                 subor: 'k07.js' },
+        { cislo: 8,  nazov: 'Výmeny – čo zostane na šachovnici',                subor: 'k08.js' }
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
