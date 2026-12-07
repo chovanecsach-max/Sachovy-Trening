@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-07d';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-07e';
 
 const Knihy = (function () {
   'use strict';
@@ -109,7 +109,7 @@ const Knihy = (function () {
       test: { nazov: 'Test zo stratégie 2', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 2',
               text: 'Zvládol si mikroplány 2. dielu.' }
     },
-    // 3. diel: kapitoly pribúdajú postupne, test príde po poslednej kapitole (pripravuje: true).
+    // 3. diel: 11 kapitol a test.
     //  karta: tento diel nemá kartu piatich krokov, ale kroky K0 – K6. Stránka kapitoly a testu
     //  ju dostane v nav.karta; „typy“ hovorí, ktorý krok sa zvýrazní, keď ho úloha neuvádza.
     'cesta-stratega-3': {
@@ -118,7 +118,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1800 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-3/',
-      verzia: '2026-12-07d',
+      verzia: '2026-12-07e',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Hodnotenie, plán a kroky K0 – K6' },
       karta: {
@@ -151,7 +151,7 @@ const Knihy = (function () {
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
-              text: 'Zvládol si mikroplány 3. dielu.', pripravuje: true }
+              text: 'Zvládol si mikroplány 3. dielu.' }
     }
   };
   const PRVA = Object.keys(KNIHY)[0];
