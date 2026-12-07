@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-07e';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-07f';
 
 const Knihy = (function () {
   'use strict';
@@ -107,9 +107,10 @@ const Knihy = (function () {
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 2', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 2',
-              text: 'Zvládol si mikroplány 2. dielu.' }
+              text: 'Zvládol si mikroplány 2. dielu. Môžeš pokračovať do 3. dielu.' }
     },
     // 3. diel: 11 kapitol a test.
+    //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-3'; otvorí ho knihy-3-pre-vsetkych.sql.
     //  karta: tento diel nemá kartu piatich krokov, ale kroky K0 – K6. Stránka kapitoly a testu
     //  ju dostane v nav.karta; „typy“ hovorí, ktorý krok sa zvýrazní, keď ho úloha neuvádza.
     'cesta-stratega-3': {
