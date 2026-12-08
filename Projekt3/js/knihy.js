@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-08b';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-08c';
 
 const Knihy = (function () {
   'use strict';
@@ -168,13 +168,14 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 2000 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-4/',
-      verzia: '2026-12-08b',
+      verzia: '2026-12-08c',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Typ pozície, druh ťahu a čo za čo' },
       karta: KARTA_K0_K6,
       kapitoly: [
         { cislo: 1,  nazov: 'Trvalá výhoda – drž kontrolu', subor: 'k01.js' },
-        { cislo: 2,  nazov: 'Dočasná výhoda – nepoľav',     subor: 'k02.js' }
+        { cislo: 2,  nazov: 'Dočasná výhoda – nepoľav',     subor: 'k02.js' },
+        { cislo: 3,  nazov: 'Horšia pozícia – zmeň jej charakter', subor: 'k03.js' }
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 4', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 4',
