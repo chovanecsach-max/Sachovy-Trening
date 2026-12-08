@@ -43,12 +43,31 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-07f';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-08a';
 
 const Knihy = (function () {
   'use strict';
 
   const PERSONAL = ['admin', 'hlavny_trener', 'trener'];
+
+  // Karta krokov K0 – K6 – spoločná pre 3. a 4. diel (texty krokov sa menia len tu).
+  //  Stránka kapitoly a testu ju dostane v nav.karta; „typy“ hovorí, ktorý krok sa zvýrazní,
+  //  keď ho úloha neuvádza.
+  const KARTA_K0_K6 = {
+    nazov: 'Kroky K0 – K6',
+    od: 0,
+    predpona: 'K',
+    kroky: [
+      ['Bezpečnosť', 'Hrozí mi niečo? Šachy, brania, hrozby.'],
+      ['Súper',      'Čo sa zmenilo a čo chce súper?'],
+      ['Hodnotenie', 'Kráľ, aktivita, materiál, dámy, štruktúra.'],
+      ['Ciele',      'Kráľ, slabý pešiak, slabé pole, figúra?'],
+      ['Mikroplán',  'Cieľ – fáza – prostriedok.'],
+      ['Kandidáti',  'Ktoré ťahy plán plnia?'],
+      ['Kontrola',   'Čo je na mojom ťahu zlé?']
+    ],
+    typy: { hrozba: 1, ciel: 3, figura: 4, tah: 5, ukazka: 4 }
+  };
 
   // ── Knihy ───────────────────────────────────────────────────────────────
   //  verzia = značka obsahu; pri novom obsahu kapitol ju zmeň, aby prehliadač
@@ -111,8 +130,7 @@ const Knihy = (function () {
     },
     // 3. diel: 11 kapitol a test.
     //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-3'; otvorí ho knihy-3-pre-vsetkych.sql.
-    //  karta: tento diel nemá kartu piatich krokov, ale kroky K0 – K6. Stránka kapitoly a testu
-    //  ju dostane v nav.karta; „typy“ hovorí, ktorý krok sa zvýrazní, keď ho úloha neuvádza.
+    //  karta: tento diel nemá kartu piatich krokov, ale kroky K0 – K6 (KARTA_K0_K6 vyššie).
     'cesta-stratega-3': {
       nazov: 'Cesta stratéga',
       diel: '3. diel',
@@ -122,21 +140,7 @@ const Knihy = (function () {
       verzia: '2026-12-07e',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Hodnotenie, plán a kroky K0 – K6' },
-      karta: {
-        nazov: 'Kroky K0 – K6',
-        od: 0,
-        predpona: 'K',
-        kroky: [
-          ['Bezpečnosť', 'Hrozí mi niečo? Šachy, brania, hrozby.'],
-          ['Súper',      'Čo sa zmenilo a čo chce súper?'],
-          ['Hodnotenie', 'Kráľ, aktivita, materiál, dámy, štruktúra.'],
-          ['Ciele',      'Kráľ, slabý pešiak, slabé pole, figúra?'],
-          ['Mikroplán',  'Cieľ – fáza – prostriedok.'],
-          ['Kandidáti',  'Ktoré ťahy plán plnia?'],
-          ['Kontrola',   'Čo je na mojom ťahu zlé?']
-        ],
-        typy: { hrozba: 1, ciel: 3, figura: 4, tah: 5, ukazka: 4 }
-      },
+      karta: KARTA_K0_K6,
       kapitoly: [
         { cislo: 1,  nazov: 'Obmedzenie protihry – zabráň oslobodzujúcemu ťahu', subor: 'k01.js' },
         { cislo: 2,  nazov: 'Kráľ v strede a rošády na opačné strany',          subor: 'k02.js' },
@@ -153,6 +157,27 @@ const Knihy = (function () {
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
               text: 'Zvládol si mikroplány 3. dielu.' }
+    },
+    // 4. diel (do 2000 Elo): kapitoly pribúdajú postupne, test sa pripravuje.
+    //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-4' – kým ho admin nepridá,
+    //  vidia 4. diel len admin a testeri.
+    //  karta: kroky K0 – K6 ako v 3. diele.
+    'cesta-stratega-4': {
+      nazov: 'Cesta stratéga',
+      diel: '4. diel',
+      popis: 'Stratégia pre hráčov do 2000 Elo',
+      ikona: '🧭',
+      priecinok: 'js/knihy/cesta-stratega-4/',
+      verzia: '2026-12-08a',
+      vlastnyPristup: true,
+      uvod: { subor: 'uvod.js', popis: 'Typ pozície, druh ťahu a čo za čo' },
+      karta: KARTA_K0_K6,
+      kapitoly: [
+        { cislo: 1,  nazov: 'Trvalá výhoda – drž kontrolu', subor: 'k01.js' }
+      ],
+      ulohVKapitole: 5,
+      test: { nazov: 'Test zo stratégie 4', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 4',
+              text: 'Zvládol si mikroplány 4. dielu.', pripravuje: true }
     }
   };
   const PRVA = Object.keys(KNIHY)[0];
