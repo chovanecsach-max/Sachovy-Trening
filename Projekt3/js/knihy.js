@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-14c';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-14d';
 
 const Knihy = (function () {
   'use strict';
@@ -168,7 +168,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 2000 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-4/',
-      verzia: '2026-12-14b',
+      verzia: '2026-12-14d',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Typ pozície, druh ťahu a čo za čo' },
       karta: KARTA_K0_K6,
@@ -180,7 +180,8 @@ const Knihy = (function () {
         { cislo: 5,  nazov: 'Napätie a štruktúra – držať, alebo meniť?', subor: 'k05.js' },
         { cislo: 6,  nazov: 'Útok s obeťou – materiál za čas a kráľa', subor: 'k06.js' },
         { cislo: 7,  nazov: 'Izolovaný pešiak a visiaci pešiaci – štruktúra za aktivitu', subor: 'k07.js' },
-        { cislo: 8,  nazov: 'Neštandardný pomer materiálu', subor: 'k08.js' }
+        { cislo: 8,  nazov: 'Neštandardný pomer materiálu', subor: 'k08.js' },
+        { cislo: 9,  nazov: 'Komplex slabých polí a slabá uhlopriečka', subor: 'k09.js' }
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 4', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 4',
