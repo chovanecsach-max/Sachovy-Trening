@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-14';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-14b';
 
 const Knihy = (function () {
   'use strict';
@@ -168,7 +168,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 2000 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-4/',
-      verzia: '2026-12-14',
+      verzia: '2026-12-14b',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Typ pozície, druh ťahu a čo za čo' },
       karta: KARTA_K0_K6,
