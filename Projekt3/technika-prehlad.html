@@ -57,11 +57,22 @@ td.meno { white-space: nowrap; font-weight: bold; color: #111827; }
 td.meno .skupina { display: block; font-weight: normal; font-size: 11px; color: #94a3b8; }
 tr.nehral td.meno { color: #64748b; font-weight: normal; }
 .zvl { font-size: 16px; font-weight: bold; color: #166534; }
-.ser { font-size: 14px; font-weight: bold; color: #1e3a5f; }
+.ser { font-size: 14px; font-weight: bold; color: #1e3a5f; white-space: nowrap; }
 td.hotovo { background: #f0fdf4; }
 .slabo { display: block; font-size: 11px; color: #94a3b8; font-weight: normal; white-space: nowrap; }
 .nic { color: #cbd5e1; }
 .empty { text-align: center; color: #64748b; font-style: italic; padding: 30px; }
+
+/* Prehľad hráčov: hlavička (prvé dva riadky) a stĺpec s menami hráčov ostávajú
+   na mieste (úprava 15. 12. 2026). Tabuľka sa posúva vo vlastnom okne – hore-dole
+   aj do strán. Druhý riadok hlavičky (stupne / úlohy) sa prilepí tesne pod prvý;
+   jeho výšku dopočíta funkcia nastavHlavicku(). */
+.table-wrapper.pevna { overflow: auto; max-height: 78vh; }
+#tbl { border-collapse: separate; border-spacing: 0; }
+#tbl th { position: sticky; top: 0; z-index: 2; }
+#tbl thead tr + tr th { top: var(--vyska-1-riadku, 31px); }
+#tbl th.roh { left: 0; z-index: 3; box-shadow: 2px 0 0 #fff; }
+#tbl td.meno { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 2px 0 0 #cbd5e1; }
 
 .legenda { margin-top: 16px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px;
            background: #f8fafc; font-size: 13px; color: #475569; line-height: 1.6; }
@@ -155,7 +166,7 @@ td.priebeh .chyba { color: #b91c1c; font-weight: bold; }
       <div class="tile"><div class="n" id="tStupne">0</div><div class="l">Zvládnutých stupňov</div></div>
       <div class="tile ok"><div class="n" id="tVsetko">0</div><div class="l">Zvládli všetko</div></div>
     </div>
-    <div class="table-wrapper">
+    <div class="table-wrapper pevna">
       <table id="tbl" hidden>
         <thead id="thead"></thead>
         <tbody id="tbody"></tbody>
@@ -214,7 +225,7 @@ td.priebeh .chyba { color: #b91c1c; font-weight: bold; }
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-12-02b';
+(window.VERZIE = window.VERZIE || {})['technika-prehlad.html'] = '2026-12-15';
 
 // Údaje pripravujú funkcie technika_prehlad a technika_hrac
 // (pozri 11-technika-prehlad.sql a 12-koncovky.sql). Tréner vidí len hráčov
@@ -402,7 +413,7 @@ function render() {
   $('tiles').hidden = false;
 
   $('thead').innerHTML =
-    '<tr><th class="vlavo" rowspan="2">Hráč</th>' +
+    '<tr><th class="vlavo roh" rowspan="2">Hráč</th>' +
     TEMY.map(t => `<th class="tema" colspan="${stupneTemy(t).length}">${escapeHtml(t.nazov)}${t.stupne ? ' – úlohy' : ''}</th>`).join('') +
     '<th class="prvy" rowspan="2">Pozícií</th><th rowspan="2">Naposledy</th></tr>' +
     '<tr>' + TEMY.map(t => stupneTemy(t).map((s, i) => `<th class="${i === 0 ? 'prvy' : ''}" title="${nazovStupna(t.kluc, s)}">${t.stupne ? s + '.' : nazovStupna(t.kluc, s)}</th>`).join('')).join('') + '</tr>';
@@ -425,6 +436,7 @@ function render() {
            `<td>${h.naposledy ? escapeHtml(predDnami(h.naposledy)) : '<span class="nic">–</span>'}</td></tr>`;
   }).join('');
   $('tbl').hidden = false;
+  nastavHlavicku();
 
   $('legenda').innerHTML =
     `<b>✓</b> – stupeň je zvládnutý: ${OBL.uspech} ${treba}-krát za sebou. ` +
@@ -435,6 +447,14 @@ function render() {
     OBL.neuspech + ' ' +
     `Kliknutím na hráča otvoríš jeho posledné pozície.`;
   $('legenda').hidden = false;
+}
+
+// Druhý riadok hlavičky (stupne / úlohy) sa má pri posúvaní prilepiť tesne pod
+// prvý riadok (názvy matov / koncoviek) – preto treba poznať výšku prvého riadku.
+function nastavHlavicku() {
+  const prvy = $('thead').rows[0];
+  if (!prvy || $('tbl').hidden) return;
+  $('tbl').style.setProperty('--vyska-1-riadku', prvy.getBoundingClientRect().height + 'px');
 }
 
 /* ===== Detail hráča ===== */
@@ -715,7 +735,8 @@ async function init() {
     const tr = e.target.closest('tr[data-user]');
     if (tr) otvorDetail(tr.dataset.user);
   });
-  $('dSpat').addEventListener('click', ukazPrehlad);
+  $('dSpat').addEventListener('click', () => { ukazPrehlad(); nastavHlavicku(); });
+  window.addEventListener('resize', nastavHlavicku);
   $('dTbody').addEventListener('click', e => {
     const btn = e.target.closest('[data-poz]');
     if (btn && posledne[Number(btn.dataset.poz)]) ukazPoziciu(posledne[Number(btn.dataset.poz)]);
