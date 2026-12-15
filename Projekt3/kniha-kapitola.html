@@ -233,6 +233,7 @@ body.pevne .tlacidla,body.pevne .tlacidla:not(:has(button:not([hidden]))){displa
         <button class="tl druhe" id="tl-pomocka">Pomôcka</button>
         <button class="tl druhe" id="tl-riesenie" hidden>Ukáž riešenie</button>
         <button class="tl druhe" id="tl-znova" hidden>Skúsiť znova</button>
+        <button class="tl druhe" id="tl-analyza" hidden title="Otvor pozíciu na Lichess Analysis Board">🔍 Analyzovať</button>
         <button class="tl" id="tl-dalej" hidden>Ďalej</button>
       </div>
     </div>
@@ -489,7 +490,7 @@ function zapisTah(p, prefix){
   komentar(p.kom, vazba(), (prefix||'')+tah(sk));
 }
 function tlacidla(o){
-  ['pomocka','riesenie','znova','dalej'].forEach(function(k){ var b=$('tl-'+k); b.hidden = !o[k]; });
+  ['pomocka','riesenie','znova','analyza','dalej'].forEach(function(k){ var b=$('tl-'+k); b.hidden = !o[k]; });
   $('tl-dalej').textContent = o.dalejText || 'Ďalej';
 }
 function vycistiSpravu(){ sprava().innerHTML=''; sprava().className='sprava'; }
@@ -503,6 +504,7 @@ function zacniHru(i){
   $('tl-riesenie').addEventListener('click', ukazRiesenie);
   $('tl-znova').addEventListener('click', skusZnova);
   $('tl-dalej').addEventListener('click', dalej);
+  $('tl-analyza').addEventListener('click', otvorAnalyzu);
   $('nav-zac').addEventListener('click', function(){ navig('zac'); });
   $('nav-spat').addEventListener('click', function(){ navig('spat'); });
   $('nav-vpred').addEventListener('click', function(){ navig('vpred'); });
@@ -742,8 +744,16 @@ function koniecUlohy(cezAlt){
     pridaj('Hviezdy za úlohu: <span style="color:#b45309;letter-spacing:2px">'+'★★★'.slice(0,hv)+'</span>');
     $('otazka').textContent = hv===3 ? 'Výborne, vyriešené na prvý pokus! Prečítaj si vysvetlenie a pokračuj.' : 'Úloha je vyriešená. Prečítaj si vysvetlenie a pokračuj.';
   } else $('otazka').textContent = 'To je koniec ukážky. Teraz to skús sám.';
-  tlacidla({dalej:true, dalejText: stav.hra < K.hry.length-1 ? 'Ďalšia úloha' : 'Koniec kapitoly'}); ukaz();
+  tlacidla({dalej:true, analyza:true, dalejText: stav.hra < K.hry.length-1 ? 'Ďalšia úloha' : 'Koniec kapitoly'}); ukaz();
   stav.krok = h.kroky.length;
+}
+// Analýza ako v taktike (training.html): po ukončení úlohy otvorí východiskovú pozíciu úlohy
+// na Lichess Analysis Board v novej karte; šachovnica je otočená tak ako na stránke.
+function otvorAnalyzu(){
+  var h=hraAkt(); if (!h || stav.krok < h.kroky.length) return;
+  // lomky musia zostať ako '/', medzery ako '_' (encodeURIComponent by zakódoval aj '/')
+  var fen=String(h.fen||'').trim().replace(/ /g,'_'); if (!fen) return;
+  window.open('https://lichess.org/analysis/'+fen+(h.orient==='b' ? '?color=black' : ''), '_blank', 'noopener');
 }
 function dalej(){
   var h=hraAkt(); stav.prezeram=false;
@@ -806,7 +816,7 @@ uvod();
 <script src="js/knihy.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['kniha-kapitola.html'] = '2026-12-03b';
+(window.VERZIE = window.VERZIE || {})['kniha-kapitola.html'] = '2026-12-15b';
 // Prihlásenie, prístup, načítanie obsahu a postupu — pozri js/knihy.js.
 // Pri otvorení zo súboru (file://) sa prihlásenie preskočí.
 Knihy.spustiStranku('kapitola');
