@@ -43,12 +43,31 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-07a';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-16b';
 
 const Knihy = (function () {
   'use strict';
 
   const PERSONAL = ['admin', 'hlavny_trener', 'trener'];
+
+  // Karta krokov K0 – K6 – spoločná pre 3. a 4. diel (texty krokov sa menia len tu).
+  //  Stránka kapitoly a testu ju dostane v nav.karta; „typy“ hovorí, ktorý krok sa zvýrazní,
+  //  keď ho úloha neuvádza.
+  const KARTA_K0_K6 = {
+    nazov: 'Kroky K0 – K6',
+    od: 0,
+    predpona: 'K',
+    kroky: [
+      ['Bezpečnosť', 'Hrozí mi niečo? Šachy, brania, hrozby.'],
+      ['Súper',      'Čo sa zmenilo a čo chce súper?'],
+      ['Hodnotenie', 'Kráľ, aktivita, materiál, dámy, štruktúra.'],
+      ['Ciele',      'Kráľ, slabý pešiak, slabé pole, figúra?'],
+      ['Mikroplán',  'Cieľ – fáza – prostriedok.'],
+      ['Kandidáti',  'Ktoré ťahy plán plnia?'],
+      ['Kontrola',   'Čo je na mojom ťahu zlé?']
+    ],
+    typy: { hrozba: 1, ciel: 3, figura: 4, tah: 5, ukazka: 4 }
+  };
 
   // ── Knihy ───────────────────────────────────────────────────────────────
   //  verzia = značka obsahu; pri novom obsahu kapitol ju zmeň, aby prehliadač
@@ -89,7 +108,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1600 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-2/',
-      verzia: '2026-12-06c',
+      verzia: '2026-12-16',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Od cieľa k plánu' },
       kapitoly: [
@@ -107,35 +126,21 @@ const Knihy = (function () {
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 2', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 2',
-              text: 'Zvládol si mikroplány 2. dielu.' }
+              text: 'Zvládol si mikroplány 2. dielu. Môžeš pokračovať do 3. dielu.' }
     },
-    // 3. diel: kapitoly pribúdajú postupne, test príde po poslednej kapitole (pripravuje: true).
-    //  karta: tento diel nemá kartu piatich krokov, ale kroky K0 – K6. Stránka kapitoly a testu
-    //  ju dostane v nav.karta; „typy“ hovorí, ktorý krok sa zvýrazní, keď ho úloha neuvádza.
+    // 3. diel: 11 kapitol a test.
+    //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-3'; otvorí ho knihy-3-pre-vsetkych.sql.
+    //  karta: tento diel nemá kartu piatich krokov, ale kroky K0 – K6 (KARTA_K0_K6 vyššie).
     'cesta-stratega-3': {
       nazov: 'Cesta stratéga',
       diel: '3. diel',
       popis: 'Stratégia pre hráčov do 1800 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-3/',
-      verzia: '2026-12-07a',
+      verzia: '2026-12-16',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Hodnotenie, plán a kroky K0 – K6' },
-      karta: {
-        nazov: 'Kroky K0 – K6',
-        od: 0,
-        predpona: 'K',
-        kroky: [
-          ['Bezpečnosť', 'Hrozí mi niečo? Šachy, brania, hrozby.'],
-          ['Súper',      'Čo sa zmenilo a čo chce súper?'],
-          ['Hodnotenie', 'Kráľ, aktivita, materiál, dámy, štruktúra.'],
-          ['Ciele',      'Kráľ, slabý pešiak, slabé pole, figúra?'],
-          ['Mikroplán',  'Cieľ – fáza – prostriedok.'],
-          ['Kandidáti',  'Ktoré ťahy plán plnia?'],
-          ['Kontrola',   'Čo je na mojom ťahu zlé?']
-        ],
-        typy: { hrozba: 1, ciel: 3, figura: 4, tah: 5, ukazka: 4 }
-      },
+      karta: KARTA_K0_K6,
       kapitoly: [
         { cislo: 1,  nazov: 'Obmedzenie protihry – zabráň oslobodzujúcemu ťahu', subor: 'k01.js' },
         { cislo: 2,  nazov: 'Kráľ v strede a rošády na opačné strany',          subor: 'k02.js' },
@@ -145,11 +150,44 @@ const Knihy = (function () {
         { cislo: 6,  nazov: 'Strelec proti jazdcovi',                           subor: 'k06.js' },
         { cislo: 7,  nazov: 'Dvojica strelcov',                                 subor: 'k07.js' },
         { cislo: 8,  nazov: 'Výmeny – čo zostane na šachovnici',                subor: 'k08.js' },
-        { cislo: 9,  nazov: 'Pozičná obeť – čo za čo',                          subor: 'k09.js' }
+        { cislo: 9,  nazov: 'Pozičná obeť – čo za čo',                          subor: 'k09.js' },
+        { cislo: 10, nazov: 'Vlastné slabiny',                                  subor: 'k10.js' },
+        { cislo: 11, nazov: 'Prechod do koncovky',                              subor: 'k11.js' }
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
-              text: 'Zvládol si mikroplány 3. dielu.', pripravuje: true }
+              text: 'Zvládol si mikroplány 3. dielu.' }
+    },
+    // 4. diel (do 2000 Elo): 11 kapitol a test.
+    //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-4' – kým ho admin nepridá,
+    //  vidia 4. diel len admin a testeri.
+    //  karta: kroky K0 – K6 ako v 3. diele.
+    'cesta-stratega-4': {
+      nazov: 'Cesta stratéga',
+      diel: '4. diel',
+      popis: 'Stratégia pre hráčov do 2000 Elo',
+      ikona: '🧭',
+      priecinok: 'js/knihy/cesta-stratega-4/',
+      verzia: '2026-12-15b',
+      vlastnyPristup: true,
+      uvod: { subor: 'uvod.js', popis: 'Typ pozície, druh ťahu a čo za čo' },
+      karta: KARTA_K0_K6,
+      kapitoly: [
+        { cislo: 1,  nazov: 'Trvalá výhoda – drž kontrolu', subor: 'k01.js' },
+        { cislo: 2,  nazov: 'Dočasná výhoda – nepoľav',     subor: 'k02.js' },
+        { cislo: 3,  nazov: 'Horšia pozícia – zmeň jej charakter', subor: 'k03.js' },
+        { cislo: 4,  nazov: 'Obrana pod tlakom – jediný ťah, protiútok, pevnosť', subor: 'k04.js' },
+        { cislo: 5,  nazov: 'Napätie a štruktúra – držať, alebo meniť?', subor: 'k05.js' },
+        { cislo: 6,  nazov: 'Útok s obeťou – materiál za čas a kráľa', subor: 'k06.js' },
+        { cislo: 7,  nazov: 'Izolovaný pešiak a visiaci pešiaci – štruktúra za aktivitu', subor: 'k07.js' },
+        { cislo: 8,  nazov: 'Neštandardný pomer materiálu', subor: 'k08.js' },
+        { cislo: 9,  nazov: 'Komplex slabých polí a slabá uhlopriečka', subor: 'k09.js' },
+        { cislo: 10, nazov: 'Priestor – zovretie a boj proti nemu', subor: 'k10.js' },
+        { cislo: 11, nazov: 'Druhá slabina',                        subor: 'k11.js' }
+      ],
+      ulohVKapitole: 5,
+      test: { nazov: 'Test zo stratégie 4', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 4',
+              text: 'Zvládol si mikroplány 4. dielu.' }
     }
   };
   const PRVA = Object.keys(KNIHY)[0];
