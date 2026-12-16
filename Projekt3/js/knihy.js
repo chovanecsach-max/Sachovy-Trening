@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-16';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-16c';
 
 const Knihy = (function () {
   'use strict';
@@ -79,7 +79,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1400 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-1/',
-      verzia: '2026-12-06',
+      verzia: '2026-12-16',
       uvod: { subor: 'uvod.js', popis: 'Čo je stratégia a ako sa ňou riadiť' },
       kapitoly: [
         { cislo: 1,  nazov: 'Najprv súper a bezpečnosť',        subor: 'k01.js' },
@@ -108,7 +108,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1600 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-2/',
-      verzia: '2026-12-14',
+      verzia: '2026-12-16',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Od cieľa k plánu' },
       kapitoly: [
