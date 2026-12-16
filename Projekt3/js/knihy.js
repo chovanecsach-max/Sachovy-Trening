@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-15';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-16';
 
 const Knihy = (function () {
   'use strict';
@@ -137,7 +137,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1800 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-3/',
-      verzia: '2026-12-07e',
+      verzia: '2026-12-16',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Hodnotenie, plán a kroky K0 – K6' },
       karta: KARTA_K0_K6,
@@ -158,7 +158,7 @@ const Knihy = (function () {
       test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
               text: 'Zvládol si mikroplány 3. dielu.' }
     },
-    // 4. diel (do 2000 Elo): kapitoly pribúdajú postupne, test sa pripravuje.
+    // 4. diel (do 2000 Elo): 11 kapitol a test.
     //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-4' – kým ho admin nepridá,
     //  vidia 4. diel len admin a testeri.
     //  karta: kroky K0 – K6 ako v 3. diele.
@@ -168,7 +168,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 2000 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-4/',
-      verzia: '2026-12-15',
+      verzia: '2026-12-15b',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Typ pozície, druh ťahu a čo za čo' },
       karta: KARTA_K0_K6,
@@ -187,7 +187,7 @@ const Knihy = (function () {
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 4', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 4',
-              text: 'Zvládol si mikroplány 4. dielu.', pripravuje: true }
+              text: 'Zvládol si mikroplány 4. dielu.' }
     }
   };
   const PRVA = Object.keys(KNIHY)[0];
