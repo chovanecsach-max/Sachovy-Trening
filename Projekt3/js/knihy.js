@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-16c';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-17';
 
 const Knihy = (function () {
   'use strict';
@@ -156,11 +156,10 @@ const Knihy = (function () {
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 3', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 3',
-              text: 'Zvládol si mikroplány 3. dielu.' }
+              text: 'Zvládol si mikroplány 3. dielu. Môžeš pokračovať do 4. dielu.' }
     },
     // 4. diel (do 2000 Elo): 11 kapitol a test.
-    //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-4' – kým ho admin nepridá,
-    //  vidia 4. diel len admin a testeri.
+    //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-4'; otvorí ho knihy-4-pre-vsetkych.sql.
     //  karta: kroky K0 – K6 ako v 3. diele.
     'cesta-stratega-4': {
       nazov: 'Cesta stratéga',

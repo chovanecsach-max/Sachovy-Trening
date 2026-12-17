@@ -19,7 +19,7 @@
 //  ak je na stránke načítaný; inak zo zoznamu nižšie.
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['zadania-druhy.js'] = '2026-12-07';
+(window.VERZIE = window.VERZIE || {})['zadania-druhy.js'] = '2026-12-17';
 
 const ZadaniaDruhy = (function () {
   'use strict';
@@ -53,7 +53,7 @@ const ZadaniaDruhy = (function () {
 
   // Názvy kníh, keď na stránke nie je knihy.js
   const KNIHY_NAZVY = { 'cesta-stratega-1': 'Cesta stratéga – 1. diel', 'cesta-stratega-2': 'Cesta stratéga – 2. diel',
-                        'cesta-stratega-3': 'Cesta stratéga – 3. diel' };
+                        'cesta-stratega-3': 'Cesta stratéga – 3. diel', 'cesta-stratega-4': 'Cesta stratéga – 4. diel' };
 
   const TYPY = ['zvladnut', 'pokusy', 'kapitoly', 'test'];
   const je         = a => !!a && TYPY.includes(a.target_type);
