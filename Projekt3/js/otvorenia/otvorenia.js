@@ -1,4 +1,4 @@
-// otvorenia.js – Tréning otvorenia, verzia 2.9 · 23. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 3.0 · 23. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
 (window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-23';
 
@@ -2887,7 +2887,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 2.9 · 23. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 3.0 · 23. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -3016,6 +3016,7 @@ function OtvoreniaStart() {
   function save(withText) {
     try { localStorage.setItem(STORE, JSON.stringify({ settings: S.settings, fileName: S.fileName })); } catch (e) { /* nič */ }
     libTouch(withText === true);
+    if (WEB) sySettings();
   }
   function loadStore() {
     try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; }
@@ -5490,6 +5491,7 @@ function OtvoreniaStart() {
   }
   function pgSave() {
     var raw = JSON.stringify(PG.data);
+    if (WEB) syTouch();
     try { localStorage.setItem(PSTORE + PG.file, raw); PG.raw = raw; }
     catch (e) {
       if (!PG.warned) { PG.warned = true; alert('Pokrok sa nepodarilo uložiť v prehliadači. Použi Exportovať pokrok, aby si o neho neprišiel.'); }
@@ -5790,10 +5792,11 @@ function OtvoreniaStart() {
     }
 
     h += badgesHtml();
-    h += '<div class="sect">Uloženie</div><p class="hint">Pokrok sa ukladá v tomto prehliadači pre ' + (WEB ? 'repertoár' : 'súbor') + ' <b>' + esc(repName()) +
-      '</b>. Na prenos na iný počítač ho exportuj do súboru a tam ho importuj (záznamy sa zlúčia, novšie vyhrávajú).</p>' +
-      '<div class="tp-buttons"><button class="btn small" id="pgExport">Exportovať pokrok</button>' +
-      '<button class="btn small" id="pgImport">Importovať pokrok</button>' +
+    h += '<div class="sect">Uloženie</div><p class="hint">' + (WEB
+      ? 'Pokrok v repertoári <b>' + esc(repName()) + '</b> sa ukladá na sachovytrening.eu. Pokračuješ v ňom na každom zariadení, na ktorom sa prihlásiš.</p>'
+      : 'Pokrok sa ukladá v tomto prehliadači pre súbor <b>' + esc(repName()) + '</b>. Na prenos na iný počítač ho exportuj do súboru a tam ho importuj (záznamy sa zlúčia, novšie vyhrávajú).</p>') +
+      '<div class="tp-buttons">' + (!WEB || WEB.admin ? '<button class="btn small" id="pgExport">Exportovať pokrok</button>' +
+      '<button class="btn small" id="pgImport">Importovať pokrok</button>' : '') +
       '<button class="btn small danger" id="pgReset">Vymazať pokrok</button></div>' +
       '<p class="hint" style="margin-top:10px">Úrovne: správne na prvý pokus do ' + fastSecs() + ' s (čas na ťah v nastavení) = úroveň +1 (len keď je pozícia na rade). Chyba alebo nápoveda = pokles o dve úrovne; oprava v ten istý deň úroveň už nezvyšuje (len z 0 na 1). ' +
       'Opakovanie po úrovni 1, 2, 3, 4, 5: o 1, 3, 7, 21, 60 dní. Zvládnutá = úroveň 3 a vyššia.</p>';
@@ -5885,9 +5888,11 @@ function OtvoreniaStart() {
       if (t.id === 'pgExport') { exportProgress(); return; }
       if (t.id === 'pgImport') { $('importInput').click(); return; }
       if (t.id === 'pgReset') {
-        if (confirm('Naozaj vymazať celý pokrok pre ' + (WEB ? 'repertoár' : 'súbor') + ' \u201E' + repName() + '\u201C? Nedá sa to vrátiť.')) {
+        if (confirm('Naozaj vymazať celý pokrok pre ' + (WEB ? 'repertoár' : 'súbor') + ' \u201E' + repName() + '\u201C' + (WEB ? ' na všetkých zariadeniach' : '') + '? Nedá sa to vrátiť.')) {
+          var wasMeta = pgFresh().meta;
           PG.data = emptyStore(); PG.file = S.fileName;
           PG.data.meta.color = S.settings.color;           // farba súboru zostáva aj po vymazaní pokroku
+          if (WEB) { PG.data.meta.vymaz = Date.now(); if (wasMeta.vyber) PG.data.meta.vyber = wasMeta.vyber; }   // podľa času vymazania zahodí starý pokrok aj server a iné zariadenia
           pgSave(); PG.checked = Date.now(); refreshProgressViews();
         }
         return;
@@ -6366,7 +6371,7 @@ function OtvoreniaStart() {
     if (!MV.badges) MV.badges = {};
     return MV;
   }
-  function mvSave() { var raw = JSON.stringify(MV); try { localStorage.setItem(MSTORE, raw); MVRAW = raw; } catch (e) { /* nič */ } }
+  function mvSave() { if (WEB) syTouch(); var raw = JSON.stringify(MV); try { localStorage.setItem(MSTORE, raw); MVRAW = raw; } catch (e) { /* nič */ } }
   function mvDay() { var m = mvLoad(), k = dayKey(); return m.days[k] || (m.days[k] = { a: 0, c: false }); }
   function mvAnswer() { mvDay().a++; mvSave(); updateStreakChip(); }
   function mvCheckCleared() {
@@ -7689,6 +7694,228 @@ function OtvoreniaStart() {
     return false;
   }
 
+  /* ===================================================================
+     WEB: pokrok v databáze (sachovytrening.eu, tabuľky otvorenia_postup a otvorenia_hrac)
+     Úložisko prehliadača zostáva pracovnou kópiou; na server sa posiela len to, čím sa líši.
+     Pri každej pozícii vyhráva novší záznam, preto poradie zápisov z rôznych zariadení nevadí.
+     =================================================================== */
+  var SY = { ver: null, recs: {}, meta: '', days: {}, badges: {}, timer: null, busy: false, fails: 0, last: 0, base: null, pickT: 0, ready: false, shown: '' };
+  var SY_WAIT = 10000, SY_START = 8000, SY_LEAVE = 60000;      // zápis najviac raz za 10 s; na začiatku sa čaká najviac 8 s; limit zápisu pri odchode
+
+  function syCanon(x) {                                        // databáza mení poradie kľúčov, porovnáva sa preto zoradené
+    if (Array.isArray(x)) return '[' + x.map(syCanon).join(',') + ']';
+    if (x && typeof x === 'object') return '{' + Object.keys(x).filter(function (k) { return x[k] !== undefined; }).sort().map(function (k) { return JSON.stringify(k) + ':' + syCanon(x[k]); }).join(',') + '}';
+    return JSON.stringify(x === undefined ? null : x);
+  }
+  /* kým načítaný repertoár nie je, pokrok sa číta pod jeho stálym označením */
+  function syWith(fn) {
+    var f = S.fileName; S.fileName = WEB.rep.kluc;
+    try { return fn(); } finally { S.fileName = f; }
+  }
+  function syUserOk() { var u = typeof getCurrentUser === 'function' ? getCurrentUser() : null; return !!u && u.id === WEB.user; }   // v inej karte sa mohol prihlásiť niekto iný
+
+  /* ---------- zlúčenie stavu zo servera do prehliadača ---------- */
+  function syMaxInto(to, from) { Object.keys(from || {}).forEach(function (k) { if ((from[k] || 0) > (to[k] || 0)) to[k] = from[k]; }); }
+  function syExam(m, sm) {
+    var ex = m.exam || (m.exam = {}), old = m.examOld || [];
+    function put(e, i) {
+      var all = Object.keys(ex).map(function (k) { return ex[k]; }).concat(old);
+      var hit = all.filter(function (x) { return e.s ? x.s === e.s : x === ex[i]; })[0];
+      if (hit) { hit.p = hit.p && e.p ? (hit.p < e.p ? hit.p : e.p) : hit.p || e.p || null; hit.n = Math.max(hit.n || 0, e.n || 0); }
+      else if (i && !ex[i]) ex[i] = e;
+      else if (e.s) old.push(e);                               // kapitola má iné číslo – priradí ju examAlign podľa obsahu
+    }
+    Object.keys(sm.exam || {}).forEach(function (i) { put(sm.exam[i], i); });
+    (sm.examOld || []).forEach(function (e) { put(e, 0); });
+    if (old.length) m.examOld = old.slice(-100);
+    if (!Object.keys(ex).length) delete m.exam;
+  }
+  function syMerge(recsIn, metaIn, days, badges) {
+    var sm = JSON.parse(JSON.stringify(metaIn || {})), d = pgFresh(), m = d.meta;
+    var wl = m.vymaz || 0, ws = sm.vymaz || 0, wipe = Math.max(wl, ws);
+    if (ws > wl) {                                             // pokrok bol vymazaný na inom zariadení
+      var v0 = m.vyber; m = d.meta = sm;
+      if (v0 && (!m.vyber || v0.t > m.vyber.t)) m.vyber = v0;
+      if (!m.day) { m.day = ''; m.newCount = 0; }
+    } else if (ws === wl) {
+      syExam(m, sm);
+      if (sm.pts) { var pt = m.pts || (m.pts = { d: {}, b: {} }); syMaxInto(pt.d, sm.pts.d); syMaxInto(pt.b, sm.pts.b); }
+      if (sm.sprint) syMaxInto(m.sprint || (m.sprint = {}), sm.sprint);
+      if (sm.day && sm.day === m.day) m.newCount = Math.max(m.newCount || 0, sm.newCount || 0);
+      else if (sm.day && sm.day === todayStr()) { m.day = sm.day; m.newCount = sm.newCount || 0; }
+    }
+    if (sm.vyber && (!m.vyber || sm.vyber.t > m.vyber.t)) { m.vyber = sm.vyber; if (m.vyber.color) m.color = m.vyber.color; }
+    Object.keys(sm).forEach(function (k) { if (m[k] === undefined && ws >= wl) m[k] = sm[k]; });
+    if (wipe) Object.keys(d.recs).forEach(function (k) { if (d.recs[k].s <= wipe) delete d.recs[k]; });
+    Object.keys(recsIn || {}).forEach(function (k) {
+      var r = recsIn[k], cur = d.recs[k];
+      if (r.s > wipe && (!cur || r.s > cur.s)) d.recs[k] = r;
+    });
+    pgSave();
+    if (days || badges) {
+      var mv = mvLoad();
+      Object.keys(days || {}).forEach(function (k) {
+        var a = days[k], b = mv.days[k];
+        mv.days[k] = b ? { a: Math.max(a.a || 0, b.a || 0), c: !!(a.c || b.c) } : { a: a.a || 0, c: !!a.c };
+      });
+      Object.keys(badges || {}).forEach(function (k) { mv.badges[k] = badges[k]; });
+      mvSave();
+    }
+  }
+  function syKnow(recs, meta, ver) {                           // čo má server – podľa toho sa počíta, čo treba poslať
+    SY.recs = {};
+    Object.keys(recs || {}).forEach(function (k) { SY.recs[k] = recs[k].s; });
+    SY.meta = syCanon(meta || {}); SY.ver = ver;
+  }
+  function syAfterMerge() {
+    if (!S.data) return;
+    examAlign(); PC.selSig = null;
+    var v = pgLoad().meta.vyber;
+    if (SY.ready && v && v.t > SY.pickT && T.mode === 'view' && !T.active) {        // výber zmenený na inom zariadení
+      syApplyPick(v);
+      S.settings.selected = S.settings.selected.filter(function (i) { return trainable().some(function (c) { return c.index === i; }); });
+      SY.pickT = v.t; SY.base = syCanon(syPick());
+      syncSettingsUI(); applyRangeChange();
+    }
+    updateStreakChip();
+    if (!T.active) refreshProgressViews(); else updateReviewBadge();
+  }
+
+  /* ---------- čítanie zo servera ---------- */
+  function syPull() {
+    if (!syUserOk()) return Promise.reject(new Error('prihlásený je iný používateľ'));
+    return sbFetch('rpc/otvorenia_nacitaj', { method: 'POST', body: JSON.stringify({ p_repertoar: WEB.rep.kluc }) }).then(function (r) {
+      syWith(function () { syMerge(r.zaznamy, r.meta, r.dni, r.odznaky); });
+      syKnow(r.zaznamy, r.meta, r.verzia);
+      SY.days = {}; Object.keys(r.dni || {}).forEach(function (k) { SY.days[k] = syCanon(r.dni[k]); });
+      SY.badges = {}; Object.keys(r.odznaky || {}).forEach(function (k) { SY.badges[k] = 1; });
+      SY.last = Date.now();
+      syAfterMerge();
+    });
+  }
+
+  /* ---------- zápis na server ---------- */
+  function syDiff() {
+    return syWith(function () {
+      var d = pgFresh(), mv = mvLoad(), x = { recs: {}, days: {}, badges: {}, meta: d.meta, metaC: syCanon(d.meta), n: 0 };
+      Object.keys(d.recs).forEach(function (k) { if (d.recs[k].s !== SY.recs[k]) { x.recs[k] = d.recs[k]; x.n++; } });
+      Object.keys(mv.days).forEach(function (k) { if (syCanon(mv.days[k]) !== SY.days[k]) { x.days[k] = mv.days[k]; x.n++; } });
+      Object.keys(mv.badges).forEach(function (k) { if (!SY.badges[k]) { x.badges[k] = mv.badges[k]; x.n++; } });
+      if (x.metaC !== SY.meta) x.n++;
+      return x;
+    });
+  }
+  function syBody(x) {
+    return { p_repertoar: WEB.rep.kluc, p_verzia: SY.ver, p_zaznamy: x.recs, p_meta: x.meta, p_dni: x.days, p_odznaky: x.badges, p_spolu: S.data ? syTotal() : null };
+  }
+  function syTotal() { var seen = {}; trainable().forEach(function (c) { chapterKeys(c.index).forEach(function (k) { seen[k] = 1; }); }); return Object.keys(seen).length; }
+  function syPush() {
+    clearTimeout(SY.timer); SY.timer = null;
+    if (SY.busy) { SY.again = true; return; }
+    SY.busy = true; SY.again = false;
+    var more = false;
+    (SY.ver === null || SY.stale ? syPull().then(function () { SY.stale = false; }) : Promise.resolve()).then(function () {
+      var x = syDiff();
+      if (!x.n) return null;
+      if (!syUserOk()) throw new Error('prihlásený je iný používateľ');
+      var body = JSON.stringify(syBody(x));                    // odoslaný stav – odpovede počas zápisu pôjdu v ďalšom
+      var sent = { r: {}, d: {}, b: Object.keys(x.badges) };
+      Object.keys(x.recs).forEach(function (k) { sent.r[k] = x.recs[k].s; });
+      Object.keys(x.days).forEach(function (k) { sent.d[k] = syCanon(x.days[k]); });
+      return sbFetch('rpc/otvorenia_uloz', { method: 'POST', body: body }).then(function (r) {
+        Object.keys(sent.d).forEach(function (k) { SY.days[k] = sent.d[k]; });
+        sent.b.forEach(function (k) { SY.badges[k] = 1; });
+        SY.last = Date.now();
+        if (r.ok) {
+          SY.conf = 0;
+          Object.keys(sent.r).forEach(function (k) { SY.recs[k] = sent.r[k]; });
+          SY.meta = x.metaC; SY.ver = r.verzia;
+        } else {                                               // medzitým zapísalo iné zariadenie: zlúčiť a poslať znova
+          syWith(function () { syMerge(r.zaznamy, r.meta); });
+          syKnow(r.zaznamy, r.meta, r.verzia);
+          syAfterMerge();
+          SY.conf = (SY.conf || 0) + 1; more = SY.conf < 5;      // poistka: nikdy sa neposiela dokola
+          if (!more) { SY.conf = 0; throw new Error('stav na serveri sa stále mení'); }
+        }
+      });
+    }).then(function () {
+      SY.busy = false; SY.fails = 0; syState('');
+      if (more) syPush(); else if (SY.again) syTouch();
+    }, function (e) {
+      SY.busy = false; SY.fails++;
+      console.warn('Pokrok sa zatiaľ neuložil na server:', e);
+      syState('Neuložené na server');
+      syTouch(Math.min(300000, 15000 * Math.pow(2, SY.fails - 1)));
+    });
+  }
+  function syTouch(ms) {                                       // zmena pokroku: zapíše sa o chvíľu, viac zmien naraz
+    if (!WEB || !SY.ready || SY.timer) return;
+    SY.timer = setTimeout(syPush, ms || SY_WAIT);
+  }
+  function syLeave() {                                         // odchod zo stránky: to, čo sa ešte neposlalo
+    if (!SY.ready || !syUserOk()) return;
+    var x = syDiff(), size = function (o) { return new Blob([JSON.stringify(o)]).size; };
+    if (!x.n) return;
+    var sig = SY.ver + '|' + x.metaC + syCanon(x.recs) + syCanon(x.days);
+    if (sig === SY.left) return;
+    var b = syBody(x);
+    if (size(b) > SY_LEAVE) { b.p_verzia = null; b.p_meta = {}; }          // aspoň pozície; zvyšok sa pošle pri ďalšom otvorení
+    if (size(b) > SY_LEAVE) return;
+    SY.left = sig; SY.stale = true;                            // odpoveď už nepríde – po návrate sa stav načíta znova
+    sbZapisPriOdchode('rpc/otvorenia_uloz', b);
+  }
+  function syBack() {                                          // návrat na stránku: medzitým mohol hráč trénovať inde
+    if (!SY.ready || (!SY.stale && Date.now() - SY.last < 60000)) return;
+    SY.stale = true; syPush();
+  }
+  function syState(t) {
+    if (SY.shown === t) return;
+    SY.shown = t;
+    var el = $('syncNote');
+    el.hidden = !t; el.textContent = t;
+    el.title = t ? 'Pokrok je zatiaľ len v tomto prehliadači. Program ho odošle sám, hneď ako to pôjde. Kliknutím to skúsiš hneď.' : '';
+  }
+
+  /* ---------- výber kapitol a farba: na každom zariadení rovnaké, platí posledná zmena ---------- */
+  function syPick() {
+    var s = S.settings, all = trainable().length;
+    return { selected: s.selected.length === all ? 'vsetky' : s.selected.slice(), color: s.color, mvFrom: s.mvFrom, mvTo: s.mvTo };
+  }
+  function sySettings() {                                      // volá sa pri každom uložení nastavenia
+    if (!SY.ready) return;
+    var p = syPick(), c = syCanon(p);
+    if (c === SY.base) return;
+    SY.base = c; p.t = SY.pickT = Date.now();
+    pgFresh().meta.vyber = p; pgSave();
+  }
+  function syApplyPick(v) {
+    var s = S.settings;
+    if (v.selected === 'vsetky') { s.selected = []; for (var i = 1; i <= 2000; i++) s.selected.push(i); }
+    else if (Array.isArray(v.selected)) s.selected = v.selected.slice();
+    if (v.color === 'w' || v.color === 'b') s.color = v.color;
+    s.mvFrom = v.mvFrom || null; s.mvTo = v.mvTo || null;
+  }
+
+  /* začiatok: počká sa na server (najviac 8 s), potom sa pokračuje s tým, čo je v prehliadači */
+  function syStart() {
+    return new Promise(function (done) {
+      var t = setTimeout(done, SY_START);
+      syPull().then(function () { clearTimeout(t); done(); }, function (e) { clearTimeout(t); console.warn('Pokrok sa zo servera nenačítal:', e); done(); });
+    });
+  }
+  function syReady(known) {                                    // repertoár je načítaný
+    SY.ready = true;
+    var p = syPick(); SY.base = syCanon(p);
+    var m = pgLoad().meta;
+    if (m.vyber) SY.pickT = m.vyber.t;
+    if (known && !m.vyber) { p.t = SY.pickT = 1; m.vyber = p; pgSave(); }  // výber z verzie bez databázy; každá skutočná voľba má prednosť
+    if (SY.ver === null) { syState('Neuložené na server'); syTouch(5000); }
+    else if (syDiff().n) syTouch(1000);
+    window.addEventListener('pagehide', syLeave);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) syLeave(); else syBack(); });
+    window.addEventListener('online', function () { if (SY.fails || SY.ver === null) syPush(); });
+    $('syncNote').addEventListener('click', syPush);
+  }
 
 
   /* ---------- štart ---------- */
@@ -7723,13 +7950,17 @@ function OtvoreniaStart() {
     $('notation').innerHTML = '<div class="welcome"><p>Načítavam repertoár\u2026</p></div>';
     $('commentBox').innerHTML = '';
     webInfo.innerHTML = 'Načítavam <b>' + esc(WEB.rep.nazov) + '</b>\u2026';
-    fetch(WEB.rep.subor, { cache: 'no-cache' }).then(function (r) {
+    var pgnGet = fetch(WEB.rep.subor, { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error('súbor repertoára sa nenačítal (' + r.status + ')');
       return r.text();
-    }).then(function (text) {
+    });
+    Promise.all([pgnGet, syStart()]).then(function (all) {
       var known = !!stored && stored.fileName === WEB.rep.kluc;    // už ho mal otvorený: platí jeho výber kapitol a nastavenie
+      var pick = syWith(function () { return pgLoad().meta.vyber; });
+      if (pick) { syApplyPick(pick); known = true; }               // výber kapitol je na každom zariadení rovnaký
       if (known) S.fileName = WEB.rep.kluc;
-      loadPgn(text.replace(/^\uFEFF/, ''), WEB.rep.kluc, !known);
+      loadPgn(all[0].replace(/^\uFEFF/, ''), WEB.rep.kluc, !known);
+      if (S.data) syReady(known);
     }).catch(function (e) {
       webInfo.innerHTML = '<b>Repertoár sa nenačítal.</b>';
       $('notation').innerHTML = '<div class="welcome"><p><b>Repertoár sa nepodarilo načítať.</b> Skontroluj pripojenie na internet a skús to znova. Pokrok zostal uložený.</p>' +
