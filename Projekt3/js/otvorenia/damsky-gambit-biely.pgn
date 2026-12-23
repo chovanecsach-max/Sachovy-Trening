@@ -1,0 +1,2421 @@
+﻿[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "1"]
+[White "Mapa repertoáru"]
+[Black "1) Mapa"]
+[Result "*"]
+[ChapterName "Mapa repertoáru"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Mapa repertoáru: dámsky gambit za bieleho (1.d4 d5 2.c4) pre hráčov do 1600. Kostrou sú varianty, ktoré určil tréner. Každý variant má vlastnú kapitolu.
+Ako sa učiť: začni základom – kapitolami 2, 8, 14, 16, 20, 26, 32, 35 a 43. Sú v nich odpovede, ktoré budeš potrebovať najčastejšie. Ostatné kapitoly dopĺňaj podľa toho, čo hrajú tvoji súperi.
+Spoločné motívy: strelec ide na f4 alebo g5 skôr, než zahráš e3. Keď čierny vezme na c4, obsaď stred ťahom e4 alebo si pešiaka zober späť strelcom. Keď čierny strelec odíde z c8, pozri na Qb3 a pešiaka b7. Keď čierny berie na d5 dámou, zahraj Nc3 s tempom. }
+1. d4 { Biely obsadí stred. } 1... d5 2. c4 { Dámsky gambit. } 2... e6
+{ Odmietnutý dámsky gambit – kapitoly 2 až 25. } ( 2... c6
+{ Slovanská obrana – kapitoly 26 až 31. } 3. Nf3 Nf6 4. Nc3 ) ( 2... dxc4
+{ Prijatý dámsky gambit – kapitoly 32 až 39. } 3. e4 ) ( 2... Nc6
+{ Čigorinova obrana – kapitoly 40 až 42. } 3. Nf3 ) ( 2... e5
+{ Albinov protigambit – kapitoly 43 a 44. } 3. dxe5 d4 4. a3 ) ( 2... Bf5
+{ Baltská obrana – kapitoly 45 a 46. } 3. cxd5 ) ( 2... Nf6
+{ Marshallova obrana – kapitola 47. } 3. cxd5 ) ( 2... c5 { Kapitola 48. } 3.
+cxd5 ) ( 2... g6 { Zriedkavé druhé ťahy – kapitola 49. } 3. cxd5 ) 3. Nc3 Nf6 (
+3... c6 { Poloslovanská obrana – kapitoly 20 až 25. } 4. Nf3 Nf6 5. Bg5 ) (
+3... c5 { Tarraschova obrana – kapitoly 14 a 15. } 4. cxd5 ) ( 3... Bb4
+{ Kapitola 16. } 4. a3 ) ( 3... dxc4 { Kapitola 17. } 4. e4 ) ( 3... f5
+{ Holandský múr – kapitola 18. } 4. Nf3 ) ( 3... Be7 { Kapitola 19. } 4. Nf3 )
+4. Nf3 Be7 { Kapitoly 2 až 7. } ( 4... Bb4 { Kapitola 8. } 5. cxd5 ) ( 4... c5
+{ Kapitoly 9 a 10. } 5. cxd5 ) ( 4... dxc4 { Kapitola 11. } 5. e3 ) ( 4... Nbd7
+{ Kapitola 12. } 5. Bf4 ) ( 4... c6 { Kapitoly 20 až 23. } 5. Bg5 ) ( 4... a6
+{ Kapitola 13. } 5. cxd5 ) 5. Bf4
+{ Základná stavba bieleho: strelec na f4, potom e3, Bd3 a rošáda. } *
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "2"]
+[White "4...Be7 5.Bf4 O-O 6.e3 c5"]
+[Black "2) 2...e6: 4...Be7 5.Bf4"]
+[Result "*"]
+[ChapterName "4...Be7 5.Bf4 O-O 6.e3 c5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 2 · Hlavná kapitola. Čierny urobí rošádu a hneď udrie na stred ťahom ...c5. Biely vymení pešiakov tak, aby čiernemu zostal izolovaný pešiak d5. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... Be7 { Strelec sa vyvíja. }
+5. Bf4
+{ Strelec vyjde von skôr, ako pešiak zahrá e3. Mieri na c7 a kontroluje e5. }
+5... O-O { Rošáda. } 6. e3 { Biely podoprel pešiaka d4 a otvoril strelca f1. }
+6... c5 { Hlavný plán čierneho: úder na stred. } 7. dxc5
+{ Biely berie, aby čierny strelec ťahal druhýkrát. } 7... Bxc5
+{ Strelec berie späť. } ( 7... Qa5 $6
+{ Čierny chce brať na c5 dámou. Presnejšie 7...Bxc5. } 8. a3
+{ Biely pripravuje b4 s napadnutím dámy. } 8... dxc4 { Pešiak berie na c4. } 9.
+Bxc4 { Strelec berie späť. } 9... Qxc5 { Dáma berie pešiaka c5. } 10. Bd3
+{ Strelec ustúpi. } 10... Nbd7 { Jazdec sa vyvíja. } 11. O-O $14
+{ Rošáda. Biely stojí o niečo lepšie.
+Čo si zapamätať: Čierna dáma vyšla priskoro, biely má všetky figúry vo hre.
+Ako hrať ďalej: Na ...Nh5 zahraj Na4, na ...e5 zahraj Bg3, inak Rc1 s napadnutím dámy. }
+) 8. cxd5
+{ Biely mení v strede. Po výmenách zostane čiernemu osamotený pešiak d5. } 8...
+Nxd5 { Jazdec berie späť. } ( 8... exd5
+{ Aj teraz vznikol izolovaný pešiak d5, len jazdci zostali na šachovnici. } 9.
+Be2 { Strelec sa vyvíja. } 9... Nc6 { Jazdec sa vyvíja. } 10. O-O { Rošáda. }
+10... Be6 { Strelec sa vyvíja a kryje pešiaka d5. } 11. h3 $10
+{ Biely má čas. Strelec f4 dostal ústupové pole h2. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...d4 zahraj Na4, inak Rc1. Jazdec z a4 pôjde na c5. }
+) 9. Nxd5 { Výmena jazdcov uľahčí hru proti pešiakovi d5. } 9... exd5
+{ Čierny má izolovaného pešiaka d5 – nemôže ho kryť iný pešiak. } ( 9... Qxd5
+{ Čierny sa vyhne izolovanému pešiakovi, ale dáma stojí v strede. } 10. Qxd5
+{ Výmena dám. Čierny musí brať pešiakom a slabina na d5 je späť. } 10... exd5
+{ Pešiak berie späť. } 11. Bb5 $10
+{ Strelec berie jazdcovi b8 pole c6: po výmene na c6 by čierny mal ďalšieho slabého pešiaka. Hra je vyrovnaná.
+Čo si zapamätať: Koncovka bez dám proti izolovanému pešiakovi je pre bieleho bezpečná a príjemná.
+Ako hrať ďalej: Na ...a6 zahraj Ba4, inak Rc1. Kráľ pôjde na e2, jazdec na d4. }
+) 10. a3 { Dôležitý malý ťah: berie čiernemu šach na b4 a pripravuje b4. }
+10... Nc6 { Jazdec sa vyvíja. } ( 10... Bg4 { Strelec sa vyvíja. } 11. Bd3
+{ Strelec sa vyvíja. } 11... Nc6 { Jazdec sa vyvíja. } 12. h3 $10
+{ Biely sa hneď opýta strelca, čo chce robiť. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bxf3 zahraj Qxf3, na ...Bh5 zahraj Qc2 – dáma so strelcom napádajú h7. }
+) 11. Bd3 { Strelec sa vyvíja a mieri na pešiaka h7. } 11... Bb6
+{ Strelec ustúpi, aby ho nenapadol pešiak b4. } ( 11... Bd6
+{ Čierny ponúka výmenu strelcov. } 12. Bxd6
+{ Výmena strelcov vyhovuje bielemu: s každou výmenou je pešiak d5 slabší. }
+12... Qxd6 { Dáma berie späť. } 13. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Čo si zapamätať: Čím menej figúr zostane, tým slabší je izolovaný pešiak.
+Ako hrať ďalej: Na ...Qf6 zahraj Qb3, inak h3. Potom postav veže na c1 a d1. }
+) 12. O-O { Rošáda. } 12... Re8 { Veža prejde na stĺpec e. } 13. h3 $10
+{ Biely nepustí strelca c8 na g4. Hra je vyrovnaná.
+Čo si zapamätať: Izolovaný pešiak d5 potrebuje obranu figúrami. Vymieňaj ľahké figúry a obsaď pole pred ním – d4.
+Ako hrať ďalej: Na ...Qf6 zahraj Bb5, inak b4 a potom Bb5 alebo Rc1. Pešiaka d5 napádaj dámou a vežami. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "3"]
+[White "4...Be7 5.Bf4 O-O 6.e3 Nbd7"]
+[Black "2) 2...e6: 4...Be7 5.Bf4"]
+[Result "*"]
+[ChapterName "4...Be7 5.Bf4 O-O 6.e3 Nbd7"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 3 · Čierny sa vyvíja opatrne. Jazdec z d7 pripravuje ...c5, preto biely hrá c5 sám a získa priestor na dámskom krídle. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... Be7 { Strelec sa vyvíja. }
+5. Bf4
+{ Strelec vyjde von skôr, ako pešiak zahrá e3. Mieri na c7 a kontroluje e5. }
+5... O-O { Rošáda. } 6. e3 { Biely podoprel pešiaka d4 a otvoril strelca f1. }
+6... Nbd7 { Jazdec sa vyvíja. } 7. c5
+{ Pešiak zoberie čiernemu pole c5. Biely bude hrať na dámskom krídle: b4, a3 a neskôr b5. }
+7... c6 { Pešiak kryje pešiaka d5. } ( 7... Nh5
+{ Čierny chce vymeniť jazdca za strelca f4. } 8. Bd3
+{ Biely sa toho nebojí a pokračuje vo vývine. } 8... Nxf4
+{ Jazdec berie strelca f4. } 9. exf4
+{ Pešiak f4 kontroluje pole e5 – jazdec tam bude stáť výborne. } 9... c6
+{ Pešiak kryje pešiaka d5. } 10. O-O { Rošáda. } 10... a5
+{ Pešiak kontroluje pole b4. } 11. a3 $10
+{ Pešiak kontroluje pole b4. Hra je vyrovnaná.
+Čo si zapamätať: Strelec f4 sa dal vymeniť, no pešiak f4 a jazdec na e5 budú silní.
+Ako hrať ďalej: Na ...b6 zahraj b4, inak g3 alebo b4. Neskôr Ne5. }
+) ( 7... Ne4 { Jazdec obsadí stred. } 8. Nxe4
+{ Jazdec e4 stál v strede príliš dobre, preto ho biely vymení. } 8... dxe4
+{ Pešiak berie späť. } 9. Ne5
+{ Jazdec obsadí silné pole. Výmena na e5 dá strelcovi f4 výborné miesto. } 9...
+Nxe5 { Výmena jazdcov. } 10. Bxe5 $10
+{ Strelec berie späť. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bf6 aj ...f6 zahraj Bg3, inak Qc2 s napadnutím pešiaka e4. }
+) ( 7... b6 $6 { Pešiak kontroluje polia a5 a c5. Presnejšie 7...Nh5. } 8. c6
+{ Pešiak napadne jazdca d7 a zaklinuje sa v čiernom tábore. } 8... Nb8
+{ Jazdec ustúpi a napadne pešiaka c6. } 9. Qa4 $16
+{ Dáma kryje predsunutého pešiaka. Biely stojí jasne lepšie.
+Čo si zapamätať: Predsunutý pešiak c6 berie jazdcovi b8 najlepšie pole.
+Ako hrať ďalej: Na ...Bd6 zahraj Bxd6, na ...Nh5 zahraj Be5, inak Rc1. Pešiaka c6 kryješ dámou a vežou. }
+) 8. Bd3 { Strelec sa vyvíja. } 8... b6 { Pešiak kontroluje polia a5 a c5. } 9.
+b4 { Pešiak podoprie c5. Reťazec d4–c5 drží pokope. } 9... a5
+{ Pešiak napadne pešiaka b4. } 10. a3
+{ Biely drží pešiakov pohromade. Keď čierny berie na b4, biely berie späť pešiakom. }
+10... Ba6 { Strelec sa vyvíja. } 11. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Čo si zapamätať: Pešiaci b4, c5 a d4 ti dávajú priestor. Nedovoľ, aby sa reťazec rozpadol.
+Ako hrať ďalej: Na ...Ne4 zahraj Nxe4 a potom Bxa6 a Ne5. Na ...Bxd3 zahraj Qxd3. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "4"]
+[White "4...Be7 5.Bf4 O-O 6.e3 b6"]
+[Black "2) 2...e6: 4...Be7 5.Bf4"]
+[Result "*"]
+[ChapterName "4...Be7 5.Bf4 O-O 6.e3 b6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 4 · Čierny chce strelca c8 postaviť na b7. Biely hneď vymení na d5, aby strelec na b7 narážal na vlastného pešiaka. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... Be7 { Strelec sa vyvíja. }
+5. Bf4
+{ Strelec vyjde von skôr, ako pešiak zahrá e3. Mieri na c7 a kontroluje e5. }
+5... O-O { Rošáda. } 6. e3 { Biely podoprel pešiaka d4 a otvoril strelca f1. }
+6... b6 { Pešiak kontroluje polia a5 a c5. } 7. cxd5
+{ Výmena v správnej chvíli: po ...exd5 bude strelcovi z b7 prekážať pešiak d5. }
+7... Nxd5 { Jazdec berie späť. } ( 7... exd5 { Pešiak berie späť. } 8. Bd3
+{ Strelec sa vyvíja. } 8... Bb7 { Strelec sa vyvíja a kryje pešiaka d5. } 9.
+O-O { Rošáda. } 9... c5 { Pešiak kontroluje polia b4 a d4. } 10. Rc1 $10
+{ Veža sa postaví na stĺpec, ktorý sa čoskoro otvorí. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...c4 zahraj Bb1, inak Ne5. Potom môže dáma ísť na f3. }
+) 8. Nxd5 { Jazdec berie späť. } 8... exd5 { Pešiak berie späť. } ( 8... Qxd5
+{ Dáma berie späť. } 9. Bxc7 { Pešiak c7 nebol krytý. } 9... Bb4+
+{ Strelec dáva šach. } 10. Nd2
+{ Jazdec zakryje šach. Biely má pešiaka navyše, musí však dokončiť vývin. }
+10... Nc6 { Jazdec sa vyvíja. } 11. a3 { Pešiak napadne strelca b4. } 11...
+Bxd2+ { Strelec berie jazdca d2 so šachom. } 12. Qxd2 $10
+{ Dáma berie späť. Hra je vyrovnaná.
+Čo si zapamätať: Pešiaka navyše si drž, ale najprv dokonči vývin.
+Ako hrať ďalej: Na ...Na5 zahraj Qd3, inak f3. Potom Bg3, Be2 a rošáda. }
+) 9. Bd3 { Strelec sa vyvíja. } 9... c5 { Pešiak kontroluje polia b4 a d4. }
+10. Ne5 { Jazdec obsadí silné pole e5. } 10... cxd4 { Pešiak berie na d4. } 11.
+exd4 $10
+{ Pešiak berie späť. Hra je vyrovnaná.
+Čo si zapamätať: Strelec na b7 alebo a6 má pred sebou pešiaka d5 – preto sme najprv vymenili na d5.
+Ako hrať ďalej: Na ...Bb4+ zahraj Kf1 – kráľ stojí bezpečne a figúry útočia. Na ...Ba6 zahraj O-O, na ...Bd6 zahraj Qh5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "5"]
+[White "4...Be7 5.Bf4: ...c6"]
+[Black "2) 2...e6: 4...Be7 5.Bf4"]
+[Result "*"]
+[ChapterName "4...Be7 5.Bf4: ...c6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 5 · Pevná, ale pasívna stavba. Biely sa pokojne vyvinie: Bd3, O-O a potom hrá v strede. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... Be7 { Strelec sa vyvíja. }
+5. Bf4
+{ Strelec vyjde von skôr, ako pešiak zahrá e3. Mieri na c7 a kontroluje e5. }
+5... O-O { Rošáda. } ( 5... c6 { Pešiak kryje pešiaka d5. } 6. e3
+{ Pešiak otvorí strelca f1. } 6... Nbd7 { Jazdec sa vyvíja. } ( 6... Nh5
+{ Jazdec napadne strelca f4. } 7. Be5
+{ Strelec ustúpi na výborné pole. Na ...f6 sa vráti na g3. } 7... Nf6
+{ Jazdec kryje pešiaka d5. } 8. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Čo si zapamätať: Na ...Nh5 vždy ustúp strelcom na e5. Čierny jazdec na okraji nič nerobí.
+Ako hrať ďalej: Na ...Nbd7 zahraj Bg3, na ...dxc4 zahraj Bxc4, inak Qc2. }
+) 7. Bd3 { Strelec sa vyvíja. } 7... dxc4 { Pešiak berie na c4. } 8. Bxc4
+{ Strelec berie späť. } 8... O-O { Rošáda. } 9. O-O $14
+{ Rošáda. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...b5 aj ...Nb6 zahraj Bd3, na ...Nh5 zahraj Be5, inak e4. }
+) 6. e3 { Biely podoprel pešiaka d4 a otvoril strelca f1. } 6... c6
+{ Pešiak kryje pešiaka d5. } 7. Bd3 { Strelec sa vyvíja. } 7... Nbd7
+{ Jazdec sa vyvíja. } 8. O-O { Rošáda. } 8... dxc4 { Pešiak berie na c4. } (
+8... Nh5 { Jazdec napadne strelca f4. } 9. c5
+{ Biely znova získa priestor na dámskom krídle. } 9... Nxf4
+{ Jazdec berie strelca f4. } 10. exf4 $10
+{ Pešiak berie späť. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...b6 zahraj b4, na ...a5 zahraj a3, inak g3. Jazdec pôjde na e5. }
+) 9. Bxc4 { Strelec berie späť. } 9... b5 { Pešiak napadne strelca c4. } 10.
+Bd3 $14
+{ Strelec ustúpi. Biely stojí o niečo lepšie.
+Čo si zapamätať: V stavbe s ...c6 čierny dlho nevyvinie strelca c8. Ponáhľať sa nemusíš.
+Ako hrať ďalej: Na ...b4 zahraj Ne4, na ...a6 zahraj e4, inak Ne5 alebo Rc1. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "6"]
+[White "4...Be7 5.Bf4: ...dxc4"]
+[Black "2) 2...e6: 4...Be7 5.Bf4"]
+[Result "*"]
+[ChapterName "4...Be7 5.Bf4: ...dxc4"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 6 · Čierny vezme pešiaka c4. Biely ho získa späť strelcom a má lepší vývin. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... Be7 { Strelec sa vyvíja. }
+5. Bf4
+{ Strelec vyjde von skôr, ako pešiak zahrá e3. Mieri na c7 a kontroluje e5. }
+5... O-O { Rošáda. } ( 5... dxc4 { Pešiak berie na c4. } 6. e3
+{ Pešiak otvorí strelca f1. } 6... a6 { Pešiak kontroluje pole b5. } ( 6... b5
+$6 { Čierny chce pešiaka udržať. Presnejšie 6...a6. } 7. Nxb5 $16
+{ Jazdec berie pešiaka b5. Biely stojí jasne lepšie.
+Čo si zapamätať: Čierny pešiaka c4 neudrží, keď pešiak b5 nemá podporu.
+Ako hrať ďalej: Na ...Bb4+ zahraj Nd2, inak Bxc4. Strelec si berie pešiaka späť a biely má silný stred. }
+) 7. Bxc4 { Strelec berie pešiaka c4. } 7... b5 { Pešiak napadne strelca c4. }
+8. Be2 { Strelec ustúpi. } 8... Nbd7 { Jazdec sa vyvíja. } 9. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bb7 zahraj Ne5, inak d5 – otvor stred, lebo čierny ešte nedokončil vývin. }
+) 6. e3 { Biely podoprel pešiaka d4 a otvoril strelca f1. } 6... dxc4
+{ Pešiak berie na c4. } 7. Bxc4 { Strelec berie späť. } 7... c5
+{ Pešiak kontroluje polia b4 a d4. } ( 7... a6 { Pešiak kontroluje pole b5. }
+8. O-O { Rošáda. } 8... b5 { Pešiak napadne strelca c4. } 9. Bd3
+{ Strelec ustúpi. } 9... Bb7 { Strelec sa vyvíja. } 10. Qe2 $10
+{ Dáma sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...c5 zahraj dxc5, na ...Nh5 zahraj Be5, inak Rfd1 a potom Ne5. }
+) 8. dxc5 { Pešiak berie na c5. } 8... Qxd1+ { Výmena dám so šachom. } 9. Rxd1
+{ Veža berie späť. } 9... Bxc5 { Strelec berie pešiaka c5. } 10. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Čo si zapamätať: Aj bez dám má biely lepší vývin.
+Ako hrať ďalej: Na ...a6 zahraj Be2, na ...b6 zahraj a3, inak Bb3. Potom postav veže na c1 a d1. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "7"]
+[White "4...Be7 5.Bf4: ...c5, ...Nh5, ...Bd6 a ...Nc6"]
+[Black "2) 2...e6: 4...Be7 5.Bf4"]
+[Result "*"]
+[ChapterName "4...Be7 5.Bf4: ...c5, ...Nh5, ...Bd6 a ...Nc6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 7 · Menej časté pokračovania. Plán bieleho sa nemení: e3, vývin strelca f1 a rošáda. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... Be7 { Strelec sa vyvíja. }
+5. Bf4
+{ Strelec vyjde von skôr, ako pešiak zahrá e3. Mieri na c7 a kontroluje e5. }
+5... c5 { Pešiak kontroluje polia b4 a d4. } ( 5... Nh5
+{ Jazdec napadne strelca f4. } 6. Be5
+{ Strelec ustúpi do stredu a jazdec h5 zostane na okraji. } 6... O-O
+{ Rošáda. } 7. e3 { Pešiak otvorí strelca f1. } 7... Nf6
+{ Jazdec kryje pešiaka d5. } 8. cxd5 { Pešiak berie na d5. } 8... exd5
+{ Pešiak berie späť. } 9. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...c5 aj ...a6 zahraj O-O, inak Qc2. Potom h3, aby mal strelec ústup na h2. }
+) ( 5... O-O { Rošáda. } 6. e3
+{ Biely podoprel pešiaka d4 a otvoril strelca f1. } 6... Nh5
+{ Jazdec napadne strelca f4. } ( 6... Bd6
+{ Strelec ťahá druhýkrát – čierny stratil tempo. } 7. Bxd6 { Výmena strelcov. }
+7... Qxd6 { Dáma berie späť. } 8. c5
+{ Pešiak s tempom napadne dámu a získa priestor. } 8... Qe7 { Dáma ustúpi. } 9.
+b4 $10
+{ Pešiak kryje pešiaka c5. Hra je vyrovnaná.
+Čo si zapamätať: Pešiaci b4 a c5 berú čiernemu priestor na dámskom krídle.
+Ako hrať ďalej: Na ...a6 zahraj a4, na ...b6 zahraj a3, inak Be2 a rošáda. }
+) ( 6... Nc6 $6
+{ Jazdec zatvorí cestu pešiakovi c7 – čierny už nezahrá ľahko ...c5. Presnejšie 6...a6. }
+7. a3 { Pešiak kontroluje pole b4. } 7... Bd6
+{ Čierny ponúka výmenu strelcov. } 8. Bg3 $14
+{ Strelec ustúpi, ale zostane na diagonále h2–b8. Biely stojí o niečo lepšie.
+Čo si zapamätať: Pred pešiaka c7 si čierny jazdca stavať nemá.
+Ako hrať ďalej: Na ...b6 zahraj cxd5, na ...Ne7 zahraj c5, inak Rc1. }
+) 7. Be5 { Strelec ustúpi do stredu. } 7... Nf6 { Jazdec kryje pešiaka d5. } 8.
+cxd5 { Pešiak berie na d5. } 8... exd5 { Pešiak berie späť. } 9. Bd3
+{ Strelec sa vyvíja. } 9... c5 { Pešiak kontroluje polia b4 a d4. } 10. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...c4 zahraj Be2, na ...Nbd7 zahraj Bg3, na ...Nc6 zahraj Rc1. }
+) 6. dxc5 { Pešiak berie na c5. } 6... Bxc5 { Strelec berie späť. } 7. e3
+{ Pešiak otvorí strelca f1. } 7... O-O { Rošáda. } 8. cxd5 $10
+{ Biely mení v strede. Po výmenách zostane čiernemu osamotený pešiak d5. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nxd5 zahraj Nxd5 a potom a3 a Bd3. Na ...exd5 zahraj Bb5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "8"]
+[White "4...Bb4"]
+[Black "3) 2...e6: iné štvrté ťahy"]
+[Result "*"]
+[ChapterName "4...Bb4"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 8 · Čierny napadne jazdca c3 väzbou. Biely najprv vymení na d5 a potom urobí väzbu aj on: Bg5. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... Bb4
+{ Väzba: jazdec c3 nemôže ťahať, lebo za ním stojí kráľ. } 5. cxd5
+{ Biely si vyjasní stred. } 5... exd5 { Pešiak berie späť. } ( 5... Nxd5 $6
+{ Jazdec berie späť. Presnejšie 5...exd5. } 6. Qb3
+{ Dáma napadne strelca b4 a zároveň kryje jazdca c3. } 6... O-O { Rošáda. } 7.
+e4 { Biely obsadil celý stred. } 7... Nxc3 { Výmena jazdcov. } 8. bxc3
+{ Pešiak berie späť. } 8... Be7 { Strelec ustúpi. } 9. Bd3 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Čo si zapamätať: Dva pešiaci v strede vedľa seba sú veľká výhoda – podporuj ich figúrami.
+Ako hrať ďalej: Na ...Nd7 zahraj Qc2, na ...Na6 zahraj Bc4, inak O-O. }
+) 6. Bg5 { Teraz je vo väzbe aj čierny jazdec f6. } 6... h6
+{ Pešiak napadne strelca g5. } ( 6... O-O { Rošáda. } 7. e3
+{ Pešiak otvorí strelca f1. } 7... h6 { Pešiak napadne strelca g5. } 8. Bh4
+{ Strelec ustúpi. } 8... c5 { Pešiak kontroluje polia b4 a d4. } 9. dxc5 $10
+{ Pešiak berie na c5. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bxc3+ zahraj bxc3, na ...g5 zahraj Bg3, inak Rc1. }
+) ( 6... Nbd7 { Jazdec sa vyvíja a kryje jazdca f6. } 7. e3
+{ Pešiak otvorí strelca f1. } 7... c5 { Pešiak kontroluje polia b4 a d4. } 8.
+Bd3 { Strelec sa vyvíja. } 8... O-O { Rošáda. } 9. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bxc3 zahraj bxc3, na ...h6 zahraj Bh4, na ...Qa5 zahraj Nxd5. }
+) 7. Bxf6 { Biely vymení strelca za jazdca, ktorý kryl pešiaka d5. } 7... Qxf6
+{ Dáma berie späť. } 8. e3 { Pešiak otvorí strelca f1. } 8... O-O { Rošáda. }
+9. Be2 { Strelec sa vyvíja a kryje jazdca f3. } 9... c5
+{ Pešiak kontroluje polia b4 a d4. } 10. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Čo si zapamätať: Po výmene na f6 je biely rýchlejšie hotový s vývinom a pešiak d5 potrebuje obranu.
+Ako hrať ďalej: Na ...Bxc3 zahraj bxc3 a potom a4. Na ...Rd8 zahraj dxc5, na ...Be6 zahraj Nb5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "9"]
+[White "4...c5 5.cxd5 Nxd5"]
+[Black "3) 2...e6: iné štvrté ťahy"]
+[Result "*"]
+[ChapterName "4...c5 5.cxd5 Nxd5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 9 · Čierny udrie na stred hneď. Biely vymení na d5 a po e4 má krásny pešiakový stred. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... c5
+{ Pešiak kontroluje polia b4 a d4. } 5. cxd5 { Pešiak berie na d5. } 5... Nxd5
+{ Jazdec berie späť. } 6. e4 { Pešiak s tempom napadne jazdca a obsadí stred. }
+6... Nxc3 { Výmena jazdcov. } ( 6... Nb4 $2
+{ Jazdec ustúpi. Lepšie bolo 6...Nxc3. } 7. d5
+{ Stredný pešiak postúpi. Hrozí a3 a jazdec b4 nemá dobré pole. } 7... exd5
+{ Pešiak berie na d5. } 8. exd5 $18
+{ Pešiak berie späť. Biely má rozhodujúcu výhodu.
+Čo si zapamätať: Jazdec, ktorý ide v otvorení štyrikrát, dáva súperovi čas.
+Ako hrať ďalej: Na ...Bf5 zahraj Bb5+, inak a3 a jazdec b4 musí odísť. }
+) ( 6... Nf6 $6 { Jazdec ustúpi. Presnejšie 6...Nxc3. } 7. d5 $16
+{ Stredný pešiak postúpi a čierny je stiesnený. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...exd5 zahraj exd5, na ...a6 zahraj Bg5, na ...h6 zahraj Bb5+, inak Bf4. Pešiak d5 čierneho stlačí. }
+) 7. bxc3 { Pešiak berie späť. } 7... cxd4 { Pešiak berie na d4. } ( 7... Be7
+{ Strelec sa vyvíja. } 8. Bd3 { Strelec sa vyvíja. } 8... O-O { Rošáda. } 9.
+O-O { Rošáda. } 9... cxd4 { Pešiak berie na d4. } 10. cxd4 $14
+{ Pešiak berie späť. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...e5 zahraj d5, na ...a6 zahraj Qe2, na ...Nc6 zahraj Bb2, inak Bf4. }
+) 8. cxd4 { Biely má v strede dvoch pešiakov vedľa seba, čierny nijakého. }
+8... Bb4+ { Strelec dáva šach. } 9. Bd2 { Strelec zakryje šach. } 9... Bxd2+
+{ Výmena strelcov so šachom. } 10. Qxd2 { Dáma berie späť. } 10... O-O
+{ Rošáda. } 11. Bc4 { Strelec sa vyvíja. } 11... Nc6 { Jazdec sa vyvíja. } 12.
+O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Čo si zapamätať: Pešiaci d4 a e4 čakajú na postup d5. Najprv však postav veže do stredu.
+Ako hrať ďalej: Rfe1 a potom Rad1. Keď sú veže pripravené, zahraj d5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "10"]
+[White "4...c5 5.cxd5: ...exd5 a ...cxd4"]
+[Black "3) 2...e6: iné štvrté ťahy"]
+[Result "*"]
+[ChapterName "4...c5 5.cxd5: ...exd5 a ...cxd4"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 10 · Čierny neberie jazdcom. Biely si pešiaka vždy získa späť a stojí aktívnejšie. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... c5
+{ Pešiak kontroluje polia b4 a d4. } 5. cxd5 { Pešiak berie na d5. } 5... exd5
+{ Pešiak berie späť. } ( 5... cxd4 { Pešiak berie na d4. } 6. Qxd4
+{ Dáma v strede stojí bezpečne: na 6...Nc6 vezme biely pešiakom na c6. } 6...
+Nxd5 $6 { Jazdec berie pešiaka d5. Presnejšie 6...exd5. } ( 6... exd5
+{ Pešiak berie na d5. } 7. Bg5 { Strelec sa vyvíja. } 7... Be7
+{ Strelec sa vyvíja a kryje jazdca f6. } 8. Qd3
+{ Dáma ustúpi z dosahu jazdca b8. } 8... O-O { Rošáda. } 9. e3 $10
+{ Pešiak otvorí strelca f1. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...h6 zahraj Bxf6 a potom Nxd5, na ...Nbd7 zahraj Qc2, inak Be2. }
+) 7. e4 { Pešiak napadne jazdca d5. } 7... Nc6 { Jazdec napadne dámu d4. } 8.
+Bb5 { Väzba: jazdec c6 nemôže brať dámu. } 8... Nxc3 { Výmena jazdcov. } 9.
+Qxc3 $14
+{ Dáma berie späť. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Qb6 zahraj a4, na ...f6 zahraj Be3, inak O-O. }
+) 6. Bg5 { Väzba jazdca, ktorý kryje d5. } 6... Be6
+{ Strelec sa vyvíja a kryje pešiaka d5. } ( 6... cxd4 { Pešiak berie na d4. }
+7. Nxd4 $14
+{ Jazdec berie späť. Biely stojí o niečo lepšie.
+Ako hrať ďalej: e3 a potom Be2 a rošáda. Všetky figúry hrajú proti pešiakovi d5. }
+) 7. e3 { Pešiak otvorí strelca f1. } 7... c4
+{ Pešiak kontroluje polia b3 a d3. } 8. Nd2 $10
+{ Jazdec podporí údery b3 a e4. Hra je vyrovnaná.
+Čo si zapamätať: Keď čierny postúpi ...c4, napadni reťazec ťahom b3.
+Ako hrať ďalej: Na ...Nbd7 zahraj e4, na ...Bb4 zahraj a3, na ...Be7 zahraj Bxf6 a potom b3. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "11"]
+[White "4...dxc4 5.e3"]
+[Black "3) 2...e6: iné štvrté ťahy"]
+[Result "*"]
+[ChapterName "4...dxc4 5.e3"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 11 · Čierny vezme pešiaka o ťah neskôr. Najjednoduchšie je 5.e3 a strelec si pešiaka vezme späť. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... dxc4 { Pešiak berie na c4. }
+5. e3 { Biely otvorí strelca, ktorý si pešiaka vezme späť. } 5... a6
+{ Pešiak kontroluje pole b5. } ( 5... c5 { Pešiak kontroluje polia b4 a d4. }
+6. Bxc4 { Strelec berie pešiaka c4. } 6... cxd4 { Pešiak berie na d4. } ( 6...
+a6 { Pešiak kontroluje pole b5. } 7. a4 { Pešiak kontroluje pole b5. } 7... Nc6
+{ Jazdec sa vyvíja. } 8. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...cxd4 zahraj exd4, inak Qe2 a veža na d1. }
+) 7. exd4
+{ Teraz má izolovaného pešiaka biely. Dostal zaň otvorené línie a aktívne figúry. }
+7... Be7 { Strelec sa vyvíja. } 8. O-O { Rošáda. } 8... O-O { Rošáda. } 9. Re1
+$10
+{ Veža prejde na stĺpec e. Hra je vyrovnaná.
+Čo si zapamätať: S izolovaným pešiakom hraj aktívne: jazdec na e5, veža na e1, strelec na c4.
+Ako hrať ďalej: Na ...Nc6 zahraj a3, na ...Bd7 zahraj Qe2, inak Ne5. }
+) ( 5... b5 $2 { Čierny chce pešiaka udržať, no nejde to. Lepšie bolo 5...c5. }
+6. Nxb5 { Jazdec berie pešiaka b5. } 6... c6 { Pešiak napadne jazdca b5. } 7.
+Nc3 $16
+{ Jazdec ustúpi. Biely stojí jasne lepšie.
+Čo si zapamätať: Na 5...b5 ber jazdcom: po ...c6 sa jazdec vráti a pešiak c4 padne.
+Ako hrať ďalej: Na ...Ba6 zahraj Ne5, na ...Bb4 zahraj Bd2, inak Bxc4. }
+) 6. a4 { Biely nepustí ...b5. } 6... c5 { Pešiak kontroluje polia b4 a d4. }
+7. Bxc4 { Strelec berie pešiaka c4. } 7... Nc6 { Jazdec sa vyvíja. } 8. O-O
+{ Rošáda. } 8... Be7 { Strelec sa vyvíja. } 9. Qe2
+{ Dáma uvoľní pole d1 veži. } 9... O-O { Rošáda. } 10. Rd1 $10
+{ Veža prejde na stĺpec d a kryje pešiaka d4. Hra je vyrovnaná.
+Čo si zapamätať: Po ...a6 hraj a4 a čierny neuvoľní dámske krídlo.
+Ako hrať ďalej: Na ...cxd4 zahraj Nxd4, na ...Qc7 zahraj dxc5, inak b3 a Bb2. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "12"]
+[White "4...Nbd7"]
+[Black "3) 2...e6: iné štvrté ťahy"]
+[Result "*"]
+[ChapterName "4...Nbd7"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 12 · Čierny pripravuje ...c5 alebo ...dxc4. Biely hrá tie isté ťahy ako po 4...Be7: Bf4 a e3. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... Nbd7 { Jazdec sa vyvíja. }
+5. Bf4 { Strelec vyjde von pred ťahom e3. } 5... dxc4 { Pešiak berie na c4. } (
+5... Bb4 { Strelec sa vyvíja. } 6. cxd5 { Pešiak berie na d5. } 6... exd5
+{ Pešiak berie späť. } 7. e3 { Pešiak otvorí strelca f1. } 7... O-O { Rošáda. }
+8. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...c6 zahraj a3, na ...Nh5 zahraj Bg5, inak O-O. }
+) ( 5... c6 { Pešiak kryje pešiaka d5. } 6. e3 { Pešiak otvorí strelca f1. }
+6... Be7 { Strelec sa vyvíja. } 7. Bd3 { Strelec sa vyvíja. } 7... O-O
+{ Rošáda. } 8. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nh5 zahraj c5, na ...dxc4 zahraj Bxc4, inak h3. }
+) 6. e3 { Pešiak otvorí strelca f1. } 6... Nb6 { Jazdec kryje pešiaka c4. } (
+6... Bd6 { Strelec sa vyvíja. } 7. Ne5
+{ Jazdec sa postaví do stredu a napadne pešiaka c4. } 7... Nd5
+{ Jazdec napadne strelca f4 a jazdca c3. } 8. Bxc4 $10
+{ Strelec berie pešiaka c4. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bxe5 zahraj dxe5, na ...Nxc3 zahraj bxc3, na ...Nxf4 zahraj exf4. }
+) 7. Bxc4 { Strelec berie pešiaka c4. } 7... Nxc4 { Jazdec berie späť. } 8.
+Qa4+ { Dvojitý úder: šach a zároveň napadnutie jazdca c4. } 8... c6
+{ Pešiak zakryje šach. } 9. Qxc4 $10
+{ Dáma berie jazdca c4. Hra je vyrovnaná.
+Čo si zapamätať: Šach na a4 často získa späť figúru alebo pešiaka na c4.
+Ako hrať ďalej: Na ...Nd5 zahraj Bg3, na ...a5 zahraj e4, inak O-O. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "13"]
+[White "4...a6, 4...Bd6 a 4...b6"]
+[Black "3) 2...e6: iné štvrté ťahy"]
+[Result "*"]
+[ChapterName "4...a6, 4...Bd6 a 4...b6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 13 · Zriedkavé štvrté ťahy. Po 4...a6 aj 4...b6 biely vymení na d5, proti 4...Bd6 urobí väzbu. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nf3
+{ Pokojný vývin. Jazdec kontroluje pole e5. } 4... a6
+{ Pešiak kontroluje pole b5. } ( 4... Bd6 $6
+{ Strelec sa vyvíja. Presnejšie 4...c5. } 5. Bg5
+{ Väzba je nepríjemná: strelec už nestojí na e7. } 5... h6 $2
+{ Pešiak napadne strelca g5. Lepšie bolo 5...c6. } ( 5... Be7
+{ Strelec kryje jazdca f6. } 6. e3 { Pešiak otvorí strelca f1. } 6... O-O
+{ Rošáda. } 7. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...dxc4 zahraj Bxc4, na ...h6 zahraj Bf4, na ...c5 zahraj cxd5, na ...Nbd7 zahraj c5. }
+) 6. Bxf6 { Strelec berie jazdca f6. } 6... Qxf6 { Dáma berie späť. } 7. cxd5
+{ Biely získa pešiaka. } 7... O-O { Rošáda. } 8. dxe6 $16
+{ Pešiak berie na e6. Biely stojí jasne lepšie.
+Čo si zapamätať: Väzba strelcom na g5 je nepríjemná, keď ju nezruší ...Be7.
+Ako hrať ďalej: Na ...Nc6 zahraj exf7+, na ...fxe6 zahraj e3, inak g3 a Bg2. }
+) ( 4... b6 $6 { Pešiak kontroluje polia a5 a c5. Presnejšie 4...c5. } 5. cxd5
+{ Pešiak berie na d5. } 5... exd5 { Pešiak berie späť. } 6. Bg5
+{ Strelec sa vyvíja. } 6... Be7 { Strelec sa vyvíja a kryje jazdca f6. } 7. e3
+{ Pešiak otvorí strelca f1. } 7... O-O { Rošáda. } 8. Bd3
+{ Strelec sa vyvíja. } 8... Bb7 { Strelec sa vyvíja a kryje pešiaka d5. } 9.
+O-O $14
+{ Rošáda. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...c5 zahraj Ne5, na ...Ne4 zahraj Bf4, inak Qc2. }
+) 5. cxd5 { Pešiak berie na d5. } 5... exd5 { Pešiak berie späť. } 6. Bf4
+{ Strelec sa vyvíja. } 6... Bd6 { Strelec napadne strelca f4. } ( 6... Be7
+{ Strelec sa vyvíja. } 7. e3 { Pešiak otvorí strelca f1. } 7... O-O { Rošáda. }
+8. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nh5 zahraj Ne2, na ...c5 zahraj dxc5, inak O-O. }
+) 7. Bxd6 { Výmena strelcov. } 7... Qxd6 { Dáma berie späť. } 8. e3
+{ Pešiak otvorí strelca f1. } 8... O-O { Rošáda. } 9. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Čo si zapamätať: Po výmene čiernopoľných strelcov hraj na čierne polia a na stĺpec c.
+Ako hrať ďalej: Na ...Bg4 zahraj Rc1, na ...Re8 zahraj h3, inak O-O. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "14"]
+[White "3...c5 4.cxd5 exd5 5.Nf3 Nc6"]
+[Black "4) 2...e6: iné tretie ťahy"]
+[Result "*"]
+[ChapterName "3...c5 4.cxd5 exd5 5.Nf3 Nc6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 14 · Tarraschova obrana. Čierny dobrovoľne prijme izolovaného pešiaka d5 a chce za neho aktívnu hru. Biely postaví strelca na g2, odkiaľ pešiaka napáda. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... c5 { Čierny udrie na stred hneď. }
+4. cxd5 { Biely mení, aby čiernemu neskôr zostal slabý pešiak d5. } 4... exd5
+{ Pešiak berie späť. } 5. Nf3 { Jazdec sa vyvíja a kryje pešiaka d4. } 5... Nc6
+{ Jazdec sa vyvíja. } 6. g3 { Strelec pôjde na g2 a bude napádať pešiaka d5. }
+6... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. } ( 6... cxd4
+{ Pešiak berie na d4. } 7. Nxd4 { Jazdec berie späť. } 7... Bc5
+{ Strelec sa vyvíja. } 8. Be3 $10
+{ Strelec sa vyvíja a kryje jazdca d4. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bxd4 aj ...Nxd4 zahraj Bxd4, na ...Bb4 zahraj Qb3, inak Bg2 a rošáda. }
+) ( 6... c4 { Pešiak kontroluje polia b3 a d3. } 7. Bg2 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...h6 zahraj e4, inak O-O. Potom Bg5 alebo Ne5 proti pešiakovi d5. }
+) 7. Bg2 { Strelec sa vyvíja. } 7... Be7 { Strelec sa vyvíja. } 8. O-O
+{ Rošáda. } 8... O-O { Rošáda. } 9. Bg5 { Strelec sa vyvíja. } 9... cxd4
+{ Pešiak berie na d4. } ( 9... c4 { Pešiak kontroluje polia b3 a d3. } 10. Ne5
+{ Jazdec obsadí stred a napadne jazdca c6. } 10... Be6
+{ Strelec sa vyvíja a kryje pešiaka d5. } 11. Nxc6 { Výmena jazdcov. } 11...
+bxc6 { Pešiak berie späť. } 12. b3 $10
+{ Biely útočí na reťazec z boku. Hra je vyrovnaná.
+Čo si zapamätať: Keď pešiak odíde na c4, stratí sa tlak na d4 a ty môžeš hrať b3.
+Ako hrať ďalej: Na ...h6 zahraj Bxf6, na ...cxb3 zahraj axb3, na ...Bb4 zahraj Na4, inak bxc4. }
+) ( 9... Be6 { Strelec sa vyvíja a kryje pešiaka d5. } 10. dxc5
+{ Pešiak berie na c5. } 10... Bxc5 { Strelec berie späť. } 11. Bxf6
+{ Biely odstráni jazdca, ktorý kryje pešiaka d5. } 11... Qxf6
+{ Dáma berie späť. } 12. Nxd5 { Zisk pešiaka. } 12... Qxb2
+{ Dáma berie pešiaka b2. } 13. Nc7 $10
+{ Jazdec napadne vežu a8 aj strelca e6. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Rad8 aj ...Rfd8 zahraj Qc1, inak Nxe6. }
+) 10. Nxd4 { Jazdec stojí pred izolovaným pešiakom a zastavil ho. } 10... h6
+{ Pešiak napadne strelca g5. } 11. Be3 $10
+{ Strelec ustúpi. Hra je vyrovnaná.
+Čo si zapamätať: Pešiaka d5 zastav jazdcom na d4 a napádaj ho strelcom z g2.
+Ako hrať ďalej: Na ...Be6 aj ...Kh8 zahraj Qb3, na ...Bg4 zahraj h3, na ...Re8 zahraj a3. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "15"]
+[White "3...c5: ...Nf6, ...cxd4 a Scharov gambit"]
+[Black "4) 2...e6: iné tretie ťahy"]
+[Result "*"]
+[ChapterName "3...c5: ...Nf6, ...cxd4 a Scharov gambit"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 15 · Vedľajšie cesty po 3...c5. Najdôležitejší je gambit 4...cxd4, v ktorom čierny dáva pešiaka za rýchly vývin. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... c5 { Čierny udrie na stred hneď. }
+4. cxd5 { Biely mení, aby čiernemu neskôr zostal slabý pešiak d5. } 4... cxd4
+{ Gambit: čierny obetuje pešiaka za vývin. } ( 4... exd5 { Pešiak berie späť. }
+5. Nf3 { Jazdec sa vyvíja a kryje pešiaka d4. } 5... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } ( 5... cxd4 { Pešiak berie na d4. } 6.
+Nxd4 { Jazdec berie späť. } 6... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. }
+7. Bg5 { Strelec sa vyvíja. } 7... Be7 { Strelec sa vyvíja a kryje jazdca f6. }
+8. e3 $14
+{ Pešiak otvorí strelca f1. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bd7 aj ...a6 zahraj g3, inak Bb5 a rošáda. }
+) 6. Bg5 { Väzba jazdca, ktorý kryje d5. } 6... Be7
+{ Strelec sa vyvíja a kryje jazdca f6. } 7. dxc5 $14
+{ Pešiak berie na c5. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bxc5 zahraj Bxf6, inak e3 a pešiaka c5 drž, pokiaľ to ide. }
+) 5. Qa4+
+{ Medzišach. Po ...Bd7 strelec zakryje stĺpec d a jazdec už nepôjde na c6 s tempom. }
+5... Bd7 { Strelec zakryje šach. } ( 5... b5 $2
+{ Čierny chce odlákať dámu od pešiaka d4. Lepšie bolo 5...Bd7. } 6. Nxb5 $18
+{ Jazdec berie pešiaka b5. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Bd7 zahraj e4, na ...Qd7 zahraj Nf3, inak d6. }
+) ( 5... Qd7 $2 { Dáma zakryje šach. Lepšie bolo 5...Bd7. } 6. Nb5 $18
+{ Jazdec ustúpi a napadne pešiaka d4. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...exd5 zahraj Nc7+, na ...Bc5 zahraj Nf3, inak dxe6. }
+) 6. Qxd4 { Dáma berie pešiaka d4. } 6... exd5 { Pešiak berie na d5. } 7. Qxd5
+{ Biely má pešiaka navyše. } 7... Nf6 { Jazdec napadne dámu d5. } 8. Qd1
+{ Dáma sa vráti, aby ju čierne figúry nenaháňali. } 8... Nc6
+{ Jazdec sa vyvíja. } 9. Nf3 $14
+{ Jazdec sa vyvíja. Biely stojí o niečo lepšie.
+Čo si zapamätať: V gambite netreba držať dámu v strede. Vráť ju na d1 a pokojne sa vyvíjaj.
+Ako hrať ďalej: Na ...Rc8 aj ...Bc5 zahraj a3, inak e3 a potom Be2 a rošáda. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "16"]
+[White "3...Bb4 4.a3"]
+[Black "4) 2...e6: iné tretie ťahy"]
+[Result "*"]
+[ChapterName "3...Bb4 4.a3"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 16 · Čierny napadne jazdca hneď v treťom ťahu. Biely sa opýta strelca a po výmene má dvojicu strelcov a silný stred. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Bb4 { Strelec sa vyvíja. } 4. a3
+{ Biely vynúti rozhodnutie: strelec musí vymeniť alebo ustúpiť. } 4... Bxc3+
+{ Strelec berie jazdca c3 so šachom. } ( 4... Be7 { Strelec ustúpi. } 5. Bf4
+{ Strelec sa vyvíja. } 5... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. } 6. Nf3
+{ Jazdec sa vyvíja. } 6... O-O { Rošáda. } 7. e3 $14
+{ Pešiak otvorí strelca f1. Biely stojí o niečo lepšie.
+Čo si zapamätať: Strelec stratil ťah – máš hlavnú stavbu s ťahom a3 navyše.
+Ako hrať ďalej: Na ...dxc4 zahraj Bxc4, na ...a6 zahraj c5, inak Qc2. }
+) ( 4... Ba5 $4 { Strelec ustúpi. Lepšie bolo 4...Bxc3+. } 5. b4
+{ Strelec nemá kam ísť – ustúpiť môže len na b6. } 5... Bb6 { Strelec ustúpi. }
+6. c5 $18
+{ Pešiak uväzní strelca b6. Biely má rozhodujúcu výhodu.
+Čo si zapamätať: Po 4.a3 nemôže čierny ustúpiť na a5: pešiaci mu strelca uväznia.
+Ako hrať ďalej: Na ...Bxc5 zahraj bxc5, inak cxb6 a máš figúru navyše. }
+) 5. bxc3
+{ Biely má zdvojených pešiakov c, ale aj dvojicu strelcov. Pešiak c4 sa vymení na d5. }
+5... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. } ( 5... c5
+{ Pešiak kontroluje polia b4 a d4. } 6. e3 { Pešiak otvorí strelca f1. } 6...
+Nc6 { Jazdec sa vyvíja. } 7. cxd5 { Pešiak berie na d5. } 7... exd5
+{ Pešiak berie späť. } 8. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...cxd4 zahraj cxd4, na ...Nf6 zahraj f3, inak Ne2 a rošáda. }
+) ( 5... dxc4 $6 { Pešiak berie na c4. Presnejšie 5...Nf6. } 6. e4
+{ Celý stred patrí bielemu. } 6... b5 { Pešiak kryje pešiaka c4. } 7. a4
+{ Biely napadne reťazec, ktorý drží pešiaka c4. } 7... c6
+{ Pešiak kryje pešiaka b5. } 8. Qg4 $14
+{ Dáma napadne pešiaka g7. Biely stojí o niečo lepšie.
+Čo si zapamätať: Keď čierny nemá čiernopoľného strelca, pešiak g7 je ľahký cieľ.
+Ako hrať ďalej: Na ...Nf6 zahraj Qxg7, na ...g6 zahraj Nf3, na ...Qf6 zahraj Be2, na ...Qa5 zahraj Bd2. }
+) 6. e3 { Pešiak otvorí strelca f1. } 6... O-O { Rošáda. } 7. cxd5
+{ Biely sa zbaví zdvojeného pešiaka. } 7... exd5 { Pešiak berie späť. } 8. Bd3
+{ Strelec sa vyvíja. } 8... c5 { Pešiak kontroluje polia b4 a d4. } ( 8... b6
+{ Pešiak kontroluje polia a5 a c5. } 9. Ne2 { Jazdec sa vyvíja. } 9... Ba6
+{ Strelec sa vyvíja. } 10. Bxa6 { Výmena strelcov. } 10... Nxa6
+{ Jazdec berie späť. } 11. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...c5 aj ...Re8 zahraj Qd3, na ...Nb8 zahraj Ng3, inak f3 a e4. }
+) 9. Ne2 { Jazdec nechá voľnú cestu pešiakovi f. Plán je f3 a potom e4. } 9...
+Nc6 { Jazdec sa vyvíja. } 10. O-O { Rošáda. } 10... Re8
+{ Veža prejde na stĺpec e. } 11. f3 $14
+{ Pešiak kontroluje polia e4 a g4. Biely stojí o niečo lepšie.
+Čo si zapamätať: Plán proti stavbe s ...Bxc3 je vždy rovnaký: Bd3, Ne2, O-O, f3 a potom e4.
+Ako hrať ďalej: Na ...a6 zahraj g4, na ...h6 zahraj Rb1, inak Nf4. Pripravuj e4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "17"]
+[White "3...dxc4 4.e4"]
+[Black "4) 2...e6: iné tretie ťahy"]
+[Result "*"]
+[ChapterName "3...dxc4 4.e4"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 17 · Čierny sa vzdá stredu. Biely ho obsadí dvoma pešiakmi a pešiaka c4 vezme strelcom. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... dxc4 { Pešiak berie na c4. } 4. e4
+{ Biely využije, že pešiak d5 zmizol, a obsadí stred. } 4... c5
+{ Pešiak kontroluje polia b4 a d4. } ( 4... Nf6 { Jazdec sa vyvíja. } 5. Bxc4
+{ Strelec berie pešiaka c4. } 5... c5 { Pešiak kontroluje polia b4 a d4. } 6.
+Nf3 { Jazdec sa vyvíja a kryje pešiaka d4. } 6... cxd4 { Pešiak berie na d4. }
+7. Nxd4 { Jazdec berie späť. } 7... Bc5 { Strelec sa vyvíja. } 8. Be3
+{ Strelec sa vyvíja a kryje jazdca d4. } 8... O-O { Rošáda. } 9. O-O $14
+{ Rošáda. Biely stojí o niečo lepšie.
+Čo si zapamätať: Keď čierny berie na c4, vždy obsaď stred ťahom e4.
+Ako hrať ďalej: Na ...Nbd7 zahraj Qe2, na ...e5 zahraj Ndb5, inak e5 a jazdec musí odísť. }
+) ( 4... Bb4 { Strelec sa vyvíja. } 5. Bxc4 { Strelec berie pešiaka c4. } 5...
+Nf6 { Jazdec sa vyvíja. } 6. e5 { Pešiak s tempom zaženie jazdca. } 6... Nd5
+{ Jazdec ustúpi. } 7. Ne2 $14
+{ Jazdec sa vyvíja a kryje jazdca c3. Biely stojí o niečo lepšie.
+Ako hrať ďalej: O-O a potom a3. Strelec b4 musí vymeniť alebo ustúpiť. }
+) ( 4... b5 { Pešiak kryje pešiaka c4. } 5. Nxb5 { Jazdec berie pešiaka b5. }
+5... Bb4+ { Strelec dáva šach. } 6. Nc3 $14
+{ Jazdec zakryje šach. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bb7 zahraj Qa4+, na ...Nc6 zahraj Be3, na ...c5 zahraj Nf3, inak Bxc4. }
+) 5. Nf3 { Jazdec sa vyvíja a kryje pešiaka d4. } 5... cxd4
+{ Pešiak berie na d4. } 6. Qxd4 { Dáma berie späť. } 6... Qxd4
+{ Dáma berie späť. } 7. Nxd4 { Jazdec berie späť. } 7... Bd7
+{ Strelec sa vyvíja. } 8. Bxc4 $10
+{ Strelec berie pešiaka c4. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nc6 zahraj Nxc6, na ...a6 zahraj Nb3, na ...Bb4 zahraj O-O, na ...Nf6 zahraj Ndb5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "18"]
+[White "3...f5"]
+[Black "4) 2...e6: iné tretie ťahy"]
+[Result "*"]
+[ChapterName "3...f5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 18 · Holandský múr: čierni pešiaci f5, e6 a d5 zatvoria čiernemu strelca c8 a oslabia pole e5. Biely hrá na čiernych poliach. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... f5 $6
+{ Pešiaci stoja na bielych poliach, a tak je pole e5 trvalo slabé. Presnejšie 3...Nf6. }
+4. Nf3 { Jazdec sa vyvíja. } 4... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. }
+( 4... c6 { Pešiak kryje pešiaka d5. } 5. Bf4 { Strelec sa vyvíja. } 5... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 6. e3 { Pešiak otvorí strelca f1. }
+6... Bb4 { Strelec sa vyvíja. } 7. Bd3 $16
+{ Strelec sa vyvíja. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Ne4 aj ...Nh5 zahraj O-O, inak h3 a rošáda. }
+) 5. Bf4 { Strelec sa vyvíja. } 5... Bd6 { Strelec napadne strelca f4. } ( 5...
+Be7 { Strelec sa vyvíja. } 6. e3 { Pešiak otvorí strelca f1. } 6... O-O
+{ Rošáda. } 7. Bd3 { Strelec sa vyvíja. } 7... c6 { Pešiak kryje pešiaka d5. }
+8. O-O $16
+{ Rošáda. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Nh5 zahraj Rc1, inak h3 a potom Ne5. }
+) ( 5... Bb4 { Strelec sa vyvíja. } 6. e3 { Pešiak otvorí strelca f1. } 6...
+O-O { Rošáda. } 7. Rc1 $16
+{ Veža prejde na stĺpec c a kryje jazdca c3. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Bxc3+ zahraj bxc3, na ...b6 zahraj Be2, inak Bd3 a rošáda. }
+) 6. e3 { Pešiak otvorí strelca f1. } 6... O-O { Rošáda. } 7. Bxd6
+{ Výmena čiernopoľných strelcov: čierny príde o obrancu poľa e5. } 7... Qxd6
+{ Dáma berie späť. } 8. Bd3 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Čo si zapamätať: Holandský múr oslabuje čierne polia. Vymeň čiernopoľných strelcov a obsaď e5.
+Ako hrať ďalej: Na ...b6 zahraj cxd5, na ...a6 zahraj Qc2, inak O-O a potom Ne5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "19"]
+[White "3...Be7, 3...a6, 3...b6 a 3...Nc6"]
+[Black "4) 2...e6: iné tretie ťahy"]
+[Result "*"]
+[ChapterName "3...Be7, 3...a6, 3...b6 a 3...Nc6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 19 · Ostatné tretie ťahy. Často vedú do pozícií, ktoré už poznáš. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... Be7 { Strelec sa vyvíja. } ( 3... a6
+{ Pešiak kontroluje pole b5. } 4. cxd5 { Pešiak berie na d5. } 4... exd5
+{ Pešiak berie späť. } 5. Bf4 { Strelec sa vyvíja. } 5... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 6. e3 { Pešiak otvorí strelca f1. }
+6... Bd6 { Strelec sa vyvíja. } 7. Bxd6 { Výmena strelcov. } 7... Qxd6
+{ Dáma berie späť. } 8. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nc6 zahraj h3, inak Nge2 a rošáda. }
+) ( 3... b6 $6 { Pešiak kontroluje polia a5 a c5. Presnejšie 3...Nf6. } 4. cxd5
+{ Pešiak berie na d5. } 4... exd5 { Pešiak berie späť. } 5. Nf3
+{ Jazdec sa vyvíja. } 5... Bb7 $6
+{ Strelec sa vyvíja a kryje pešiaka d5. Presnejšie 5...Nf6. } 6. e4
+{ Strelec b7 pozerá na vlastného pešiaka, preto biely otvorí stred. } 6... dxe4
+{ Pešiak berie na e4. } 7. Ne5 $16
+{ Jazdec napadne pešiaka f7. Biely stojí jasne lepšie.
+Čo si zapamätať: Proti ...b6 a ...Bb7 otvor stred: e4 a Ne5 útočia na f7.
+Ako hrať ďalej: Na ...e3 zahraj Bc4, inak Bb5+ alebo Bb5 a rošáda. }
+) ( 3... Nc6 { Jazdec sa vyvíja. } 4. Nf3
+{ Jazdec sa vyvíja a kryje pešiaka d4. } 4... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 5. Bf4 { Strelec sa vyvíja. } 5... Be7
+{ Strelec sa vyvíja. } 6. e3 $14
+{ Pešiak otvorí strelca f1. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Ne4 zahraj Bd3, na ...Bd6 zahraj Bg5, inak a3 a potom c5 alebo Bd3. }
+) 4. Nf3 { Po ...Nf6 hrá biely Bf4 a je v hlavnej kapitole. } 4... c6 $6
+{ Pešiak kryje pešiaka d5. Presnejšie 4...Nf6. } ( 4... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 5. Bf4
+{ Strelec vyjde von skôr, ako pešiak zahrá e3. Mieri na c7 a kontroluje e5. }
+5... O-O { Rošáda. } 6. e3 $10
+{ Biely podoprel pešiaka d4 a otvoril strelca f1. Hra je vyrovnaná.
+Čo si zapamätať: Poradie ťahov sa mení, pozícia je tá istá.
+Ako hrať ďalej: Na ...Nbd7 zahraj c5, na ...b6 zahraj Bd3, na ...c5 zahraj dxc5. }
+) 5. e4 { Jazdec ešte nestojí na f6, preto biely hneď obsadí stred. } 5... dxe4
+{ Pešiak berie na e4. } 6. Nxe4 { Jazdec berie späť. } 6... Nf6
+{ Jazdec napadne jazdca e4. } 7. Bd3 $14
+{ Strelec sa vyvíja a kryje jazdca e4. Biely stojí o niečo lepšie.
+Čo si zapamätať: Keď jazdec nestojí na f6, ťah e4 je vždy dobrý.
+Ako hrať ďalej: Na ...Nxe4 zahraj Bxe4, na ...c5 zahraj Nxc5, inak Nxf6+ a rošáda. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "20"]
+[White "3...c6 4.Nf3 Nf6 5.Bg5 Nbd7"]
+[Black "5) Poloslovanská obrana 3...c6"]
+[Result "*"]
+[ChapterName "3...c6 4.Nf3 Nf6 5.Bg5 Nbd7"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 20 · Poloslovanská obrana. Biely urobí väzbu 5.Bg5 a proti 5...Nbd7 zvolí výmenu na d5: jednoduchá stavba s jasným plánom. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... c6
+{ Čierny kryje d5 druhým pešiakom. } 4. Nf3 { Jazdec sa vyvíja. } 4... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 5. Bg5
+{ Strelec vyjde pred ťahom e3 a urobí väzbu jazdca f6. } 5... Nbd7
+{ Jazdec sa vyvíja a kryje jazdca f6. } 6. cxd5
+{ Biely si zjednoduší hru a vyhne sa ostrým variantom. } 6... exd5
+{ Pešiak berie späť. } ( 6... cxd5 { Pešiak berie späť. } 7. e3
+{ Pešiak otvorí strelca f1. } 7... Be7 { Strelec sa vyvíja a kryje jazdca f6. }
+8. Bd3 { Strelec sa vyvíja. } 8... O-O { Rošáda. } 9. O-O $14
+{ Rošáda. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...a6 zahraj Rc1, na ...h6 aj ...Ne8 zahraj Bf4, inak h3. }
+) ( 6... Nxd5 $4
+{ Chyba! Jazdec bol vo väzbe pred dámou. Lepšie bolo 6...exd5. } 7. Bxd8
+{ Biely berie dámu. } 7... Kxd8 { Kráľ berie späť. } 8. e4 $18
+{ Pešiak napadne jazdca d5. Biely má rozhodujúcu výhodu.
+Čo si zapamätať: Skontroluj vždy, čo sa stane, keď viazaná figúra predsa odíde. Tu čierny za dámu dostal len ľahkú figúru.
+Ako hrať ďalej: Na ...Bb4 zahraj exd5, na ...Nxc3 zahraj bxc3, na ...Nf4 zahraj g3, inak Qc2. S dámou navyše len pokojne dokonči vývin. }
+) 7. e3 { Pešiak otvorí strelca f1. } 7... Be7
+{ Strelec sa vyvíja a kryje jazdca f6. } ( 7... h6
+{ Pešiak napadne strelca g5. } 8. Bh4 { Strelec ustúpi. } 8... Be7
+{ Strelec sa vyvíja a kryje jazdca f6. } 9. Bd3 { Strelec sa vyvíja. } 9... O-O
+{ Rošáda. } 10. Qc2 $10
+{ Dáma sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Ne8 zahraj Bg3, inak O-O. }
+) ( 7... Bd6 { Strelec sa vyvíja. } 8. Bd3 { Strelec sa vyvíja. } 8... O-O
+{ Rošáda. } 9. Qc2 $14
+{ Dáma sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Be7 zahraj h3, na ...h6 zahraj Bh4, na ...Qc7 zahraj a3, inak O-O. }
+) 8. Bd3 { Strelec sa vyvíja. } 8... O-O { Rošáda. } 9. Qc2
+{ Dáma a strelec mieria spolu na pešiaka h7. } 9... Re8
+{ Veža prejde na stĺpec e. } 10. O-O { Rošáda. } 10... Nf8
+{ Jazdec kryje pešiaka h7 a uvoľní strelca c8. } 11. h3 $14
+{ Pešiak kontroluje pole g4. Biely stojí o niečo lepšie.
+Čo si zapamätať: Zapamätaj si stavbu: Bg5, e3, Bd3, Qc2, O-O. Potom Ne5 alebo b4–b5.
+Ako hrať ďalej: Na ...Nh5 zahraj Bxe7, na ...Be6 zahraj a3, inak Ne5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "21"]
+[White "3...c6 4.Nf3 Nf6 5.Bg5 dxc4"]
+[Black "5) Poloslovanská obrana 3...c6"]
+[Result "*"]
+[ChapterName "3...c6 4.Nf3 Nf6 5.Bg5 dxc4"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 21 · Čierny vezme pešiaka. Hlavný ťah 6.e4 vedie do veľmi zložitého Botvinnikovho variantu, preto tu volíme pokojnejšie 6.a4: biely nepustí ...b5. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... c6
+{ Čierny kryje d5 druhým pešiakom. } 4. Nf3 { Jazdec sa vyvíja. } 4... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 5. Bg5
+{ Strelec vyjde pred ťahom e3 a urobí väzbu jazdca f6. } 5... dxc4 $6
+{ Pešiak berie na c4. Presnejšie 5...Nbd7. } 6. a4
+{ Biely nepustí ...b5. Ostrejšie je 6.e4, ale treba tam poznať veľa teórie. }
+6... Bb4 { Strelec sa vyvíja. } ( 6... Be7
+{ Strelec sa vyvíja a kryje jazdca f6. } 7. e3 { Pešiak otvorí strelca f1. }
+7... O-O { Rošáda. } 8. Bxc4 $10
+{ Strelec berie pešiaka c4. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...h6 zahraj Bxf6, na ...Nd5 zahraj Bxe7, na ...c5 zahraj dxc5, inak Qe2. }
+) ( 6... Nbd7 { Jazdec sa vyvíja a kryje jazdca f6. } 7. e4
+{ Pešiak otvorí strelca f1. } 7... h6 { Pešiak napadne strelca g5. } 8. Bxf6
+{ Strelec berie jazdca f6. } 8... Nxf6 { Jazdec berie späť. } 9. Bxc4 $14
+{ Strelec berie pešiaka c4. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bb4 zahraj Qc2, inak O-O a potom Qe2 alebo Qc2. }
+) ( 6... b5 { Pešiak kontroluje polia a4 a c4. } 7. axb5
+{ Pešiak berie na b5. } 7... cxb5 { Pešiak berie späť. } 8. Nxb5 $10
+{ Jazdec berie späť. Hra je vyrovnaná.
+Čo si zapamätať: Po Nxb5 pozor na ...Qb6: dáma napadne jazdca aj pešiaka b2.
+Ako hrať ďalej: Na ...Qb6 zahraj Nc3, na ...a5 zahraj e3, na ...Bb4+ zahraj Bd2, inak e4. }
+) 7. e4 { Pešiak otvorí strelca f1. } 7... h6 { Pešiak napadne strelca g5. } (
+7... Bxc3+ { Strelec berie jazdca c3 so šachom. } 8. bxc3
+{ Pešiak berie späť. } 8... Qa5 { Dáma napadne pešiaka c3. } 9. e5
+{ Protiúder: pešiak napadne jazdca f6. } 9... Ne4
+{ Jazdec ustúpi a napadne pešiaka c3. } 10. Bd2 $10
+{ Strelec kryje pešiaka c3. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nxd2 zahraj Qxd2, na ...Qd5 zahraj Qc2, inak Bxc4. }
+) 8. Bxf6 { Strelec berie jazdca f6. } 8... Qxf6 { Dáma berie späť. } 9. Bxc4
+$10
+{ Strelec berie pešiaka c4. Hra je vyrovnaná.
+Čo si zapamätať: Proti ...dxc4 hraj a4 a e4: najprv zastav ...b5, potom obsaď stred.
+Ako hrať ďalej: Na ...c5 zahraj e5, inak O-O. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "22"]
+[White "3...c6 4.Nf3 Nf6 5.Bg5 h6"]
+[Black "5) Poloslovanská obrana 3...c6"]
+[Result "*"]
+[ChapterName "3...c6 4.Nf3 Nf6 5.Bg5 h6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 22 · Moskovský variant. Biely vymení na f6: dá strelca za jazdca, ale získa náskok vo vývine. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... c6
+{ Čierny kryje d5 druhým pešiakom. } 4. Nf3 { Jazdec sa vyvíja. } 4... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 5. Bg5
+{ Strelec vyjde pred ťahom e3 a urobí väzbu jazdca f6. } 5... h6
+{ Pešiak napadne strelca g5. } 6. Bxf6
+{ Najjednoduchšie. Po 6.Bh4 môže čierny brať na c4 a hra je veľmi ostrá. } 6...
+Qxf6 { Dáma berie späť. } ( 6... gxf6 $6
+{ Čierny kráľ stratil pešiaka zo stĺpca g. Presnejšie 6...Qxf6. } 7. e3
+{ Pešiak otvorí strelca f1. } 7... Nd7 { Jazdec sa vyvíja. } 8. Bd3 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...dxc4 zahraj Bxc4, na ...Bg7 zahraj cxd5, inak O-O. }
+) 7. e3 { Pešiak otvorí strelca f1. } 7... Nd7 { Jazdec sa vyvíja. } ( 7... Bb4
+{ Strelec sa vyvíja. } 8. Qb3 { Dáma napadne strelca b4. } 8... Qe7
+{ Dáma kryje strelca b4. } 9. Bd3 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...dxc4 zahraj Qxc4, inak O-O a potom Qc2. }
+) ( 7... Bd6 { Strelec sa vyvíja. } 8. Bd3 { Strelec sa vyvíja. } 8... O-O
+{ Rošáda. } 9. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...dxc4 zahraj Bxc4, na ...Qe7 zahraj c5, inak e4. }
+) 8. Bd3 { Strelec sa vyvíja. } 8... dxc4 { Pešiak berie na c4. } 9. Bxc4
+{ Strelec berie späť. } 9... g6 { Pešiak kontroluje polia f5 a h5. } 10. O-O
+{ Rošáda. } 10... Bg7 { Strelec sa vyvíja. } 11. Ne4
+{ Jazdec s tempom napadne dámu. } 11... Qe7 { Dáma ustúpi. } 12. Qc2 $10
+{ Dáma sa vyvíja. Hra je vyrovnaná.
+Čo si zapamätať: Dvojicu strelcov vyvažuje náskok vo vývine a väčší priestor.
+Ako hrať ďalej: Na ...Nf6 zahraj h4, inak Bb3 a veže na c1 a d1. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "23"]
+[White "3...c6 4.Nf3 Nf6 5.Bg5: ...Be7, ...Bb4 a ...Qb6"]
+[Black "5) Poloslovanská obrana 3...c6"]
+[Result "*"]
+[ChapterName "3...c6 4.Nf3 Nf6 5.Bg5: ...Be7, ...Bb4 a ...Qb6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 23 · Pokojné odpovede na 5.Bg5. Biely sa jednoducho vyvinie: e3, Bd3 a rošáda. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... c6
+{ Čierny kryje d5 druhým pešiakom. } 4. Nf3 { Jazdec sa vyvíja. } 4... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 5. Bg5
+{ Strelec vyjde pred ťahom e3 a urobí väzbu jazdca f6. } 5... Be7
+{ Strelec sa vyvíja a kryje jazdca f6. } ( 5... Bb4 { Strelec sa vyvíja. } 6.
+e3 { Pešiak otvorí strelca f1. } 6... O-O { Rošáda. } 7. Bd3 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...dxc4 zahraj Bxc4, na ...h6 zahraj Bh4, inak O-O. }
+) ( 5... Qb6 $6 { Dáma napadne pešiaka b2. Presnejšie 5...Nbd7. } 6. Qc2
+{ Dáma kryje pešiaka b2. } 6... Nbd7 { Jazdec sa vyvíja a kryje jazdca f6. } 7.
+e3 $14
+{ Pešiak otvorí strelca f1. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...h6 zahraj Bh4, na ...Qa5 zahraj Bd3, inak Be2 a rošáda. }
+) 6. e3 { Pešiak otvorí strelca f1. } 6... Nbd7
+{ Jazdec sa vyvíja a kryje jazdca f6. } ( 6... O-O { Rošáda. } 7. Bd3
+{ Strelec sa vyvíja. } 7... h6 { Pešiak napadne strelca g5. } 8. Bh4
+{ Strelec ustúpi. } 8... dxc4 { Pešiak berie na c4. } 9. Bxc4 $10
+{ Strelec berie späť. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...c5 zahraj dxc5, na ...b5 zahraj Be2, inak O-O. }
+) 7. Bd3 { Strelec sa vyvíja. } 7... O-O { Rošáda. } 8. O-O { Rošáda. } 8...
+dxc4 { Pešiak berie na c4. } 9. Bxc4 { Strelec berie späť. } 9... b5
+{ Pešiak napadne strelca c4. } 10. Bd3 $10
+{ Strelec ustúpi. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bb7 zahraj a3, na ...h6 zahraj Bxf6, na ...b4 zahraj Na4, inak Rc1. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "24"]
+[White "3...c6 4.Nf3 dxc4 5.a4"]
+[Black "5) Poloslovanská obrana 3...c6"]
+[Result "*"]
+[ChapterName "3...c6 4.Nf3 dxc4 5.a4"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 24 · Čierny vezme pešiaka hneď a chce ho udržať ťahom ...b5. Biely hrá a4 a potom b3 – pešiaka získa späť. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... c6
+{ Čierny kryje d5 druhým pešiakom. } 4. Nf3 { Jazdec sa vyvíja. } 4... dxc4
+{ Pešiak berie na c4. } 5. a4 { Biely sťaží čiernemu ťah ...b5. } 5... Bb4
+{ Strelec sa vyvíja. } ( 5... Nf6 { Jazdec sa vyvíja. } 6. e3
+{ Pešiak otvorí strelca f1. } 6... c5 { Pešiak kontroluje polia b4 a d4. } 7.
+Bxc4 { Strelec berie pešiaka c4. } 7... Nc6 { Jazdec sa vyvíja. } 8. O-O $10
+{ Rošáda. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...cxd4 zahraj Nxd4, inak Qe2 a veža na d1. }
+) 6. e3 { Pešiak otvorí strelca f1. } 6... b5 { Pešiak kryje pešiaka c4. } (
+6... Nf6 { Jazdec sa vyvíja. } 7. Bxc4 { Strelec berie pešiaka c4. } 7... c5
+{ Pešiak kontroluje polia b4 a d4. } 8. O-O $14
+{ Rošáda. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...cxd4 zahraj exd4, inak Na2 – jazdec napadne strelca b4. }
+) 7. Bd2 { Biely zruší väzbu. } 7... a5 { Pešiak kontroluje pole b4. } ( 7...
+Nf6 { Jazdec sa vyvíja. } 8. axb5 { Pešiak berie na b5. } 8... Bxc3
+{ Strelec berie jazdca c3. } 9. Bxc3 { Strelec berie späť. } 9... cxb5
+{ Pešiak berie na b5. } 10. b3 $10
+{ Pešiak kontroluje polia a4 a c4. Hra je vyrovnaná.
+Ako hrať ďalej: bxc4 a potom Bxc4 a rošáda. }
+) 8. axb5 { Pešiak berie na b5. } 8... Bxc3 { Strelec berie jazdca c3. } 9.
+Bxc3 { Strelec berie späť. } 9... cxb5 { Pešiak berie na b5. } 10. b3
+{ Úder na reťazec. Pešiak c4 je priamo napadnutý. } 10... Bb7
+{ Strelec sa vyvíja. } 11. bxc4 { Pešiak berie na c4. } 11... b4
+{ Pešiak napadne strelca c3. } 12. Bb2 { Strelec ustúpi. } 12... Nf6
+{ Jazdec sa vyvíja. } 13. Bd3 $10
+{ Každý má svojich voľných pešiakov: čierny a a b, biely silný stred s pešiakom c4. Hra je vyrovnaná.
+Čo si zapamätať: Obaja majú svojich pešiakov: čierny vpredu na krídle, biely v strede. Biely chce pohnúť pešiakmi d a e.
+Ako hrať ďalej: Na ...Nbd7 zahraj Nd2, inak O-O a potom Nd2 a e4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "25"]
+[White "3...c6 4.Nf3: ...Be7, ...Bd6, ...Nd7 a ...f5"]
+[Black "5) Poloslovanská obrana 3...c6"]
+[Result "*"]
+[ChapterName "3...c6 4.Nf3: ...Be7, ...Bd6, ...Nd7 a ...f5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 25 · Keď čierny nezahrá ...Nf6, nič nebráni bielemu v ťahu e4. } 1.
+d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e6
+{ Najčastejšia odpoveď – odmietnutý dámsky gambit. Čierny pevne kryje d5, ale zatvorí si strelca c8. }
+3. Nc3 { Jazdec napadne pešiaka d5. } 3... c6
+{ Čierny kryje d5 druhým pešiakom. } 4. Nf3 { Jazdec sa vyvíja. } 4... Nd7
+{ Jazdec sa vyvíja. } ( 4... Bd6 $2 { Strelec sa vyvíja. Lepšie bolo 4...Nf6. }
+5. e4 { Pešiak otvorí strelca f1. } 5... dxe4 { Pešiak berie na e4. } 6. Nxe4
+{ Jazdec napadne strelca d6. } 6... Nf6 { Jazdec napadne jazdca e4. } 7. Nxd6+
+{ Jazdec berie strelca d6 so šachom. } 7... Qxd6 { Dáma berie späť. } 8. Bd3
+$16
+{ Strelec sa vyvíja. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...c5 zahraj dxc5, inak O-O. Biely má dvojicu strelcov. }
+) ( 4... Be7 $6 { Strelec sa vyvíja. Presnejšie 4...Nf6. } 5. e4
+{ Jazdec ešte nestojí na f6, preto biely hneď obsadí stred. } 5... dxe4
+{ Pešiak berie na e4. } 6. Nxe4 { Jazdec berie späť. } 6... Nf6
+{ Jazdec napadne jazdca e4. } 7. Bd3 { Strelec sa vyvíja a kryje jazdca e4. }
+7... Nxe4 { Výmena jazdcov. } 8. Bxe4 $14
+{ Strelec berie späť. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Qc7 aj ...Nd7 zahraj Bc2, inak O-O. }
+) ( 4... f5 $6 { Pešiak kontroluje polia e4 a g4. Presnejšie 4...Nf6. } 5. Bf4
+{ Strelec sa vyvíja. } 5... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. } 6. e3
+{ Pešiak otvorí strelca f1. } 6... Be7 { Strelec sa vyvíja. } 7. Bd3
+{ Strelec sa vyvíja. } 7... O-O { Rošáda. } 8. O-O $16
+{ Rošáda. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Nh5 zahraj Rc1, inak h3 a potom Ne5. }
+) 5. e4 { Pole e4 nikto nekontroluje jazdcom – biely obsadí stred. } 5... dxe4
+{ Pešiak berie na e4. } 6. Nxe4 { Jazdec berie späť. } 6... Ngf6
+{ Jazdec napadne jazdca e4. } 7. Bd3 $14
+{ Strelec sa vyvíja a kryje jazdca e4. Biely stojí o niečo lepšie.
+Čo si zapamätať: Bez jazdca na f6 čierny pole e4 neustráži.
+Ako hrať ďalej: Na ...c5 zahraj O-O, na ...Nxe4 zahraj Bxe4, na ...Be7 zahraj Nxf6+, na ...Bb4+ zahraj Bd2. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "26"]
+[White "2...c6 3.Nf3 Nf6 4.Nc3 dxc4 5.a4 Bf5"]
+[Black "6) Slovanská obrana 2...c6"]
+[Result "*"]
+[ChapterName "2...c6 3.Nf3 Nf6 4.Nc3 dxc4 5.a4 Bf5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 26 · Hlavný variant slovanskej obrany. Čierny vezme pešiaka c4 a vyvedie strelca na f5. Biely si pešiaka vezme späť a jazdcom z h4 získa dvojicu strelcov. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... c6 { Slovanská obrana. Čierny kryje d5 a nechá strelcovi c8 voľnú cestu. }
+3. Nf3 { Jazdec sa vyvíja. } 3... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. }
+4. Nc3 { Jazdec sa vyvíja. } 4... dxc4 { Pešiak berie na c4. } 5. a4
+{ Biely nepustí ...b5 a pešiaka si o chvíľu vezme späť. } 5... Bf5
+{ Strelec kontroluje pole e4. } 6. e3 { Pešiak otvorí strelca f1. } 6... e6
+{ Pešiak otvorí strelca f8. } ( 6... Na6 $6
+{ Jazdec sa vyvíja. Presnejšie 6...e6. } 7. Bxc4 { Strelec berie pešiaka c4. }
+7... Nb4 { Jazdec obsadí pole b4, ktoré pešiak a4 už nekontroluje. } 8. O-O
+{ Rošáda. } 8... e6 { Pešiak otvorí strelca f8. } 9. Qe2 $14
+{ Dáma sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Be7 zahraj e4, na ...Bg4 zahraj h3, na ...Ne4 zahraj Ne5. }
+) 7. Bxc4 { Strelec berie pešiaka c4. } 7... Bb4 { Strelec sa vyvíja. } ( 7...
+Nbd7 { Jazdec sa vyvíja. } 8. O-O { Rošáda. } 8... Bb4 { Strelec sa vyvíja. }
+9. Nh4 { Jazdec napadne strelca f5 – biely chce dvojicu strelcov. } 9... O-O
+{ Rošáda. } 10. Nxf5 { Jazdec berie strelca f5. } 10... exf5
+{ Pešiak berie späť. } 11. Qc2 $10
+{ Dáma napadne pešiaka f5. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...g6 zahraj f3, na ...Nb6 zahraj Bb3, na ...Qa5 zahraj Na2, na ...f4 zahraj exf4. }
+) 8. O-O { Rošáda. } 8... O-O { Rošáda. } 9. Nh4
+{ Jazdec napadne strelca f5 – biely chce dvojicu strelcov. } 9... Bg6
+{ Strelec nechce ustúpiť z diagonály. } ( 9... Bg4 { Strelec napadne dámu d1. }
+10. f3 { Pešiak zaženie strelca. Čierny strelec má čoraz menej polí. } 10...
+Bh5 { Strelec ustúpi. } 11. g4 { Pešiak napadne strelca h5. } 11... Nd5
+{ Protiúder: po odchode jazdca z f6 dáma d8 napadne jazdca h4. } 12. Ng2 $10
+{ Jazdec ustúpi. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nb6 zahraj Bxe6, na ...Bxc3 aj ...Nxc3 zahraj bxc3, inak Na2 a potom e4. }
+) 10. Nxg6 { Jazdec berie strelca g6. } 10... hxg6 { Pešiak berie späť. } 11.
+Qc2 $10
+{ Dáma pripravuje e4. Hra je vyrovnaná.
+Čo si zapamätať: Jazdec z h4 vymení strelca, ktorý strážil pole e4. Potom príde e4.
+Ako hrať ďalej: Na ...a5 aj ...Qe7 zahraj Na2, inak Rd1 a potom e4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "27"]
+[White "2...c6 3.Nf3 Nf6 4.Nc3 dxc4 5.a4: iné"]
+[Black "6) Slovanská obrana 2...c6"]
+[Result "*"]
+[ChapterName "2...c6 3.Nf3 Nf6 4.Nc3 dxc4 5.a4: iné"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 27 · Čierny má po 5.a4 viac možností. Pešiaka c4 však nikdy neudrží. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... c6 { Slovanská obrana. Čierny kryje d5 a nechá strelcovi c8 voľnú cestu. }
+3. Nf3 { Jazdec sa vyvíja. } 3... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. }
+4. Nc3 { Jazdec sa vyvíja. } 4... dxc4 { Pešiak berie na c4. } 5. a4
+{ Biely nepustí ...b5 a pešiaka si o chvíľu vezme späť. } 5... Bg4 $6
+{ Strelec sa vyvíja. Presnejšie 5...e6. } ( 5... e6
+{ Pešiak otvorí strelca f8. } 6. e3 { Pešiak otvorí strelca f1. } 6... c5
+{ Pešiak kontroluje polia b4 a d4. } 7. Bxc4 { Strelec berie pešiaka c4. } 7...
+Nc6 { Jazdec sa vyvíja. } 8. O-O { Rošáda. } 8... Be7 { Strelec sa vyvíja. } 9.
+Qe2 $10
+{ Dáma sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...cxd4 zahraj Nxd4, na ...Nd5 zahraj Rd1, inak dxc5 a potom e4. }
+) ( 5... Na6 $6 { Jazdec sa vyvíja. Presnejšie 5...e6. } 6. e4
+{ Čierny strelec nestojí na f5, preto biely hneď obsadí stred. } 6... Bg4
+{ Strelec sa vyvíja. } 7. Bxc4 $14
+{ Strelec berie pešiaka c4. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bxf3 zahraj gxf3, na ...e6 zahraj Be3, na ...Nb4 zahraj Ne5, inak e5. }
+) ( 5... a5 $6 { Pešiak kontroluje pole b4. Presnejšie 5...e6. } 6. e4
+{ Pešiak otvorí strelca f1. } 6... Bg4 { Strelec sa vyvíja. } 7. Bxc4 $14
+{ Strelec berie pešiaka c4. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...e6 zahraj h3, na ...Bxf3 zahraj gxf3, inak e5. }
+) 6. Ne5 { Jazdec napadne strelca g4 aj pešiaka c4. } 6... Bh5
+{ Strelec kryje pešiaka f7. } 7. f3
+{ Biely pripravuje e4 a berie strelcovi pole g4. } 7... Nfd7
+{ Čierny ponúka výmenu jazdcov. } 8. Nxc4 $16
+{ Jazdec berie pešiaka c4. Biely stojí jasne lepšie.
+Čo si zapamätať: Ťah Ne5 napadne strelca g4 a pripraví zisk pešiaka c4.
+Ako hrať ďalej: Na ...f6 zahraj Qb3, na ...e5 zahraj g3, inak e4 – celý stred je tvoj. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "28"]
+[White "2...c6 3.Nf3 Nf6 4.Nc3: ...a6 a ...g6"]
+[Black "6) Slovanská obrana 2...c6"]
+[Result "*"]
+[ChapterName "2...c6 3.Nf3 Nf6 4.Nc3: ...a6 a ...g6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 28 · Na oba ťahy odpovieme rovnako: výmena na d5 a strelec na f4. Stavba je jednoduchá a ľahko sa pamätá. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... c6 { Slovanská obrana. Čierny kryje d5 a nechá strelcovi c8 voľnú cestu. }
+3. Nf3 { Jazdec sa vyvíja. } 3... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. }
+4. Nc3 { Jazdec sa vyvíja. } 4... a6 { Čierny pripravuje ...b5. } ( 4... g6
+{ Pešiak kontroluje polia f5 a h5. } 5. cxd5 { Pešiak berie na d5. } 5... cxd5
+{ Pešiak berie späť. } ( 5... Nxd5 $6
+{ Jazdec berie späť. Presnejšie 5...cxd5. } 6. e4 { Pešiak napadne jazdca d5. }
+6... Nxc3 { Výmena jazdcov. } 7. bxc3 $16
+{ Pešiak berie späť. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...h6 zahraj Be3, inak h4 – kráľ na g8 by bol v nebezpečenstve. Pokojnejšie je Nf3. }
+) 6. Bf4 { Strelec sa vyvíja. } 6... Bg7 { Strelec sa vyvíja. } 7. e3
+{ Pešiak otvorí strelca f1. } 7... O-O { Rošáda. } 8. h3
+{ Strelec f4 dostal ústupové pole h2 a čierny strelec príde o pole g4. } 8...
+Nc6 { Jazdec sa vyvíja. } 9. Be2 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Ne4 zahraj Rc1, na ...Bf5 zahraj Qb3, inak O-O a veža na c1. }
+) 5. cxd5 { Najjednoduchšie riešenie: po výmene už ...b5 nič nenapáda. } 5...
+cxd5 { Pešiak berie späť. } 6. Bf4 { Strelec sa vyvíja. } 6... Nc6
+{ Jazdec sa vyvíja. } 7. e3 { Pešiak otvorí strelca f1. } 7... Bg4
+{ Strelec sa vyvíja. } ( 7... Bf5 { Strelec sa vyvíja. } 8. Ne5 $10
+{ Jazdec obsadí silné pole v strede. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Rc8 zahraj Be2, na ...Qb6 zahraj Nxc6, na ...Bd7 zahraj Bd3, inak Qa4. }
+) ( 7... e6 { Pešiak otvorí strelca f8. } 8. Bd3 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bd6 zahraj Bg5, na ...Be7 zahraj h3, na ...Nb4 zahraj Bb1, inak Rc1. }
+) 8. h3 { Pešiak napadne strelca g4. } 8... Bxf3 { Strelec berie jazdca f3. }
+9. Qxf3 $10
+{ Dáma berie späť. Hra je vyrovnaná.
+Čo si zapamätať: Symetrická stavba nie je nudná: máš prvý ťah a strelca vonku pred ťahom e3.
+Ako hrať ďalej: Na ...e6 zahraj Bd3, na ...h6 zahraj Bg3, na ...Qb6 zahraj Rb1, inak Rc1. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "29"]
+[White "2...c6: strelec vyjde priskoro"]
+[Black "6) Slovanská obrana 2...c6"]
+[Result "*"]
+[ChapterName "2...c6: strelec vyjde priskoro"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 29 · Keď strelec odíde z c8 priskoro, pešiak b7 zostane bez obrany. Odpoveď je vždy rovnaká: cxd5 a Qb3. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... c6 { Slovanská obrana. Čierny kryje d5 a nechá strelcovi c8 voľnú cestu. }
+3. Nf3 { Jazdec sa vyvíja. } 3... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. }
+( 3... Bf5 $6 { Strelec sa vyvíja. Presnejšie 3...e6. } 4. cxd5
+{ Pešiak berie na d5. } 4... cxd5 { Pešiak berie späť. } ( 4... Bxb1 $6
+{ Strelec berie jazdca b1. Presnejšie 4...cxd5. } 5. Rxb1 { Veža berie späť. }
+5... Qxd5 { Dáma berie pešiaka d5. } 6. a3 $16
+{ Biely zachráni pešiaka a2 a berie čiernemu šach na b4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Nd7 zahraj e3, na ...g6 zahraj Qc2, inak g3 a Bg2. }
+) 5. Qb3 { Dáma napadne pešiaka b7. } 5... Qb6 $6
+{ Dáma sa vyvíja. Presnejšie 5...Nc6. } ( 5... Qc7 $6
+{ Dáma napadne strelca c1. Presnejšie 5...Nc6. } 6. Nc3 $18
+{ Jazdec napadne pešiaka d5. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Nf6 zahraj e4, na ...Nc6 zahraj Nxd5, inak Bf4 s napadnutím dámy. }
+) 6. Qxd5 $16
+{ Biely získa pešiaka. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...e6 zahraj Qb3, na ...Be6 zahraj Qg5, inak e3. Pešiaka navyše si drž. }
+) ( 3... Bg4 $6 { Strelec sa vyvíja. Presnejšie 3...e6. } 4. Ne5
+{ Jazdec napadne strelca. } 4... Bh5 $2
+{ Strelec ustúpi. Lepšie bolo 4...Bc8. } 5. Qb3 $18
+{ Dáma napadne pešiaka b7. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...f6 zahraj Qxb7, inak cxd5. }
+) 4. Nc3 { Jazdec sa vyvíja. } 4... Bf5 $6
+{ Prirodzený ťah, ale pešiak b7 stratil obrancu. Presnejšie 4...e6. } ( 4...
+Bg4 $6 { Strelec sa vyvíja. Presnejšie 4...e6. } 5. Ne5
+{ Jazdec kryje pešiaka c4. } 5... Bf5 $2
+{ Strelec ustúpi, ale pešiak b7 zostane bez obrany. Lepšie bolo 5...Bc8. } 6.
+cxd5 { Pešiak berie na d5. } 6... cxd5 { Pešiak berie späť. } 7. Qb3 $18
+{ Dáma napadne pešiaka b7. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: e4 – otvor stred, lebo čierne figúry nie sú vyvinuté. }
+) 5. cxd5 { Pešiak berie na d5. } 5... cxd5 { Pešiak berie späť. } 6. Qb3
+{ Dáma napadne pešiakov b7 aj d5. } 6... Bc8
+{ Strelec sa musí vrátiť – to je najlepší dôkaz, že vyšiel priskoro. } ( 6...
+b6 $2 { Pešiak kontroluje polia a5 a c5. Lepšie bolo 6...Nc6. } 7. e4
+{ Biely otvorí stred skôr, ako čierny urobí rošádu. } 7... dxe4
+{ Pešiak berie na e4. } 8. Ne5 $18
+{ Jazdec s dámou mieria na pešiaka f7. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Bb5+ a útok v strede je silnejší ako pešiak navyše. }
+) ( 6... Nc6 { Jazdec sa vyvíja. } 7. Qxb7 $14
+{ Dáma berie pešiaka b7. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bd7 zahraj Bf4, na ...Na5 zahraj Qa6, na ...Rc8 zahraj e3, na ...Qc8 zahraj Qxc8+. }
+) 7. Bf4 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Čo si zapamätať: Zapamätaj si: strelec odišiel z c8 → cxd5 a Qb3.
+Ako hrať ďalej: Na ...Nc6 zahraj e3, na ...a6 zahraj Rc1, inak Nb5 s hrozbou na c7. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "30"]
+[White "2...c6 3.Nf3 dxc4"]
+[Black "6) Slovanská obrana 2...c6"]
+[Result "*"]
+[ChapterName "2...c6 3.Nf3 dxc4"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 30 · Čierny vezme pešiaka hneď. Biely hrá e3 a proti ...b5 nastúpi a4 a b3. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... c6 { Slovanská obrana. Čierny kryje d5 a nechá strelcovi c8 voľnú cestu. }
+3. Nf3 { Jazdec sa vyvíja. } 3... dxc4 { Pešiak berie na c4. } 4. e3
+{ Pešiak otvorí strelca f1. } 4... b5 { Pešiak kryje pešiaka c4. } ( 4... Nf6
+$6 { Jazdec sa vyvíja. Presnejšie 4...b5. } 5. Bxc4
+{ Strelec berie pešiaka c4. } 5... Bf5 $2
+{ Strelec sa vyvíja. Lepšie bolo 5...c5. } 6. Qb3
+{ Znova ten istý motív: dáma napadne b7 a f7. } 6... e6
+{ Pešiak otvorí strelca f8. } 7. Qxb7 $18
+{ Dáma berie pešiaka b7. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Bd6 zahraj Nbd2, na ...Nbd7 zahraj Qxc6, na ...Qb6 zahraj Qc8+, inak Be2. }
+) ( 4... Be6 { Strelec sa vyvíja a kryje pešiaka c4. } 5. Nc3
+{ Jazdec sa vyvíja. } 5... b5 { Pešiak kryje pešiaka c4. } 6. a4 $10
+{ Pešiak kontroluje pole b5. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...b4 zahraj Ne2, na ...Qa5 zahraj Bd2, na ...bxa4 zahraj Qxa4, inak axb5. }
+) ( 4... Bg4 $6 { Strelec sa vyvíja. Presnejšie 4...b5. } 5. Bxc4
+{ Strelec berie pešiaka c4. } 5... e6 { Pešiak otvorí strelca f8. } 6. Nc3 $14
+{ Jazdec sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: h3 a potom e4. }
+) 5. a4 { Prvý úder na reťazec. } 5... e6 { Pešiak otvorí strelca f8. } 6. axb5
+{ Pešiak berie na b5. } 6... cxb5 { Pešiak berie späť. } 7. b3
+{ Druhý úder. Pešiak c4 padne. } 7... Bb4+ { Strelec dáva šach. } ( 7... cxb3
+$6 { Pešiak berie na b3. Presnejšie 7...Nf6. } 8. Bxb5+
+{ Strelec berie pešiaka b5 so šachom. } 8... Bd7 { Strelec zakryje šach. } 9.
+Qxb3 $14
+{ Dáma berie pešiaka b3. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...a6 zahraj Ba4, na ...Nf6 zahraj O-O, na ...a5 zahraj Ne5, na ...Be7 zahraj d5. }
+) 8. Bd2 { Strelec zakryje šach. } 8... Bxd2+ { Výmena strelcov so šachom. } 9.
+Nbxd2 { Jazdec berie späť. } 9... Nf6 { Jazdec sa vyvíja. } 10. bxc4
+{ Pešiak berie na c4. } 10... bxc4 { Pešiak berie späť. } 11. Bxc4 $14
+{ Strelec berie späť. Biely stojí o niečo lepšie.
+Čo si zapamätať: Dva údery a4 a b3 rozbijú každý reťazec b5–c4.
+Ako hrať ďalej: Na ...Qe7 zahraj Ne5, inak O-O. Veža bude tlačiť na pešiaka a7. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "31"]
+[White "2...c6: iné ťahy"]
+[Black "6) Slovanská obrana 2...c6"]
+[Result "*"]
+[ChapterName "2...c6: iné ťahy"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 31 · Zriedkavé odpovede v slovanskej obrane. } 1. d4
+{ Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... c6 { Slovanská obrana. Čierny kryje d5 a nechá strelcovi c8 voľnú cestu. }
+3. Nf3 { Jazdec sa vyvíja. } 3... e6 { Pešiak otvorí strelca f8. } ( 3... g6
+{ Pešiak kontroluje polia f5 a h5. } 4. cxd5 { Pešiak berie na d5. } 4... cxd5
+{ Pešiak berie späť. } 5. Nc3 { Jazdec sa vyvíja. } 5... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 6. Bf4 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Ne4 zahraj Rc1, na ...Nh5 zahraj Bxb8, inak e3. }
+) ( 3... f5 $6 { Pešiak kontroluje polia e4 a g4. Presnejšie 3...e6. } 4. Bf4
+{ Strelec sa vyvíja. } 4... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. } 5. e3
+{ Pešiak otvorí strelca f1. } 5... e6 { Pešiak otvorí strelca f8. } 6. Nc3 $16
+{ Jazdec sa vyvíja. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Be7 zahraj h3, inak Bd3. Ďalej hraj ako proti holandskému múru. }
+) ( 3... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. } 4. Nc3
+{ Jazdec sa vyvíja. } 4... Nbd7 $6 { Jazdec sa vyvíja. Presnejšie 4...e6. } (
+4... Ne4 $6 { Čierny ponúka výmenu jazdcov. Presnejšie 4...e6. } 5. e3
+{ Pešiak otvorí strelca f1. } 5... e6 { Pešiak otvorí strelca f8. } 6. Bd3 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...f5 zahraj Ne5, na ...Nxc3 zahraj bxc3, inak O-O. }
+) 5. cxd5 { Pešiak berie na d5. } 5... cxd5 { Pešiak berie späť. } 6. Bf4
+{ Strelec sa vyvíja. } 6... e6 { Pešiak otvorí strelca f8. } 7. e3 $14
+{ Pešiak otvorí strelca f1. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Nh5 zahraj Bg5, na ...Be7 zahraj h3, inak Bd3. }
+) 4. Nc3 { Jazdec sa vyvíja. } 4... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 5. Bg5 $10
+{ Strelec vyjde pred ťahom e3 a urobí väzbu jazdca f6. Hra je vyrovnaná.
+Čo si zapamätať: Rovnaká pozícia vznikne aj po 2...e6 3.Nc3 c6. Hraj ďalej podľa poloslovanskej obrany.
+Ako hrať ďalej: Na ...Nbd7 zahraj cxd5, na ...h6 zahraj Bxf6, na ...Bb4 aj ...Be7 zahraj e3, na ...dxc4 zahraj a4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "32"]
+[White "2...dxc4 3.e4 e5 4.Nf3 exd4 5.Bxc4 Nc6"]
+[Black "7) Prijatý dámsky gambit 2...dxc4"]
+[Result "*"]
+[ChapterName "2...dxc4 3.e4 e5 4.Nf3 exd4 5.Bxc4 Nc6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 32 · Prijatý dámsky gambit s protiúderom ...e5. Biely dá pešiaka d4 za rýchly vývin a útok na pešiaka f7. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... dxc4 { Prijatý dámsky gambit. Čierny sa vzdá stredu. } 3. e4
+{ Biely obsadí stred a otvorí strelca, ktorý napadne pešiaka c4. } 3... e5
+{ Najlepší protiúder. } 4. Nf3
+{ Jazdec napadne pešiaka e5. Po 4.dxe5 Qxd1+ by biely stratil rošádu. } 4...
+exd4 { Pešiak berie na d4. } 5. Bxc4
+{ Strelec mieri na pešiaka f7. Na d4 biely nespechá. } 5... Nc6
+{ Jazdec sa vyvíja a kryje pešiaka d4. } 6. O-O { Rošáda. } 6... Be6
+{ Strelec napadne strelca c4. } ( 6... Nf6 $6
+{ Jazdec napadne pešiaka e4. Presnejšie 6...Be6. } 7. Qb3
+{ Dáma so strelcom útočia na pešiaka f7. } 7... Qd7
+{ Dáma sa vyvíja a kryje pešiaka f7. } 8. Ng5 $14
+{ Jazdec kryje pešiaka e4. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Ne5 zahraj Bb5, na ...Nd8 zahraj e5, na ...Bd6 zahraj Bxf7+, na ...h6 zahraj Nxf7. }
+) ( 6... Bc5 { Strelec sa vyvíja a kryje pešiaka d4. } 7. Ng5
+{ Jazdec so strelcom napádajú f7 a dáma sa pridá z h5. } 7... Nh6
+{ Jazdec sa vyvíja a kryje pešiaka f7. } 8. Bxf7+ { Dočasná obeť. } 8... Nxf7
+{ Jazdec berie späť. } 9. Nxf7 { Jazdec berie späť. } 9... Kxf7
+{ Kráľ berie späť. } 10. Qh5+ { Dáma dáva šach. } 10... g6
+{ Pešiak zakryje šach. } 11. Qxc5 $14
+{ Dáma berie strelca c5. Biely stojí o niečo lepšie.
+Čo si zapamätať: Ng5 a Bxf7+ s Qh5+ vždy preveruj, keď čierny strelec stojí nekrytý na c5.
+Ako hrať ďalej: Na ...Re8 zahraj f3, na ...h6 zahraj Qb5, inak Qc4+. }
+) ( 6... Bg4 $2 { Strelec sa vyvíja. Lepšie bolo 6...Be6. } 7. Qb3
+{ Dáma napadne f7 aj b7. } 7... Qd7 { Dáma sa vyvíja a kryje pešiaka f7. } 8.
+Bxf7+ $18
+{ Strelec berie pešiaka f7 so šachom. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Qxf7 zahraj Qxb7, na ...Kd8 zahraj Bxg8, na ...Ke7 zahraj Bg5+. }
+) ( 6... Bd6 $2 { Strelec sa vyvíja. Lepšie bolo 6...Be6. } 7. e5 $16
+{ Pešiak napadne strelca d6. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Be7 zahraj Qb3, na ...Bb4 zahraj a3, na ...Bf8 zahraj Ng5, na ...Bxe5 zahraj Nxe5. }
+) 7. Bxe6 { Výmena strelcov. } 7... fxe6 { Pešiak berie späť. } 8. Qb3
+{ Dáma napadne pešiakov e6 aj b7. } 8... Qd7
+{ Dáma sa vyvíja a kryje pešiaka e6. } 9. Qxb7 { Dáma berie pešiaka b7. } 9...
+Rb8 { Veža ustúpi a napadne dámu b7. } 10. Qa6 $10
+{ Dáma ustúpi. Hra je vyrovnaná.
+Čo si zapamätať: Pešiaka d4 neber hneď. Najprv vývin a útok na slabých pešiakov.
+Ako hrať ďalej: Na ...Nge7 aj ...Nf6 zahraj Nbd2, na ...h6 zahraj Bf4, inak Nbd2. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "33"]
+[White "2...dxc4 3.e4 e5 4.Nf3 exd4 5.Bxc4 Bb4+"]
+[Black "7) Prijatý dámsky gambit 2...dxc4"]
+[Result "*"]
+[ChapterName "2...dxc4 3.e4 e5 4.Nf3 exd4 5.Bxc4 Bb4+"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 33 · Čierny dá šach a pešiaka d4 bude držať. Biely má výborný vývin a ťah e5 s tempom. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... dxc4 { Prijatý dámsky gambit. Čierny sa vzdá stredu. } 3. e4
+{ Biely obsadí stred a otvorí strelca, ktorý napadne pešiaka c4. } 3... e5
+{ Najlepší protiúder. } 4. Nf3
+{ Jazdec napadne pešiaka e5. Po 4.dxe5 Qxd1+ by biely stratil rošádu. } 4...
+exd4 { Pešiak berie na d4. } 5. Bxc4
+{ Strelec mieri na pešiaka f7. Na d4 biely nespechá. } 5... Bb4+
+{ Strelec dáva šach. } 6. Nbd2
+{ Jazdec zakryje šach a pôjde na b3, odkiaľ napadne d4. } 6... Nc6
+{ Jazdec sa vyvíja a kryje pešiaka d4. } ( 6... d3 $2
+{ Pešiak kontroluje polia c2 a e2. Lepšie bolo 6...Nc6. } 7. Bxf7+
+{ Obeť strelca: kráľ musí brať a dáma dá šach s napadnutím strelca b4. } 7...
+Kxf7 { Kráľ berie späť. } 8. Qb3+ { Dvojitý úder: kráľ a strelec b4. } 8... Ke8
+{ Kráľ ustúpi. } 9. Qxb4 $18
+{ Dáma berie strelca b4. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Nc6 aj ...a5 zahraj Qc3, inak O-O. Čierny kráľ už nemôže urobiť rošádu. }
+) 7. O-O { Rošáda. } 7... Nf6 { Jazdec sa vyvíja. } ( 7... Bxd2 $6
+{ Strelec berie jazdca d2. Presnejšie 7...Nf6. } 8. Bxd2
+{ Biely má dvojicu strelcov a náskok vo vývine. } 8... Nf6
+{ Jazdec napadne pešiaka e4. } 9. Re1 $16
+{ Veža prejde na stĺpec e a kryje pešiaka e4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...h6 zahraj Qc2, na ...Be6 zahraj Bb5, inak e5. }
+) 8. e5 { Pešiak zaženie jazdca. } 8... Nd5 { Jazdec ustúpi. } 9. Nb3 $14
+{ Jazdec napadne pešiaka d4. Biely stojí o niečo lepšie.
+Čo si zapamätať: Za pešiaka d4 máš vývin a priestor. Pešiaka časom získaš späť jazdcom z b3.
+Ako hrať ďalej: Na ...Be7 zahraj Qe2, na ...Nb6 zahraj Bg5, inak Nbxd4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "34"]
+[White "2...dxc4 3.e4 e5: iné štvrté ťahy"]
+[Black "7) Prijatý dámsky gambit 2...dxc4"]
+[Result "*"]
+[ChapterName "2...dxc4 3.e4 e5: iné štvrté ťahy"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 34 · Čierny nemusí hneď brať na d4. Biely má vždy jednoduchú a aktívnu odpoveď. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... dxc4 { Prijatý dámsky gambit. Čierny sa vzdá stredu. } 3. e4
+{ Biely obsadí stred a otvorí strelca, ktorý napadne pešiaka c4. } 3... e5
+{ Najlepší protiúder. } 4. Nf3
+{ Jazdec napadne pešiaka e5. Po 4.dxe5 Qxd1+ by biely stratil rošádu. } 4...
+Nf6 { Jazdec napadne pešiaka e4. } ( 4... Bb4+ { Strelec dáva šach. } 5. Nc3
+{ Jazdec zakryje šach. } 5... exd4 { Pešiak berie na d4. } 6. Nxd4
+{ Jazdec berie späť. } 6... Ne7 { Jazdec sa vyvíja. } ( 6... Nf6 $2
+{ Jazdec sa vyvíja. Lepšie bolo 6...Nd7. } 7. Qa4+
+{ Dvojitý úder: šach a strelec b4. } 7... Nc6 $2
+{ Jazdec zakryje šach. Lepšie bolo 7...Qd7. } 8. Nxc6 $18
+{ Výmena jazdcov. Biely má rozhodujúcu výhodu.
+Čo si zapamätať: Pamätaj na šach Qa4+, keď čierny strelec stojí nekrytý na b4.
+Ako hrať ďalej: Na ...Bxc3+ zahraj bxc3, na ...Qd7 zahraj Nxb4, inak Qxb4. }
+) 7. Bxc4 $10
+{ Strelec berie pešiaka c4. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nbc6 aj ...Ba5 zahraj Be3, na ...Nec6 zahraj Bd5, inak O-O. }
+) ( 4... Bg4 $2 { Strelec sa vyvíja. Lepšie bolo 4...exd4. } 5. Bxc4
+{ Biely nič nestráca a hrozí Bxf7+. } 5... Bxf3 { Strelec berie jazdca f3. } (
+5... exd4 $6 { Pešiak berie na d4. Presnejšie 5...Qe7. } 6. Qb3 $18
+{ Dáma napadne pešiaka b7. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Qe7 zahraj Nxd4, na ...Be6 zahraj Bxe6, na ...Bd6 zahraj Ng5, inak Bxh6. }
+) 6. Qxf3 { Dáma napadne pešiaka f7. } 6... Qf6
+{ Dáma sa vyvíja a kryje pešiaka e5. } 7. Qb3 $18
+{ Dáma napadne pešiaka b7. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...b5 zahraj Bxb5+, inak dxe5 a pešiak b7 tiež padne. }
+) ( 4... Nc6 $2 { Jazdec sa vyvíja a kryje pešiaka e5. Lepšie bolo 4...exd4. }
+5. d5 { Pešiak s tempom napadne jazdca. } 5... Nb8 { Jazdec ustúpi. } 6. Nxe5
+$16
+{ Jazdec berie pešiaka e5. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...b5 aj ...Nf6 zahraj Nc3, na ...Bb4+ zahraj Bd2, inak Nc3. }
+) 5. Bxc4 { Strelec berie pešiaka c4. } 5... Nxe4 { Jazdec berie pešiaka e4. }
+6. Bxf7+ { Dočasná obeť strelca, ktorá vytiahne kráľa do stredu. } 6... Kxf7
+{ Kráľ berie späť. } 7. Nxe5+ { Jazdec berie pešiaka e5 so šachom. } 7... Ke8
+{ Kráľ ustúpi. } 8. O-O $16
+{ Rošáda. Biely stojí jasne lepšie.
+Čo si zapamätať: Po Bxf7+ stratí čierny kráľ rošádu. Pozor, dočasne máš o figúru menej, ale jazdec e4 je napadnutý.
+Ako hrať ďalej: Na ...Qf6 zahraj Qe2, inak Re1. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "35"]
+[White "2...dxc4 3.e4 Nf6"]
+[Black "7) Prijatý dámsky gambit 2...dxc4"]
+[Result "*"]
+[ChapterName "2...dxc4 3.e4 Nf6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 35 · Čierny napadne pešiaka e4. Biely ho posunie na e5, jazdec sa presunie na b6 a biely má priestor v strede. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... dxc4 { Prijatý dámsky gambit. Čierny sa vzdá stredu. } 3. e4
+{ Biely obsadí stred a otvorí strelca, ktorý napadne pešiaka c4. } 3... Nf6
+{ Jazdec napadne pešiaka e4. } 4. e5 { Pešiak zaženie jazdca z dobrého poľa. }
+4... Nd5 { Jazdec ustúpi. } ( 4... Ne4 $2
+{ Jazdec ustúpi. Lepšie bolo 4...Nd5. } 5. f3
+{ Jazdec nemá bezpečné pole – biely ho získa. } 5... Ng5 { Jazdec ustúpi. } 6.
+Bxg5 $18
+{ Strelec berie jazdca g5. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...b5 zahraj a4, na ...f6 zahraj Be3, inak Nc3. S figúrou navyše dokonči vývin. }
+) 5. Bxc4 { Strelec berie pešiaka c4. } 5... Nb6 { Jazdec napadne strelca c4. }
+( 5... e6 { Pešiak otvorí strelca f8. } 6. Nf3 { Jazdec sa vyvíja. } 6... Be7
+{ Strelec sa vyvíja. } 7. O-O $14
+{ Rošáda. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Nc3 a potom Re1. Pešiak e5 berie čiernym figúram priestor. }
+) ( 5... c6 $6 { Pešiak kryje jazdca d5. Presnejšie 5...Bf5. } 6. Nf3
+{ Jazdec sa vyvíja. } 6... Bf5 { Strelec sa vyvíja. } 7. O-O $14
+{ Rošáda. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...e6 zahraj Nc3, na ...Nd7 zahraj Nh4, inak Bd3. }
+) 6. Bb3 { Strelec zostane na diagonále a2–g8. } 6... Nc6 { Jazdec sa vyvíja. }
+7. Ne2 { Jazdec kryje pešiaka d4. Z e2 neblokuje pešiaka f. } 7... Bf5
+{ Strelec sa vyvíja. } ( 7... Na5 $6
+{ Čierny chce vymeniť strelca b3. Presnejšie 7...Bf5. } 8. Bc2 $14
+{ Biely si strelca ponechá. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bg4 zahraj O-O, na ...c5 zahraj dxc5, inak Nbc3. Strelca c2 si ponechaj. }
+) 8. Nbc3 { Jazdec sa vyvíja. } 8... e6 { Pešiak otvorí strelca f8. } 9. O-O
+$10
+{ Rošáda. Hra je vyrovnaná.
+Čo si zapamätať: Pešiak e5 berie čiernemu pole f6. Hraj pokojne: Be3 a figúry do stredu.
+Ako hrať ďalej: Na ...Qd7 zahraj Be3, na ...Be7 zahraj h3, na ...Qh4 zahraj f4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "36"]
+[White "2...dxc4 3.e4 c5"]
+[Black "7) Prijatý dámsky gambit 2...dxc4"]
+[Result "*"]
+[ChapterName "2...dxc4 3.e4 c5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 36 · Čierny udrie na stred z druhej strany. Biely postúpi d5 a má silného pešiaka v strede. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... dxc4 { Prijatý dámsky gambit. Čierny sa vzdá stredu. } 3. e4
+{ Biely obsadí stred a otvorí strelca, ktorý napadne pešiaka c4. } 3... c5
+{ Pešiak kontroluje polia b4 a d4. } 4. d5
+{ Pešiak získa priestor a sťaží čiernemu vývin. } 4... Nf6
+{ Jazdec napadne pešiaka e4. } ( 4... e6 { Pešiak otvorí strelca f8. } 5. Bxc4
+{ Strelec berie pešiaka c4. } 5... exd5 $6
+{ Pešiak berie na d5. Presnejšie 5...Nf6. } 6. Bxd5
+{ Strelec kryje celý stred. Pozor na jeho úder na f7. } 6... Nf6 $2
+{ Chyba, hoci ťah vyzerá prirodzene. Lepšie bolo 6...Bd6. } ( 6... Bd6
+{ Strelec sa vyvíja. } 7. Nf3 $10
+{ Jazdec sa vyvíja. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Nf6 zahraj Nc3, na ...Ne7 zahraj Bb3, na ...Nc6 zahraj e5, na ...Qd7 zahraj Ng5. }
+) 7. Bxf7+ { Úder! Na 7...Kxf7 príde 8.Qxd8. } 7... Ke7 { Kráľ ustúpi. } 8.
+Qxd8+ $18
+{ Výmena dám so šachom. Biely má rozhodujúcu výhodu.
+Čo si zapamätať: Keď proti sebe stoja dámy na stĺpci d, úder Bxf7+ odláka kráľa od dámy.
+Ako hrať ďalej: Na ...Kxd8 zahraj Nc3, na ...Kxf7 zahraj Qxc8. }
+) ( 4... e5 $2 { Pešiak otvorí strelca f8. Lepšie bolo 4...Nf6. } 5. Bxc4
+{ Strelec berie pešiaka c4. } 5... Bd6 { Strelec sa vyvíja. } 6. Nc3 $16
+{ Jazdec sa vyvíja. Biely stojí jasne lepšie.
+Čo si zapamätať: Pešiak d5 je teraz voľný a krytý. Výhoda bieleho je trvalá.
+Ako hrať ďalej: Na ...Nd7 zahraj Nf3, na ...Nf6 zahraj h3, inak a4 a potom Nb5. }
+) ( 4... b5 $2 { Pešiak kryje pešiaka c4. Lepšie bolo 4...Nf6. } 5. a4
+{ Úder na reťazec pešiakov. } 5... b4 $2
+{ Pešiak kontroluje polia a3 a c3. Lepšie bolo 5...Nf6. } 6. Bxc4 $18
+{ Strelec berie pešiaka c4. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Ba6 zahraj Nd2, na ...e5 zahraj Bb5+, inak Nf3. }
+) 5. Nc3 { Jazdec sa vyvíja a kryje pešiaka e4. } 5... e6
+{ Pešiak otvorí strelca f8. } ( 5... b5 { Pešiak kryje pešiaka c4. } 6. Bf4
+{ Biely sa vyvíja a hrozí Nxb5 s napadnutím poľa c7. } 6... Qa5
+{ Dáma sa vyvíja a kryje pešiaka b5. } 7. Bd2 $14
+{ Strelec stojí proti dáme a jazdec c3 môže odísť s napadnutím dámy. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...e5 zahraj dxe6, na ...Nbd7 zahraj Nf3, inak e5. }
+) 6. Bxc4 { Strelec berie pešiaka c4. } 6... exd5 { Pešiak berie na d5. } 7.
+Nxd5 { Jazdec berie späť. } 7... Nxd5 { Jazdec berie späť. } 8. Bxd5
+{ Strelec v strede mieri na f7 aj b7. } 8... Be7 { Strelec sa vyvíja. } 9. Nf3
+$10
+{ Jazdec sa vyvíja. Hra je vyrovnaná.
+Čo si zapamätať: Pešiak na d5 alebo strelec na d5 sťažujú čiernemu vývin dámskeho krídla.
+Ako hrať ďalej: Na ...Qb6 zahraj Bg5, na ...Nc6 zahraj Bxc6+, inak O-O. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "37"]
+[White "2...dxc4 3.e4 Nc6"]
+[Black "7) Prijatý dámsky gambit 2...dxc4"]
+[Result "*"]
+[ChapterName "2...dxc4 3.e4 Nc6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 37 · Jazdec napadne pešiaka d4. Biely ho pokryje jazdcom a neskôr postúpi d5. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... dxc4 { Prijatý dámsky gambit. Čierny sa vzdá stredu. } 3. e4
+{ Biely obsadí stred a otvorí strelca, ktorý napadne pešiaka c4. } 3... Nc6
+{ Jazdec sa vyvíja. } 4. Nf3 { Jazdec sa vyvíja a kryje pešiaka d4. } 4... Bg4
+{ Čierny tlačí na d4: jazdec c6 aj väzba jazdca f3. } ( 4... Nf6
+{ Jazdec napadne pešiaka e4. } 5. Nc3 { Jazdec sa vyvíja a kryje pešiaka e4. }
+5... Bg4 { Strelec sa vyvíja. } 6. Be3
+{ Strelec sa vyvíja a kryje pešiaka d4. } 6... e6 { Pešiak otvorí strelca f8. }
+7. Bxc4 { Strelec berie pešiaka c4. } 7... Bb4 { Strelec sa vyvíja. } 8. Qc2
+$14
+{ Dáma sa vyvíja a kryje jazdca c3. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Bh5 zahraj a3, na ...Bxc3+ zahraj bxc3, inak Rd1. }
+) ( 4... e5 $6 { Pešiak otvorí strelca f8. Presnejšie 4...Nf6. } 5. d5
+{ Pešiak s tempom napadne jazdca. } 5... Nce7 $6
+{ Jazdec ustúpi. Presnejšie 5...Nb8. } 6. Nxe5 $18
+{ Jazdec berie pešiaka e5. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Nf6 zahraj Nc3, na ...Ng6 zahraj Qa4+, na ...a6 zahraj Bxc4, inak a4. }
+) 5. d5 { Pešiak napadne jazdca c6. } 5... Ne5 { Jazdec ustúpi. } 6. Nc3
+{ Biely sa vyvíja. Na ...Nxf3+ berie pešiakom. } 6... Nf6 { Jazdec sa vyvíja. }
+( 6... Nxf3+ $6 { Výmena jazdcov so šachom. Presnejšie 6...Nf6. } 7. gxf3
+{ Pešiak berie späť. } 7... Bd7 { Strelec ustúpi. } 8. Bxc4 $16
+{ Strelec berie pešiaka c4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...e5 zahraj dxe6, na ...a6 zahraj Bg5, na ...Nf6 zahraj e5, inak Qb3. }
+) 7. Be3 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Čo si zapamätať: Na ...Bg4 odpovedz d5 a nech čierny jazdec stratí čas.
+Ako hrať ďalej: Na ...a6 zahraj Be2, na ...e6 zahraj Qa4+, na ...Bxf3 zahraj gxf3, na ...c6 zahraj dxc6. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "38"]
+[White "2...dxc4 3.e4 b5"]
+[Black "7) Prijatý dámsky gambit 2...dxc4"]
+[Result "*"]
+[ChapterName "2...dxc4 3.e4 b5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 38 · Čierny chce pešiaka c4 udržať. Biely udrie a4 a reťazec sa rozpadne. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... dxc4 { Prijatý dámsky gambit. Čierny sa vzdá stredu. } 3. e4
+{ Biely obsadí stred a otvorí strelca, ktorý napadne pešiaka c4. } 3... b5
+{ Pešiak kryje pešiaka c4. } 4. a4
+{ Vždy tento úder! Na ...bxa4 vezme biely strelcom na c4. } 4... c6
+{ Pešiak kryje pešiaka b5. } ( 4... a6 $2
+{ Pešiak kontroluje pole b5. Lepšie bolo 4...c6. } 5. axb5
+{ Pešiak a6 nemôže brať bez straty veže. } 5... axb5 { Pešiak berie späť. } 6.
+Rxa8 $18
+{ Výmena veží. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Bb7 zahraj Ra1, na ...Ba6 zahraj Bxc4, inak Nc3. Máš vežu navyše. }
+) ( 4... bxa4 $6 { Pešiak berie na a4. Presnejšie 4...c6. } 5. Bxc4 $16
+{ Strelec berie pešiaka c4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Nf6 zahraj Nc3, inak Nf3 a rošáda. Pešiaka a4 získaš neskôr. }
+) 5. axb5 { Pešiak berie na b5. } 5... cxb5 { Pešiak berie späť. } 6. Nc3
+{ Jazdec napadne pešiaka b5. } 6... a6 { Pešiak kontroluje pole b5. } ( 6...
+Qb6 { Dáma sa vyvíja a kryje pešiaka b5. } 7. Nd5
+{ Jazdec s tempom napadne dámu. } 7... Qb7 { Dáma ustúpi. } 8. Bf4 $10
+{ Strelec sa vyvíja. Hra je vyrovnaná.
+Čo si zapamätať: Jazdec na d5 a strelec na f4 spolu mieria na pole c7.
+Ako hrať ďalej: Na ...e5 zahraj Bxe5, na ...Kd8 zahraj Nc7, inak Nc7+. }
+) ( 6... b4 $2 { Pešiak napadne jazdca c3. Lepšie bolo 6...Qb6. } 7. Nb5
+{ Jazdec mieri na c7. } 7... Na6 { Jazdec sa vyvíja. } 8. Qa4 $18
+{ Hrozí Nc7+ alebo Nd6+: odkrytý šach dámou. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Bd7 zahraj Qxa6, na ...Qd7 zahraj Nf3, inak Nc7+. }
+) ( 6... Bd7 $6 { Strelec sa vyvíja a kryje pešiaka b5. Presnejšie 6...Qb6. }
+7. d5 $14
+{ Pešiak zoberie strelcovi pole c6. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...e5 aj ...e6 zahraj dxe6, na ...a6 zahraj Nf3, inak Nge2. }
+) 7. Nxb5 { Pešiak a6 je vo väzbe: za ním stojí nekrytá veža a8. } 7... axb5
+{ Pešiak berie späť. } 8. Rxa8 $14
+{ Výmena veží. Biely stojí o niečo lepšie.
+Čo si zapamätať: Väzba na stĺpci a: pešiak a6 nekryje b5, keď je veža a8 nekrytá.
+Ako hrať ďalej: Na ...Bb7 zahraj Ra1, na ...Nd7 zahraj Bd2, inak Bxc4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "39"]
+[White "2...dxc4 3.e4: ...e6, ...c6, ...a6, ...Be6 a ...g6"]
+[Black "7) Prijatý dámsky gambit 2...dxc4"]
+[Result "*"]
+[ChapterName "2...dxc4 3.e4: ...e6, ...c6, ...a6, ...Be6 a ...g6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 39 · Pokojné ťahy čierneho. Biely vezme na c4 strelcom a má celý stred. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... dxc4 { Prijatý dámsky gambit. Čierny sa vzdá stredu. } 3. e4
+{ Biely obsadí stred a otvorí strelca, ktorý napadne pešiaka c4. } 3... e6
+{ Pešiak otvorí strelca f8. } ( 3... c6 $2
+{ Pešiak kontroluje polia b5 a d5. Lepšie bolo 3...e5. } 4. Bxc4
+{ Strelec berie pešiaka c4. } 4... Nf6 { Jazdec napadne pešiaka e4. } 5. Nc3
+{ Jazdec sa vyvíja a kryje pešiaka e4. } 5... b5 { Pešiak napadne strelca c4. }
+6. Bd3 { Strelec ustúpi a kryje pešiaka e4. } 6... b4
+{ Pešiak napadne jazdca c3. } ( 6... Qxd4 { Dáma berie pešiaka d4. } 7. Nf3
+{ Jazdec napadne dámu d4. } 7... Qd8 { Dáma ustúpi. } 8. e5 $16
+{ Pešiak zaženie jazdca. Biely má za pešiaka veľký náskok vo vývine. Biely stojí jasne lepšie.
+Čo si zapamätať: Za pešiaka d4 máš tri vyvinuté figúry – neváhaj a útoč.
+Ako hrať ďalej: Na ...b4 zahraj exf6, na ...Nd5 zahraj Nxd5, na ...Ng4 zahraj h3, na ...Ng8 zahraj Ng5. }
+) 7. Nce2 $16
+{ Jazdec ustúpi. Biely stojí jasne lepšie.
+Ako hrať ďalej: Nf3 a potom O-O. Jazdec e2 pôjde na g3 alebo f4. }
+) ( 3... a6 { Pešiak kontroluje pole b5. } 4. Bxc4
+{ Strelec berie pešiaka c4. } 4... b5 $6
+{ Pešiak napadne strelca c4. Presnejšie 4...c5. } 5. Bb3 { Strelec ustúpi. }
+5... Bb7 { Strelec napadne pešiaka e4. } 6. Nc3 $14
+{ Jazdec sa vyvíja a kryje pešiaka e4. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...b4 zahraj Nce2, na ...Nd7 zahraj Nf3, na ...c5 zahraj Bf4, inak d5. }
+) ( 3... Be6 $2 { Strelec sa vyvíja a kryje pešiaka c4. Lepšie bolo 3...e5. }
+4. Nf3 { Jazdec sa vyvíja a kryje pešiaka d4. } 4... Nf6 $6
+{ Jazdec napadne pešiaka e4. Presnejšie 4...g6. } 5. Nc3 $16
+{ Jazdec sa vyvíja a kryje pešiaka e4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...c6 zahraj Ng5, na ...Bg4 zahraj Bxc4, inak d5. }
+) ( 3... g6 $2 { Pešiak kontroluje polia f5 a h5. Lepšie bolo 3...e5. } 4. Bxc4
+{ Strelec berie pešiaka c4. } 4... Bg7 { Strelec sa vyvíja. } 5. Nf3 $16
+{ Jazdec sa vyvíja a kryje pešiaka d4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Nf6 zahraj Nc3, na ...Nc6 zahraj d5, na ...a6 zahraj O-O, inak Nc3. }
+) 4. Bxc4 { Strelec berie pešiaka c4. } 4... c5
+{ Pešiak kontroluje polia b4 a d4. } ( 4... Nf6 { Jazdec napadne pešiaka e4. }
+5. Nc3 { Jazdec sa vyvíja a kryje pešiaka e4. } 5... Be7 $6
+{ Strelec sa vyvíja. Presnejšie 5...c5. } 6. Nf3 $16
+{ Jazdec sa vyvíja a kryje pešiaka d4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...O-O zahraj Qe2, na ...a6 zahraj Bb3, inak O-O. }
+) 5. Nf3 { Jazdec sa vyvíja a kryje pešiaka d4. } 5... cxd4
+{ Pešiak berie na d4. } 6. Nxd4 { Jazdec berie späť. } 6... Nf6
+{ Jazdec napadne pešiaka e4. } 7. Nc3 $14
+{ Jazdec sa vyvíja a kryje pešiaka e4. Biely stojí o niečo lepšie.
+Čo si zapamätať: Proti pokojným ťahom nerob nič zložité: Bxc4, Nc3, Nf3 a O-O.
+Ako hrať ďalej: Na ...Bc5 zahraj Be3, na ...Nc6 zahraj Nxc6, na ...Qc7 zahraj Qe2, na ...a6 zahraj e5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "40"]
+[White "2...Nc6 3.Nf3 Bg4 4.cxd5 Bxf3 5.gxf3 Qxd5"]
+[Black "8) Čigorinova obrana 2...Nc6"]
+[Result "*"]
+[ChapterName "2...Nc6 3.Nf3 Bg4 4.cxd5 Bxf3 5.gxf3 Qxd5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 40 · Čigorinova obrana. Čierny sa rýchlo vyvíja a tlačí na d4. Biely dostane dvojicu strelcov a silný stred. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... Nc6 { Čierny zatvorí cestu pešiakovi c7, zato rýchlo útočí na d4. } 3. Nf3
+{ Jazdec sa vyvíja a kryje pešiaka d4. } 3... Bg4 { Strelec sa vyvíja. } 4.
+cxd5 { Pešiak berie na d5. } 4... Bxf3 { Strelec berie jazdca f3. } 5. gxf3
+{ Biely berie pešiakom k stredu. Dostane dvojicu strelcov a otvorený stĺpec g. }
+5... Qxd5 { Dáma berie pešiaka d5. } 6. e3
+{ Pešiak d4 je pevne krytý. Ďalší ťah je Nc3 s napadnutím dámy. } 6... e5
+{ Pešiak otvorí strelca f8. } ( 6... e6 { Pešiak otvorí strelca f8. } 7. Nc3
+{ Jazdec napadne dámu d5. } 7... Bb4 { Strelec sa vyvíja. } ( 7... Qh5
+{ Dáma ustúpi. } 8. Bd2 { Strelec sa vyvíja. } 8... Nf6 { Jazdec sa vyvíja. }
+9. Be2 $16
+{ Strelec sa vyvíja a kryje pešiaka f3. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Qh3 zahraj Bf1, na ...Qf5 zahraj Qb3, inak h4. }
+) 8. a3 { Pešiak napadne strelca b4. } 8... Bxc3+
+{ Strelec berie jazdca c3 so šachom. } 9. bxc3 { Pešiak berie späť. } 9... Nf6
+{ Jazdec sa vyvíja. } 10. c4 $16
+{ Pešiak napadne dámu d5. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Qd6 zahraj f4, inak h4. Stred s pešiakmi c4 a d4 berie čiernemu priestor. }
+) ( 6... O-O-O { Veľká rošáda. } 7. Nc3 { Jazdec napadne dámu d5. } 7... Qh5
+{ Dáma ustúpi. } 8. Bd2 $16
+{ Strelec sa vyvíja. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...e6 zahraj h4, inak Be2. }
+) 7. Nc3 { Jazdec s tempom napadne dámu. } 7... Bb4 { Strelec sa vyvíja. } 8.
+Bd2 { Biely zruší väzbu jazdca. } 8... Bxc3 { Strelec berie jazdca c3. } 9.
+bxc3 { Pešiak berie späť. } 9... Qd6
+{ Dáma ustúpi skôr, ako ju napadne pešiak c4. } ( 9... exd4
+{ Pešiak berie na d4. } 10. cxd4 { Pešiak berie späť. } 10... Nge7
+{ Jazdec sa vyvíja. } 11. Be2 $14
+{ Strelec sa vyvíja a kryje pešiaka f3. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...a6 zahraj Rb1, inak Qb3 a tlač na pešiaka b7. }
+) 10. Qb3 { Dáma napadne pešiaka b7. } 10... Nge7 { Jazdec sa vyvíja. } 11.
+Qxb7 $14
+{ Dáma berie pešiaka b7. Biely stojí o niečo lepšie.
+Čo si zapamätať: Dvojica strelcov a silný stred sú dôležitejšie ako pešiaci na stĺpci f.
+Ako hrať ďalej: Na ...Rb8 zahraj Qa6, na ...O-O zahraj Be2, inak h4 a neskôr Be2 a rošáda. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "41"]
+[White "2...Nc6 3.Nf3 Bg4 4.cxd5: iné"]
+[Black "8) Čigorinova obrana 2...Nc6"]
+[Result "*"]
+[ChapterName "2...Nc6 3.Nf3 Bg4 4.cxd5: iné"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 41 · Čierny vezme na d5 dámou, zatiaľ čo jazdec f3 ešte stojí. Biely dámu napadne a pešiakom d5 potom aj jazdca. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... Nc6 { Čierny zatvorí cestu pešiakovi c7, zato rýchlo útočí na d4. } 3. Nf3
+{ Jazdec sa vyvíja a kryje pešiaka d4. } 3... Bg4 { Strelec sa vyvíja. } 4.
+cxd5 { Pešiak berie na d5. } 4... Qxd5 $6
+{ Dáma berie späť. Presnejšie 4...Bxf3. } 5. Nc3 { Jazdec napadne dámu d5. }
+5... Qa5 { Dáma ustúpi. } ( 5... Qh5 $2 { Dáma ustúpi. Lepšie bolo 5...Qa5. }
+6. d5 $18
+{ Pešiak napadne jazdca c6. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Bxf3 zahraj exf3, na ...Ne5 zahraj Nxe5, inak Qa4. }
+) 6. d5 { Pešiak napadne jazdca c6. } 6... O-O-O { Veľká rošáda. } 7. Bd2 $16
+{ Hrozí odkrytý útok jazdcom c3 na dámu. Biely stojí jasne lepšie.
+Čo si zapamätať: Na 4...Qxd5 hraj hneď Nc3. Dáma nemá na všetky hrozby čas.
+Ako hrať ďalej: Na ...Rxd5 zahraj Nxd5, na ...Bxf3 zahraj gxf3, na ...Nb8 zahraj Rc1, inak e4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "42"]
+[White "2...Nc6 3.Nf3: iné tretie ťahy"]
+[Black "8) Čigorinova obrana 2...Nc6"]
+[Result "*"]
+[ChapterName "2...Nc6 3.Nf3: iné tretie ťahy"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 42 · Čierny si vyberie iný vývin. Biely zostane pri svojich obvyklých ťahoch. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... Nc6 { Čierny zatvorí cestu pešiakovi c7, zato rýchlo útočí na d4. } 3. Nf3
+{ Jazdec sa vyvíja a kryje pešiaka d4. } 3... e6 { Pešiak otvorí strelca f8. }
+( 3... Nf6 $2 { Jazdec sa vyvíja a kryje pešiaka d5. Lepšie bolo 3...e6. } 4.
+cxd5 { Pešiak berie na d5. } 4... Nxd5 { Jazdec berie späť. } 5. e4
+{ Pešiak napadne jazdca d5. } 5... Nb6 { Jazdec ustúpi. } 6. d5
+{ Pešiaci zaháňajú čiernych jazdcov a biely získava priestor. } 6... Nb8
+{ Jazdec ustúpi. } 7. Nc3 $16
+{ Jazdec sa vyvíja a kryje pešiaka d5. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...e6 zahraj a4, na ...Bg4 zahraj h3, na ...e5 zahraj Nxe5, inak Qd4. }
+) ( 3... e5 { Pešiak otvorí strelca f8. } 4. Nxe5 { Jazdec berie pešiaka e5. }
+4... Nxe5 { Jazdec berie späť. } 5. dxe5 { Pešiak berie späť. } 5... d4
+{ Pešiak kontroluje polia c3 a e3. } 6. g3 $14
+{ Pešiak kontroluje polia f4 a h4. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...g6 zahraj Nd2, inak Bg2 a potom f4. }
+) ( 3... Bf5 $2 { Strelec sa vyvíja. Lepšie bolo 3...e6. } 4. cxd5
+{ Pešiak berie na d5. } 4... Qxd5 { Dáma berie späť. } 5. Nc3
+{ Jazdec napadne dámu d5. } 5... Qa5 { Dáma ustúpi. } 6. Bd2 $18
+{ Hrozí odchod jazdca c3 s napadnutím dámy. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...e6 zahraj a3, inak e4 a vyvíjaj sa s tempom. }
+) ( 3... dxc4 { Pešiak berie na c4. } 4. e4 { Pešiak otvorí strelca f1. } 4...
+Bg4 { Čierny tlačí na d4: jazdec c6 aj väzba jazdca f3. } 5. d5 $14
+{ Pešiak napadne jazdca c6. Biely stojí o niečo lepšie.
+Čo si zapamätať: Rovnaká pozícia vznikne aj po 2...dxc4 3.e4 Nc6 4.Nf3 Bg4 5.d5.
+Ako hrať ďalej: Na ...Bxf3 zahraj gxf3, na ...Nb8 zahraj Bxc4, na ...Nf6 zahraj dxc6, na ...Ne5 zahraj Nc3. }
+) 4. Nc3 { Jazdec sa vyvíja. } 4... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } ( 4... Bb4 { Strelec sa vyvíja. } 5.
+e3 { Pešiak otvorí strelca f1. } 5... Nf6
+{ Jazdec sa vyvíja a kryje pešiaka d5. } 6. Bd2 $14
+{ Strelec sa vyvíja a kryje jazdca c3. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...dxc4 zahraj Bxc4, inak a3 – opýtaj sa strelca, čo chce robiť. }
+) 5. Bf4 { Strelec sa vyvíja. } 5... Bb4 { Strelec sa vyvíja. } ( 5... Bd6
+{ Strelec napadne strelca f4. } 6. Bg3 $14
+{ Strelec ustúpi. Biely stojí o niečo lepšie.
+Čo si zapamätať: Jazdec na c6 zatvoril cestu pešiakovi c7 – čierny bude stiesnený.
+Ako hrať ďalej: e3 a potom Bd3 a rošáda. }
+) 6. e3 { Pešiak otvorí strelca f1. } 6... O-O { Rošáda. } 7. Rc1 $14
+{ Veža kryje jazdca c3. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Na5 zahraj c5, na ...Ne4 zahraj Bd3, inak a3. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "43"]
+[White "2...e5 3.dxe5 d4 4.a3 Nc6 5.Nf3"]
+[Black "9) Albinov protigambit 2...e5"]
+[Result "*"]
+[ChapterName "2...e5 3.dxe5 d4 4.a3 Nc6 5.Nf3"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+[Zaklad "1"]
+
+{ Kapitola 43 · Albinov protigambit. Čierny dá pešiaka za klin na d4. Biely hrá najprv 4.a3, aby nebolo šachu na b4, a potom pešiaka d4 napadne. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e5 $6
+{ Protigambit: čierny obetuje pešiaka. Motor hodnotí vyššie 2...e6. } 3. dxe5
+{ Pešiak berie na e5. } 3... d4
+{ Klin prekáža bielemu vo vývine. Pozor na ťah 4.e3: čierny dá šach na b4 a po 5.Bd2 dxe3 nesmie biely brať strelca b4 pre ...exf2+. }
+4. a3 { Biely berie čiernemu šach na b4 a pripravuje b4. } 4... Nc6
+{ Jazdec napadne pešiaka e5. } 5. Nf3 { Jazdec napadne d4 a kryje e5. } 5...
+Nge7 { Jazdec sa vyvíja. } ( 5... Bg4 $6
+{ Strelec sa vyvíja. Presnejšie 5...Nge7. } 6. Nbd2
+{ Jazdec sa vyvíja a kryje jazdca f3. } 6... Qe7 { Dáma sa vyvíja. } ( 6... Qd7
+{ Dáma sa vyvíja. } 7. h3 { Pešiak napadne strelca g4. } 7... Bxf3
+{ Strelec berie jazdca f3. } 8. Nxf3 { Jazdec berie späť. } 8... O-O-O
+{ Veľká rošáda. } 9. b4 $18
+{ Pešiak kontroluje polia a5 a c5. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Qe7 zahraj Qd3, na ...Qf5 zahraj g4, inak g3 a Bg2. Máš pešiaka navyše. }
+) 7. h3 { Pešiak napadne strelca g4. } 7... Bxf3 { Strelec berie jazdca f3. }
+8. Nxf3 { Jazdec berie späť. } 8... O-O-O { Veľká rošáda. } 9. Bg5 $16
+{ Strelec s tempom napadne dámu a cez ňu aj vežu d8. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...f6 aj ...Nf6 zahraj exf6, inak Bxd8. }
+) ( 5... Be6 $6 { Strelec napadne pešiaka c4. Presnejšie 5...Nge7. } 6. Nbd2
+{ Jazdec sa vyvíja a kryje pešiaka c4. } 6... Nge7 { Jazdec sa vyvíja. } 7. b4
+$16
+{ Pešiak kontroluje polia a5 a c5. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Qd7 aj ...g6 zahraj b5, inak Bb2 a potom e3. }
+) ( 5... a5 { Pešiak kontroluje pole b4. } 6. Nbd2 { Jazdec sa vyvíja. } 6...
+Nge7 { Jazdec sa vyvíja. } 7. Nb3 $14
+{ Jazdec napadne pešiaka d4. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Nf5 zahraj e4, na ...d3 zahraj Qxd3, inak Nbxd4. }
+) ( 5... f6 $6 { Pešiak kontroluje polia e5 a g5. Presnejšie 5...Nge7. } 6.
+exf6 { Pešiak berie na f6. } 6... Nxf6 { Jazdec berie späť. } 7. g3 $16
+{ Pešiak kontroluje polia f4 a h4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Be7 zahraj b4, inak Bg2 a rošáda. }
+) ( 5... Bc5 $2 { Strelec sa vyvíja a kryje pešiaka d4. Lepšie bolo 5...Nge7. }
+6. b4 { Pešiak napadne strelca c5. } 6... Be7 { Strelec ustúpi. } 7. Bb2 $18
+{ Strelec sa vyvíja. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Bg4 zahraj Nbd2, na ...f6 zahraj Nxd4, na ...a6 zahraj Nbd2, inak b5. }
+) 6. Nbd2 { Jazdec pôjde na b3 a napadne pešiaka d4. } 6... Ng6
+{ Jazdec napadne pešiaka e5. } 7. Nb3
+{ Pešiak d4 je napadnutý trikrát: dvoma jazdcami a dámou. } 7... Ngxe5
+{ Jazdec berie pešiaka e5. } ( 7... Be7 { Strelec sa vyvíja. } 8. Nbxd4 $14
+{ Jazdec berie pešiaka d4. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...Ncxe5 zahraj Nxe5, na ...Nxd4 zahraj Qxd4, na ...Bd7 zahraj Nxc6, inak Bf4. }
+) 8. Nxe5 { Jazdec berie späť. } 8... Nxe5 { Jazdec berie späť. } 9. Qxd4 $16
+{ Dáma berie pešiaka d4. Biely stojí jasne lepšie.
+Čo si zapamätať: Postup proti Albinovmu protigambitu: a3, Nf3, Nbd2, Nb3 a pešiak d4 padne.
+Ako hrať ďalej: Na ...Qxd4 zahraj Nxd4, na ...f6 zahraj Qc3, inak Bf4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "44"]
+[White "2...e5: ...c5, ...dxc4 a ...Bb4+"]
+[Black "9) Albinov protigambit 2...e5"]
+[Result "*"]
+[ChapterName "2...e5: ...c5, ...dxc4 a ...Bb4+"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 44 · Iné pokračovania po 2...e5. Biely má pešiaka navyše a nemusí sa ničoho báť. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... e5 $6
+{ Protigambit: čierny obetuje pešiaka. Motor hodnotí vyššie 2...e6. } 3. dxe5
+{ Pešiak berie na e5. } 3... d4
+{ Klin prekáža bielemu vo vývine. Pozor na ťah 4.e3: čierny dá šach na b4 a po 5.Bd2 dxe3 nesmie biely brať strelca b4 pre ...exf2+. }
+( 3... dxc4 { Pešiak berie na c4. } 4. Qxd8+
+{ Výmena dám. Čierny kráľ stratí rošádu. } 4... Kxd8 { Kráľ berie späť. } 5.
+Nc3 { Jazdec sa vyvíja. } 5... Nc6 { Jazdec napadne pešiaka e5. } 6. Nf3 $16
+{ Jazdec sa vyvíja a kryje pešiaka e5. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...h6 zahraj e4, na ...Bb4 zahraj Bd2, na ...Be6 zahraj Ng5, inak Bf4. }
+) ( 3... Bb4+ $6 { Strelec dáva šach. Presnejšie 3...Ne7. } 4. Bd2
+{ Strelec zakryje šach. } 4... Bxd2+ { Výmena strelcov so šachom. } 5. Qxd2 $16
+{ Dáma berie späť. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...d4 zahraj Nf3, na ...Ne7 zahraj Nc3, na ...dxc4 zahraj f4, na ...c6 zahraj e3. }
+) 4. a3 { Biely berie čiernemu šach na b4 a pripravuje b4. } 4... c5
+{ Pešiak kryje pešiaka d4. } 5. e3 { Biely sa zbaví klinu na d4. } 5... Nc6
+{ Jazdec napadne pešiaka e5. } 6. Nf3 { Jazdec sa vyvíja a kryje pešiaka e5. }
+6... Nge7 { Jazdec sa vyvíja. } 7. exd4 { Pešiak berie na d4. } 7... cxd4
+{ Pešiak berie späť. } 8. Bd3 $14
+{ Strelec sa vyvíja. Biely stojí o niečo lepšie.
+Čo si zapamätať: Klin na d4 rozbi ťahom e3 vždy, keď čierny nemôže dať šach na b4.
+Ako hrať ďalej: Na ...Bg4 zahraj Nbd2, inak O-O. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "45"]
+[White "2...Bf5 3.cxd5 Bxb1 4.Rxb1 Qxd5 5.Nf3"]
+[Black "10) Baltská obrana 2...Bf5"]
+[Result "*"]
+[ChapterName "2...Bf5 3.cxd5 Bxb1 4.Rxb1 Qxd5 5.Nf3"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 45 · Baltská obrana. Čierny vyvedie strelca hneď, ale musí ho vymeniť za jazdca. Biely má dvojicu strelcov a viac priestoru. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... Bf5 $6
+{ Strelec vyjde von pred ťahom ...e6. Motor hodnotí vyššie 2...e6. } 3. cxd5
+{ Biely hneď napadne strelcovi oporu v strede. } 3... Bxb1
+{ Inak čierny príde o pešiaka, alebo stratí čas. } 4. Rxb1 { Veža berie späť. }
+4... Qxd5 { Dáma berie pešiaka d5. } 5. Nf3
+{ Jazdec sa vyvíja a kryje pešiaka d4. } 5... e6 { Pešiak otvorí strelca f8. }
+( 5... Nf6 { Jazdec sa vyvíja. } 6. a3 { Pešiak kontroluje pole b4. } 6... Nbd7
+{ Jazdec sa vyvíja. } 7. g3 { Pešiak kontroluje polia f4 a h4. } 7... e6
+{ Pešiak otvorí strelca f8. } 8. Bg2 $16
+{ Strelec sa vyvíja a kryje jazdca f3. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Qb5 zahraj Bd2, inak O-O. }
+) ( 5... Nc6 { Jazdec sa vyvíja. } 6. e3 { Pešiak otvorí strelca f1. } 6... e5
+{ Pešiak otvorí strelca f8. } ( 6... O-O-O { Veľká rošáda. } 7. b4 $16
+{ Biely pripravuje útok pešiakmi na kráľa c8. Biely stojí jasne lepšie.
+Ako hrať ďalej: b5 a jazdec c6 musí odísť. }
+) 7. dxe5 { Pešiak berie na e5. } 7... Qxd1+ $2
+{ Výmena dám so šachom. Lepšie bolo 7...Bb4+. } 8. Kxd1 $18
+{ Bez dám kráľ v strede neprekáža. Biely má dvojicu strelcov. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Rd8+ zahraj Bd2, na ...g6 zahraj Bb5, na ...f6 zahraj exf6, na ...O-O-O+ zahraj Ke1. }
+) ( 5... Qxa2 { Dáma berie pešiaka a2. } 6. Bd2
+{ Pešiak a2 stojí čierneho čas. Biely sa medzitým vyvinie. } 6... Qd5
+{ Dáma sa vráti do stredu. } 7. e3 $16
+{ Pešiak otvorí strelca f1. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Nc6 zahraj b4, inak Rc1 a tlač na stĺpci c. }
+) 6. a3 { Biely berie čiernemu šach na b4 a zachráni pešiaka a2. } 6... Nf6
+{ Jazdec sa vyvíja. } 7. g3 { Strelec z g2 bude napádať dámu aj pešiaka b7. }
+7... Nbd7 { Jazdec sa vyvíja. } 8. Bg2 $16
+{ Strelec sa vyvíja a kryje jazdca f3. Biely stojí jasne lepšie.
+Čo si zapamätať: Proti dáme v strede je strelec na g2 najlepšie postavený.
+Ako hrať ďalej: Na ...Qb5 zahraj Bd2, inak O-O. Potom hraj Qc2 alebo Re1 a e4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "46"]
+[White "2...Bf5 3.cxd5: ...Qxd5 a ...Nf6"]
+[Black "10) Baltská obrana 2...Bf5"]
+[Result "*"]
+[ChapterName "2...Bf5 3.cxd5: ...Qxd5 a ...Nf6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 46 · Čierny nevymení na b1. Biely získa tempá a stred. } 1. d4
+{ Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... Bf5 $6
+{ Strelec vyjde von pred ťahom ...e6. Motor hodnotí vyššie 2...e6. } 3. cxd5
+{ Biely hneď napadne strelcovi oporu v strede. } 3... Qxd5 $2
+{ Dáma berie späť. Lepšie bolo 3...Nf6. } ( 3... Nf6
+{ Jazdec napadne pešiaka d5. } 4. Nf3 { Jazdec sa vyvíja. } 4... Nxd5
+{ Jazdec berie pešiaka d5. } 5. Nbd2
+{ Biely pripravuje e4 s napadnutím strelca f5. } 5... e6 $2
+{ Pešiak otvorí strelca f8. Lepšie bolo 5...Nb6. } 6. e4 $18
+{ Pešiak napadne strelca f5 a jazdca d5. Biely má rozhodujúcu výhodu.
+Čo si zapamätať: Vidlička pešiakom na e4 získa figúru.
+Ako hrať ďalej: Na ...Qe7 zahraj Qb3, na ...Nc6 zahraj exf5, inak exd5. }
+) ( 3... Bxb1 { Inak čierny príde o pešiaka, alebo stratí čas. } 4. Rxb1
+{ Veža berie späť. } 4... Nf6 $6
+{ Jazdec napadne pešiaka d5. Presnejšie 4...Qxd5. } 5. Qa4+ $16
+{ Biely kryje pešiaka navyše. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Qd7 zahraj Qxd7+, na ...Nbd7 zahraj Qb5, na ...c6 zahraj dxc6, inak e4. }
+) 4. Nc3 { Jazdec s tempom napadne dámu. } 4... Qa5 { Dáma ustúpi. } 5. Bd2 $18
+{ Strelec sa vyvíja a kryje jazdca c3. Biely má rozhodujúcu výhodu.
+Čo si zapamätať: Každý ťah s napadnutím dámy ti dáva vývin zadarmo.
+Ako hrať ďalej: Na ...Be6 zahraj Nf3, inak e4. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "47"]
+[White "2...Nf6 3.cxd5"]
+[Black "11) Iné druhé ťahy"]
+[Result "*"]
+[ChapterName "2...Nf6 3.cxd5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 47 · Marshallova obrana. Čierny kryje d5 jazdcom, no po výmene príde o stred: biely čoskoro zahrá e4 s tempom. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... Nf6 { Jazdec sa vyvíja a kryje pešiaka d5. } 3. cxd5
+{ Pešiak d5 nekryje pešiak, preto biely mení hneď. } 3... Nxd5
+{ Jazdec berie späť. } ( 3... Qxd5 $6 { Dáma berie späť. Presnejšie 3...c5. }
+4. Nc3 { Jazdec napadne dámu d5. } 4... Qa5 { Dáma ustúpi. } ( 4... Qd8
+{ Dáma ustúpi. } 5. Nf3 $16
+{ Jazdec sa vyvíja a kryje pešiaka d4. Biely stojí jasne lepšie.
+Ako hrať ďalej: e4 a potom Bf4 alebo Bd3. }
+) 5. Bd2 $16
+{ Strelec sa vyvíja a kryje jazdca c3. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Qb6 zahraj Qc2, na ...c5 zahraj d5, inak e4. }
+) 4. Nf3 { Biely najprv zabráni ťahu ...e5, potom zahrá e4. } 4... Bf5
+{ Strelec sa vyvíja. } ( 4... g6 { Pešiak kontroluje polia f5 a h5. } 5. e4
+{ Pešiak napadne jazdca d5. } 5... Nb6 { Jazdec ustúpi. } 6. h3
+{ Pešiak kontroluje pole g4. } 6... Bg7 { Strelec sa vyvíja. } 7. Nc3 $16
+{ Jazdec sa vyvíja. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Nc6 zahraj d5, na ...a5 zahraj Be2, inak Be3. }
+) ( 4... e6 { Pešiak otvorí strelca f8. } 5. e4 { Pešiak napadne jazdca d5. }
+5... Nf6 { Jazdec ustúpi a napadne pešiaka e4. } 6. Nc3
+{ Jazdec sa vyvíja a kryje pešiaka e4. } 6... Bb4 { Strelec sa vyvíja. } 7. Bd3
+$16
+{ Strelec sa vyvíja a kryje pešiaka e4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...c5 zahraj a3, na ...Be7 zahraj Qe2, inak O-O. }
+) ( 4... Nf6 { Jazdec ustúpi pred ťahom e4. } 5. Nc3 { Jazdec sa vyvíja. } 5...
+Bf5 { Strelec sa vyvíja. } 6. Qb3 $18
+{ Dáma napadne pešiaka b7. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Nbd7 zahraj Qxb7, inak e4. }
+) ( 4... Bg4 $6 { Strelec sa vyvíja. Presnejšie 4...Bf5. } 5. Ne5
+{ Jazdec napadne strelca. } 5... Bf5 $6 { Strelec ustúpi. Presnejšie 5...Bh5. }
+6. Qb3 $18
+{ Dáma napadne pešiaka b7 aj jazdca d5. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...f6 aj ...c6 zahraj e4, inak Qxb7. }
+) 5. Nbd2 { Biely pripravuje e4 s napadnutím strelca f5. } 5... Nb6
+{ Jazdec ustúpi pred ťahom e4. } 6. e4 { Pešiak napadne strelca. } 6... Bg6
+{ Strelec ustúpi. } 7. Bd3 $14
+{ Strelec sa vyvíja a kryje pešiaka e4. Biely stojí o niečo lepšie.
+Čo si zapamätať: Keď čierny berie na d5 figúrou, daj pešiaka na e4.
+Ako hrať ďalej: Na ...e6 zahraj O-O, inak Nb3. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "48"]
+[White "2...c5 3.cxd5"]
+[Black "11) Iné druhé ťahy"]
+[Result "*"]
+[ChapterName "2...c5 3.cxd5"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 48 · Čierny napodobní bieleho. Biely vymení na d5, čierna dáma vyjde priskoro a biely získa tempo. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... c5 { Pešiak kontroluje polia b4 a d4. } 3. cxd5 { Pešiak berie na d5. }
+3... Qxd5 { Dáma berie späť. } ( 3... Nf6 { Jazdec napadne pešiaka d5. } 4. e4
+{ Biely ponúka pešiaka e4, lebo po 4...Nxe4 5.dxc5 má pešiaka navyše. } 4...
+cxd4 $6 { Pešiak berie na d4. Presnejšie 4...Nxe4. } ( 4... Nxe4
+{ Jazdec berie pešiaka e4. } 5. dxc5 { Pešiak berie na c5. } 5... Nxc5
+{ Jazdec berie späť. } 6. Nf3 $14
+{ Jazdec sa vyvíja. Biely stojí o niečo lepšie.
+Ako hrať ďalej: Na ...e5 zahraj Nxe5, inak Nc3. }
+) 5. Qxd4 $16
+{ Dáma berie späť. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...e6 zahraj Nc3, na ...Qb6 zahraj Qxb6, na ...Nbd7 zahraj Bb5, inak Nf3. }
+) ( 3... cxd4 $2 { Pešiak berie na d4. Lepšie bolo 3...Qxd5. } 4. Qxd4
+{ Dáma berie späť. } 4... Nf6 { Jazdec sa vyvíja. } 5. e4 $16
+{ Pešiak otvorí strelca f1. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...e6 zahraj Nc3, na ...Qb6 zahraj Qxb6, na ...Nbd7 zahraj Bb5, inak Nf3. }
+) 4. Nf3 { Biely kryje d4 a pripravuje Nc3. } 4... cxd4 { Pešiak berie na d4. }
+( 4... Nc6 $2 { Jazdec sa vyvíja. Lepšie bolo 4...cxd4. } 5. Nc3
+{ Jazdec napadne dámu d5. } 5... Qd8 { Dáma ustúpi. } 6. d5 $18
+{ Pešiak napadne jazdca c6. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Nd4 zahraj Nxd4, inak e4. }
+) 5. Nc3 { S tempom. Pešiak d4 neutečie. } 5... Qa5 { Dáma ustúpi. } ( 5... Qd8
+{ Dáma ustúpi. } 6. Qxd4 $16
+{ Dáma berie pešiaka d4. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...Bd7 zahraj Qf4, na ...Qxd4 zahraj Nxd4, inak Qxd8+. }
+) 6. Nxd4 { Jazdec berie pešiaka d4. } 6... Nf6 { Jazdec sa vyvíja. } 7. Bd2
+$10
+{ Strelec sa vyvíja a kryje jazdca c3. Hra je vyrovnaná.
+Čo si zapamätať: Čierna dáma sa hýbe trikrát, tvoje figúry sú medzitým vyvinuté.
+Ako hrať ďalej: Na ...Qd8 zahraj Bf4, na ...Qb6 zahraj Rc1, inak Ndb5. }
+*
+
+[Event "Dámsky gambit za bieleho do 1600"]
+[Site "sachovytrening.eu"]
+[Date "????.??.??"]
+[Round "49"]
+[White "2...g6, 2...f5, 2...Bg4 a 2...b6"]
+[Black "11) Iné druhé ťahy"]
+[Result "*"]
+[ChapterName "2...g6, 2...f5, 2...Bg4 a 2...b6"]
+[Annotator "sachovytrening.eu"]
+[Zdroj "sachovytrening.eu – repertoár za bieleho: dámsky gambit 1.d4 d5 2.c4"]
+
+{ Kapitola 49 · Zriedkavé druhé ťahy. Pravidlo je jednoduché: keď pešiaka d5 nekryje pešiak, vymeň na d5 a po ...Qxd5 zahraj Nc3 s tempom. }
+1. d4 { Pešiak obsadí stred a otvorí strelca c1. } 1... d5
+{ Pešiak otvorí strelca c8. } 2. c4
+{ Dámsky gambit. Biely ponúka pešiaka c4, aby odlákal čierneho pešiaka zo stredu. Pešiaka vždy získa späť. }
+2... g6 { Pešiak kontroluje polia f5 a h5. } ( 2... f5 $2
+{ Pešiak kontroluje polia e4 a g4. Motor hodnotí vyššie 2...e6. } 3. cxd5
+{ Pešiak berie na d5. } 3... Qxd5 { Dáma berie späť. } 4. Nc3
+{ Jazdec napadne dámu d5. } 4... Qd8 { Dáma ustúpi. } 5. Bf4 $16
+{ Strelec sa vyvíja. Biely stojí jasne lepšie.
+Ako hrať ďalej: e3 a potom Bc4 a Nf3. }
+) ( 2... Bg4 $2 { Strelec sa vyvíja. Motor hodnotí vyššie 2...e6. } 3. cxd5
+{ Pešiak berie na d5. } 3... Qxd5 { Dáma berie späť. } 4. Nc3
+{ Jazdec napadne dámu d5. } 4... Qa5 { Dáma ustúpi. } 5. h3 $18
+{ Pešiak napadne strelca g4. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...Bh5 zahraj g4, na ...Bf5 zahraj Bd2, inak Nf3. }
+) ( 2... b6 $2
+{ Pešiak kontroluje polia a5 a c5. Motor hodnotí vyššie 2...e6. } 3. cxd5
+{ Pešiak berie na d5. } 3... Qxd5 { Dáma berie späť. } 4. Nc3
+{ Jazdec napadne dámu d5. } 4... Qd8 { Dáma ustúpi. } 5. e4 $16
+{ Pešiak otvorí strelca f1. Biely stojí jasne lepšie.
+Ako hrať ďalej: Na ...a5 zahraj Bc4, inak Nf3. }
+) ( 2... Be6 $2
+{ Strelec sa vyvíja a kryje pešiaka d5. Motor hodnotí vyššie 2...e6. } 3. cxd5
+{ Pešiak berie na d5. } 3... Bxd5 { Strelec berie späť. } 4. Nc3
+{ Jazdec napadne strelca. } 4... Bc6 $6 { Strelec ustúpi. Presnejšie 4...Nf6. }
+5. e4 $18
+{ Pešiak otvorí strelca f1. Biely má rozhodujúcu výhodu.
+Ako hrať ďalej: Na ...e6 aj ...Bd7 zahraj Nf3, inak d5. }
+) 3. cxd5 { Pešiak berie na d5. } 3... Qxd5 $2
+{ Dáma berie späť. Lepšie bolo 3...Nf6. } ( 3... Nf6
+{ Jazdec napadne pešiaka d5. } 4. Nc3 { Jazdec sa vyvíja a kryje pešiaka d5. }
+4... Nxd5 { Jazdec berie pešiaka d5. } 5. e4 { Pešiak napadne jazdca d5. } 5...
+Nxc3 { Výmena jazdcov. } 6. bxc3 $10
+{ Pešiak berie späť. Hra je vyrovnaná.
+Ako hrať ďalej: Na ...Bg7 aj ...c5 zahraj Be3, inak Nf3. }
+) 4. Nc3 { Jazdec napadne dámu d5. } 4... Qa5 $6
+{ Dáma ustúpi. Presnejšie 4...Qd8. } 5. e4 $18
+{ Pešiak otvorí strelca f1. Biely má rozhodujúcu výhodu.
+Čo si zapamätať: Po ...Qxd5 vždy zahraj Nc3 s tempom a potom e4.
+Ako hrať ďalej: Na ...c6 zahraj Bc4, inak Bd2 s hrozbou odchodu jazdca. }
+*
