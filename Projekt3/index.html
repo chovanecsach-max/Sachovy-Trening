@@ -168,6 +168,7 @@ body {
 .i-knihy     { background: #fee2e2; color: #b91c1c; }
 .i-viz       { background: #ecfeff; color: #0e7490; }
 .i-mat       { background: #e0e7ff; color: #3730a3; }
+.i-otv       { background: #dcfce7; color: #166534; }
 .i-zkonc     { background: #dcfce7; color: #166534; }
 
 .nav-btn.nav-admin {
@@ -422,6 +423,10 @@ body {
       <div class="nav-icon i-zkonc">♙</div>
       Základné koncovky
     </button>
+    <button class="nav-btn" id="btnOtv" onclick="goOtvorenia()" style="display:none;">
+      <div class="nav-icon i-otv">♘</div>
+      Otvorenia
+    </button>
     <button class="nav-btn" id="btnTaktika" onclick="toggleTaktikaMenu()">
       <div class="nav-icon i-taktika">⚔</div>
       Taktika
@@ -634,7 +639,7 @@ body {
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-08';
+(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-23';
 
 // Hlavné menu: všetky tlačidlá v jednom rade; keď ich je viac než 9, v dvoch
 // rovnakých radoch. Tlačidlá sa zobrazujú postupne (Zadania, Súťaže, Hry sa
@@ -743,6 +748,8 @@ async function initPage() {
       document.getElementById('koncPrehladSubBtn').style.display = 'flex';
     }
   });
+  // Tréning otvorenia — zatiaľ sa pripravuje, vidí ho len admin
+  if (role === 'admin') document.getElementById('btnOtv').style.display = 'flex';
   if (role === 'admin') {
     document.getElementById('adminSubBtn').style.display = 'flex';
     document.getElementById('koncovkySubBtn').style.display = 'flex';
@@ -954,6 +961,7 @@ function goVizPrehlad()   { location.href = 'vizualizacia-prehlad.html'; }
 function goMatovanie()    { location.href = 'matovanie.html'; }
 function goMatPrehlad()   { location.href = 'technika-prehlad.html'; }
 function goZakladneKoncovky() { location.href = 'zakladne-koncovky.html'; }
+function goOtvorenia()    { location.href = 'otvorenia.html'; }
 function goKoncPrehlad()  { location.href = 'technika-prehlad.html?oblast=konc'; }
 
 // Odznak s počtom nesplnených zadaní. Splnenie sa vyhodnocuje rovnako ako na
