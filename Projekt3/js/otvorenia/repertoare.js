@@ -11,6 +11,7 @@ function OtvoreniaZoznam(admin) {
   function day(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function call(fn, body) { return sbFetch('rpc/' + fn, { method: 'POST', body: JSON.stringify(body || {}) }); }
   function why(e) {                                          // zo správy servera len zrozumiteľná veta
+    if (/PGRST202|Could not find the function/.test(String(e && e.message))) return 'V databáze chýba krok 31. Spusti v Supabase skript 31-otvorenia-repertoare.sql a stránku obnov.';
     var m = /"message"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(String(e && e.message));
     return m ? JSON.parse('"' + m[1] + '"') : 'Skontroluj pripojenie na internet a skús to znova.';
   }
@@ -102,7 +103,12 @@ function OtvoreniaZoznam(admin) {
     return x;
   }
   function take(files) {
-    msg('');
+    if (!files.length) return;
+    msg('Čítam súbory\u2026');
+    /* zoznam musí byť aktuálny, inak by sa nová verzia uložila ako ďalší repertoár a pokrok by zostal pri starom */
+    call('otvorenia_zoznam').then(function (r) { LIST = r || []; render(); msg(''); read(files); }, function (e) { msg('Súbory sa teraz nedajú nahrať. ' + why(e), true); });
+  }
+  function read(files) {
     files.reduce(function (p, f) { return p.then(function () { return f.text().then(function (t) { return check(f.name, t.replace(/^\uFEFF/, '')); }); }); }, Promise.resolve())
       .then(renderUp, function (e) { msg('Súbor sa nepodarilo prečítať: ' + e.message, true); renderUp(); });
   }
@@ -116,7 +122,8 @@ function OtvoreniaZoznam(admin) {
     x.farba = d.guessedColor; x.kapitol = tr.length; x.zaklad = tr.filter(base).length;
     x.errs = d.chapters.reduce(function (a, c) { return a + c.errors.length; }, 0);
     x.nazov = old ? old.nazov : (ev && ev !== '?' ? ev : file.replace(/\.pgn$/i, '').replace(/_/g, ' ')).slice(0, 100);
-    x.kluc = old ? old.kluc : freeKey(x.nazov); x.old = old || null;
+    /* Dámsky gambit má označenie z krokov 1 a 2, je pod ním pokrok */
+    x.kluc = old ? old.kluc : clean(file) === 'damsky_gambit_biely_do_1600.pgn' ? 'damsky-gambit-biely' : freeKey(x.nazov); x.old = old || null;
     QUEUE.push(x);
     if (!old || !old.nahraty) return null;
     return call('otvorenia_pgn', { p_kluc: old.kluc }).then(function (r) {       // koľko pozícií (a teda pokroku) zostane
@@ -128,7 +135,8 @@ function OtvoreniaZoznam(admin) {
   function renderUp() {
     if (!QUEUE.length) { $('rlUp').innerHTML = ''; return; }
     var ok = QUEUE.filter(function (x) { return !x.bad && !x.same; }).length;
-    $('rlUp').innerHTML = '<section class="panel rl-up"><h2>Skontroluj a ulož</h2>' + QUEUE.map(function (x, i) {
+    $('rlUp').innerHTML = '<section class="panel rl-up"><div class="rl-btns"><h2>Skontroluj a ulož</h2>' + (ok ? '<button class="btn primary" data-u="save">Uložiť' + (ok > 1 ? ' všetky (' + ok + ')' : '') + '</button>' : '') +
+      '<button class="btn" data-u="cancel">' + (ok ? 'Zrušiť' : 'Zavrieť') + '</button></div>' + QUEUE.map(function (x, i) {
       if (x.bad) return '<div class="rl-new bad"><b>' + esc(x.file) + '</b><p>' + x.bad + '</p></div>';
       var h = '<div class="rl-new"><b>' + esc(x.file) + '</b> <span class="rl-tag' + (x.old ? '' : ' on') + '">' + (x.same ? 'bez zmeny' : x.old ? (x.old.nahraty ? 'nová verzia' : 'doplnenie textu') : 'nový repertoár') + '</span>';
       if (x.same) return h + '<p class="rl-sub">Tento text je už nahratý.</p></div>';
@@ -139,7 +147,7 @@ function OtvoreniaZoznam(admin) {
       if (x.errs) h += '<p class="rl-warn">Pri čítaní PGN sú upozornenia: ' + x.errs + '. Ktoré to sú, ukáže karta Kontrola po otvorení repertoára.</p>';
       if (x.was && x.kept < x.was / 2) h += '<p class="rl-warn">Zmizne viac než polovica pozícií. Je to naozaj nová verzia toho istého repertoára?</p>';
       return h + '</div>';
-    }).join('') + '<div class="rl-btns">' + (ok ? '<button class="btn primary" data-u="save">Uložiť</button>' : '') + '<button class="btn" data-u="cancel">' + (ok ? 'Zrušiť' : 'Zavrieť') + '</button></div></section>';
+    }).join('') + '</section>';
   }
   function onUp(e) {
     var a = e.target.dataset && e.target.dataset.u;
