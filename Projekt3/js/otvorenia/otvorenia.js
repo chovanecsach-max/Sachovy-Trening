@@ -1,4 +1,4 @@
-// otvorenia.js – Tréning otvorenia, verzia 3.5 · 24. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 3.6 · 24. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
 (window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-24';
 
@@ -2714,6 +2714,7 @@ var Progress = (function () {
   function apply(rec, result, now, ms, endOfDay, fastMs) {
     var r = rec ? { l: rec.l, d: rec.d, s: rec.s, n: rec.n, e: rec.e, le: rec.le || 0 }
                 : { l: 0, d: now, s: 0, n: 0, e: 0, le: 0 };
+    if (rec && rec.z) r.z = rec.z;
     var before = rec ? rec.l : 0;
     if (result === 'learn') {
       if (!rec) r.s = now;
@@ -2912,7 +2913,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 3.5 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 3.6 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -4872,7 +4873,7 @@ function OtvoreniaStart() {
       st.points += pts + bonus;
       if (T.mode !== 'sprint') ptsAdd(pts + bonus);          // body sa ukladajú hneď po odpovedi (karta Pokrok)
       var msAns = clockMs();
-      var px = T.blind ? null : pgApply(pKey(exp.parent.fen), kind, msAns);   // naslepo úrovne pozícií nemení
+      var px = T.blind ? null : pgApply(pKey(exp.parent.fen), kind, msAns, T.wrong.map(function (x) { return x.san; }));   // naslepo úrovne pozícií nemení
       if (px && px.change > 0) st.up++; else if (px && px.change < 0) st.down++;
       var slow = !!px && kind === 'ok' && !px.change && T.timeOn && msAns > fastMs();   // správne, ale pomaly – len preto úroveň nestúpla
       if (slow) {
@@ -5542,9 +5543,29 @@ function OtvoreniaStart() {
     var m = pgFresh().meta;
     if (m.color !== S.settings.color) { m.color = S.settings.color; pgSave(); }
   }
-  function pgApply(key, result, ms) {
+  /* nesprávne ťahy v pozícii: rec.z = { zápis ťahu: koľkokrát }. Drží sa najviac Z_MAX rôznych ťahov; nový vytlačí najzriedkavejší. */
+  var Z_MAX = 4;
+  function addWrong(rec, sans) {
+    var z = {}, had = rec.z || {};
+    Object.keys(had).forEach(function (k) { z[k] = had[k]; });
+    sans.forEach(function (s) {
+      if (!z[s] && Object.keys(z).length >= Z_MAX) {
+        var min = Object.keys(z).filter(function (k) { return sans.indexOf(k) < 0; }).sort(function (a, b) { return z[a] - z[b]; })[0];
+        if (!min) return;
+        delete z[min];
+      }
+      z[s] = (z[s] || 0) + 1;
+    });
+    rec.z = z;
+  }
+  function wrongText(rec) {                                  // „Jc6 3×, Se7“
+    var z = rec.z || {};
+    return Object.keys(z).sort(function (a, b) { return z[b] - z[a]; }).map(function (s) { return dispSan(s) + (z[s] > 1 ? ' ' + z[s] + '\u00D7' : ''); }).join(', ');
+  }
+  function pgApply(key, result, ms, wrong) {
     var recs = pgFresh().recs;
     var x = Progress.apply(recs[key], result, Date.now(), ms || 0, endOfToday(), fastMs());
+    if (wrong && wrong.length) addWrong(x.rec, wrong);
     recs[key] = x.rec;
     pgSave();
     return x;
@@ -5808,7 +5829,7 @@ function OtvoreniaStart() {
       h += '<ul class="answers">' + errs.map(function (k) {
         var q = byKey[k], n = q.line.nodes[q.i], r = recs[k];
         return '<li class="bad"><span class="ic">\u2717</span>Kap. ' + q.line.chapter.index + ' · ' + esc(moveLabel(n, true)) +
-          ' <span class="hint">' + r.e + '\u00D7 chyba · úroveň ' + r.l + '</span></li>';
+          ' <span class="hint">' + r.e + '\u00D7 chyba · úroveň ' + r.l + (r.z ? ' · hral si ' + esc(wrongText(r)) : '') + '</span></li>';
       }).join('') + '</ul><button class="btn small" id="pgErr">Trénuj tieto</button>';
       PC.topErr = errs.map(function (k) { var q = byKey[k]; return { line: q.line, i: q.i, key: k, kind: 'test' }; });
     } else {
@@ -6580,7 +6601,7 @@ function OtvoreniaStart() {
     var exp = T.expected;
     T.waiting = false;
     T.stats.asked++;
-    var px = pgApply(pKey(exp.parent.fen), 'bad', Date.now() - T.askTime);
+    var px = pgApply(pKey(exp.parent.fen), 'bad', Date.now() - T.askTime, [mv.san]);
     if (px.change < 0) T.stats.down++;
     mvAnswer();
     T.log.push({ kind: 'bad', pts: 0, line: T.L, i: T.qIdx, node: exp, lvl: px.rec.l, chapter: T.L.chapter.index, wrong: [label] });
