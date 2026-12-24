@@ -629,6 +629,8 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 .rl-btns { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 10px 0; margin-top: -10px; } .rl .rl-btns h2 { flex: 1; margin: 0; }
 .rl-msg { padding: 9px 14px; border-radius: 8px; background: var(--accent-soft); margin-bottom: 12px; } .rl-msg.bad { background: #fbe9e7; color: #8f2116; }
 @media (max-width: 640px) { .rl-row { grid-template-columns: 1fr; } .rl-act { justify-content: flex-start; } .rl-file { margin-left: 0; flex-basis: 100%; } .rl .btn { min-height: 36px; } }
+html:has(body.weblist) { height: auto; overflow: auto; }
+body.weblist { display: block; height: auto; min-height: 100vh; overflow: visible; }
 
 /* Figúrky: Colin M.L. Burnett (cburnett), licencia GPLv2+/BSD/GFDL, prevzaté z lichess chessground */
 .pc.wP{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
@@ -650,7 +652,7 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 <header class="top">
   <button type="button" class="btn" id="menuBtn" title="Nastavenie a zoznam kapitol">&#9776; Kapitoly</button>
   <a class="btn" id="webBack" href="otvorenia.html" title="Späť na zoznam repertoárov" hidden>&larr; Repertoáre</a>
-  <div class="brand"><span class="bname">Tréning otvorenia</span> <small id="verLbl" title="Tréning otvorenia – verzia 3.2 · 24. 12. 2026 – kliknutím otvoríš informácie o programe a licenciách">v3.2</small></div>
+  <div class="brand"><span class="bname">Tréning otvorenia</span> <small id="verLbl" title="Tréning otvorenia – verzia 3.3 · 24. 12. 2026 – kliknutím otvoríš informácie o programe a licenciách">v3.3</small></div>
   <div class="seg mode" id="modeSeg"><button data-m="view" class="on">Prehliadka</button><button data-m="learn">Učenie</button><button data-m="review">Opakovanie <span class="mbadge" id="reviewBadge" hidden></span><span class="mbadge new" id="newBadge" hidden></span></button><button data-m="line">Celý variant</button><button data-m="exam">Skúška</button><button data-m="random">Náhodná pozícia</button><button data-m="sprint">Šprint</button><button data-m="spar">Sparing</button></div>
   <div class="file">
     <span class="streak" id="streakChip"></span>
@@ -787,7 +789,7 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 <div class="dialog-back" id="aboutDialog">
   <div class="dialog">
     <div class="dlg-head"><h3>O programe</h3><button class="btn small" id="aboutClose">Zavrieť</button></div>
-    <p>Tréning otvorenia, verzia 3.2 · 24. 12. 2026. sachovytrening.eu</p>
+    <p>Tréning otvorenia, verzia 3.3 · 24. 12. 2026. sachovytrening.eu</p>
     <p>Program používa tieto diela iných autorov:</p>
     <ul>
       <li><b>Stockfish 19</b> (šachový motor) – The Stockfish developers, licencia <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPLv3</a>, zdrojový kód: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">github.com/official-stockfish/Stockfish</a></li>
@@ -811,8 +813,8 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
-<script src="js/otvorenia/otvorenia.js?v=3.2"></script>
-<script src="js/otvorenia/repertoare.js?v=3.2"></script>
+<script src="js/otvorenia/otvorenia.js?v=3.3"></script>
+<script src="js/otvorenia/repertoare.js?v=3.3"></script>
 <script>
 // ============================================================================
 //  otvorenia.html — Tréning otvorenia
