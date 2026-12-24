@@ -184,7 +184,7 @@ tr.nezacata td { color: #94a3b8; }
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
 <script src="js/technika-pristup.js"></script>
-<script src="js/otvorenia/otvorenia.js?v=3.5"></script>
+<script src="js/otvorenia/otvorenia.js?v=3.6"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 (window.VERZIE = window.VERZIE || {})['otvorenia-prehlad.html'] = '2026-12-24';
@@ -206,7 +206,9 @@ function goHome() { location.href = 'index.html'; }
 function setStatus(text, type = '') { const s = $('status'); s.textContent = text; s.className = 'status' + (type ? ' ' + type : ''); s.hidden = !text; }
 const tvar = (n, a, b, c) => n === 1 ? a : n > 1 && n < 5 ? b : c;
 const pred = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return localDay(d); };
-const datum = k => { const d = String(k).split('-'); return d.length === 3 ? `${+d[2]}. ${+d[1]}. ${d[0]}` : ''; };
+const datum = k => { const d = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(k)); return d ? `${+d[3]}. ${+d[2]}. ${d[1]}` : ''; };
+// Pokrok zapisuje prehliadač hráča, preto sa z neho do stránky vkladajú len skutočné čísla
+const cislo = x => Number.isFinite(Number(x)) ? Number(x) : 0;
 function predDnami(den) {             // deň „2026-12-24“
   if (!den) return '';
   const n = Math.round((new Date(pred(0) + 'T12:00:00') - new Date(den + 'T12:00:00')) / 86400000);
@@ -217,17 +219,17 @@ function predDnami(den) {             // deň „2026-12-24“
 function stav(p) {                    // prehľad, ktorý si program uložil pri poslednom tréningu
   const q = p.prehlad || {}, dnes = pred(0);
   let rada = 0;
-  for (const k in q.rada || {}) if (k <= dnes) rada += q.rada[k];
-  const spolu = q.spolu || p.spolu || 0, zvl = q.zvladnute ?? p.zvladnute ?? 0;
-  return { spolu, zvl, prebrate: q.prebrate ?? p.prebrate ?? 0, rada, pct: spolu ? Math.round(100 * zvl / spolu) : 0, skusky: p.skusky || 0,
-           den: q.trenoval ? localDay(new Date(q.trenoval)) : p.naposledy ? localDay(new Date(p.naposledy)) : '' };
+  for (const k in q.rada || {}) if (k <= dnes) rada += cislo(q.rada[k]);
+  const spolu = cislo(q.spolu || p.spolu), zvl = cislo(q.zvladnute ?? p.zvladnute);
+  return { spolu, zvl, prebrate: cislo(q.prebrate ?? p.prebrate), rada, pct: spolu ? Math.round(100 * zvl / spolu) : 0, skusky: cislo(p.skusky),
+           den: cislo(q.trenoval) ? localDay(new Date(cislo(q.trenoval))) : p.naposledy ? localDay(new Date(p.naposledy)) : '' };
 }
 function doplnHraca(h) {
   h.st = {}; h.zvl = 0; h.rada = 0;
   for (const k in h.postup) { const s = h.st[k] = stav(h.postup[k]); h.zvl += s.zvl; h.rada += s.rada; }
   h.trenuje = Object.keys(h.postup).length > 0;
   h.dni7 = 0; h.odp7 = 0;
-  for (let i = 0; i < 7; i++) { const n = h.dni[pred(i)] || 0; if (n) { h.dni7++; h.odp7 += n; } }
+  for (let i = 0; i < 7; i++) { const n = cislo(h.dni[pred(i)]); if (n) { h.dni7++; h.odp7 += n; } }
 }
 
 async function load() {
@@ -376,20 +378,26 @@ function obsahRep(p, data) {
       return `<tr class="${s.seen || e ? '' : 'nezacata'}"><td>${c.index}</td><td class="vlavo">${escapeHtml(nazovSk(c.name))}${jeZaklad(c) ? '<span class="zakl">základ</span>' : ''}</td>` +
         `<td>${s.seen ? `${s.seen} z ${s.total}` : nic}</td><td class="${s.total && s.mastered === s.total ? 'hotovo dobre' : ''}">${s.seen ? s.pct + ' %' : nic}</td>` +
         `<td class="${n >= 5 && zle * 3 >= n ? 'zle' : ''}">${n ? `${zle} z ${n}` : nic}</td>` +
-        `<td>${!e ? nic : e.p ? `<span class="dobre">✓ ${datum(e.p)}</span>` : `<span class="zle">${e.n || 1}× nezvládnutá</span>`}</td></tr>`;
+        `<td>${!e ? nic : e.p ? `<span class="dobre">✓ ${datum(e.p)}</span>` : `<span class="zle">${cislo(e.n) || 1}× nezvládnutá</span>`}</td></tr>`;
     }).join('') + '</tbody></table></div>';
 
   const chyby = vsetky.filter(k => zazn[k] && zazn[k].e > 0).sort((a, b) => (zazn[a].l >= 3) - (zazn[b].l >= 3) || zazn[b].e - zazn[a].e || zazn[b].e / zazn[b].n - zazn[a].e / zazn[a].n).slice(0, CHYB_NAJVIAC);
   h += '<h3>Pozície s najviac chybami</h3>' + (chyby.length ? '<div class="chyby">' + chyby.map(k => {
-    const { n, c } = prvy[k], r = zazn[k], spravne = Repertoire.accepted(plan.index[k], plan.chessable).map(m => sanSk(m.san)).join(' alebo ');
+    const { n, c } = prvy[k], r = zazn[k], zle = zleTahy(r), spravne = Repertoire.accepted(plan.index[k], plan.chessable).map(m => sanSk(m.san)).join(' alebo ');
     const last = n.parent.san ? `Po ${n.parent.color === 'w' ? n.parent.moveNumber + '.' : n.parent.moveNumber + '...'}${sanSk(n.parent.san)}` : 'Začiatok';
     return `<div class="chybna">${sachovnica(n.parent.fen, farba)}<div class="t">${last} · správne <b>${n.color === 'w' ? n.moveNumber + '.' : n.moveNumber + '...'}${escapeHtml(spravne)}</b></div>` +
+      (zle ? `<div>hral <b class="zle">${escapeHtml(zle)}</b></div>` : '') +
       `<div><span class="zle">${r.e} ${tvar(r.e, 'chyba', 'chyby', 'chýb')}</span> z ${r.n} ${tvar(r.n, 'pokusu', 'pokusov', 'pokusov')} · ${r.l >= 3 ? '<span class="dobre">už to vie</span>' : 'úroveň ' + r.l + ' z 5'}</div>` +
       `<div class="slabo" style="white-space:normal">kap. ${c.index}: ${escapeHtml(nazovSk(c.name))}</div></div>`;
   }).join('') + '</div>' : '<p class="status">Zatiaľ bez chýb.</p>');
 
   return h + '<div class="legenda"><b>Zvládnuté</b> – pozície na úrovni 3 a vyššej, pri ktorých hráč nezanedbal opakovanie. <b>Chyby</b> – koľko odpovedí v kapitole bolo nesprávnych alebo s nápovedou; červené sú kapitoly s tretinou chýb a viac. ' +
-    '<b>Pozície s najviac chybami</b> – prvé sú tie, ktoré hráč ešte nevie. <b>Skúška</b> – všetky ťahy kapitoly bez jedinej chyby. Tá istá pozícia môže byť vo viacerých kapitolách, preto sa súčty kapitol nemusia zhodovať s číslami hore. Ktorý nesprávny ťah hráč zahral, sa neukladá.</div>';
+    '<b>Pozície s najviac chybami</b> – prvé sú tie, ktoré hráč ešte nevie. <b>Skúška</b> – všetky ťahy kapitoly bez jedinej chyby. Tá istá pozícia môže byť vo viacerých kapitolách, preto sa súčty kapitol nemusia zhodovať s číslami hore. <b>Hral</b> – nesprávne ťahy hráča od najčastejšieho; pri chybách spred 24. 12. 2026 a pri použitej nápovede tento údaj chýba.</div>';
+}
+function zleTahy(r) {                 // nesprávne ťahy, ktoré hráč v pozícii zahral, od najčastejšieho
+  const z = r.z && typeof r.z === 'object' ? r.z : {};
+  return Object.keys(z).filter(s => /^[KQRBNa-hO][a-hxO1-8=QRBN+#-]{1,8}$/.test(s)).sort((a, b) => cislo(z[b]) - cislo(z[a])).slice(0, 4)
+    .map(s => sanSk(s) + (cislo(z[s]) > 1 ? ` ${cislo(z[s])}×` : '')).join(', ');
 }
 function sachovnica(fen, dole) {
   const rady = fen.split(' ')[0].split('/').map(r => r.replace(/\d/g, x => ' '.repeat(+x)));
