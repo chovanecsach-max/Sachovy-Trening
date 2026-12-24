@@ -1,4 +1,4 @@
-// otvorenia.js – Tréning otvorenia, verzia 3.3 · 24. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 3.4 · 24. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
 (window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-24';
 
@@ -2887,7 +2887,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 3.3 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 3.4 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -7963,7 +7963,7 @@ function OtvoreniaStart() {
      pri prvom otvorení sa presunie do knižnice. */
   if (WEB) {                                                // web: repertoár sa stiahne zo servera, knižnica a zálohy tu nie sú
     var webInfo = $('fileInfo');
-    $('webBack').hidden = false;
+    $('webBack').hidden = false; $('webMenu').hidden = false;
     $('notation').innerHTML = '<div class="welcome"><p>Načítavam repertoár\u2026</p></div>';
     $('commentBox').innerHTML = '';
     webInfo.innerHTML = 'Načítavam repertoár\u2026';
