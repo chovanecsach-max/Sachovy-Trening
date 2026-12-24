@@ -140,6 +140,7 @@ tr.nezacata td { color: #94a3b8; }
           <option value="aktivita">Podľa posledného tréningu</option>
           <option value="meno">Podľa mena</option>
           <option value="tyzden">Podľa tréningu za 7 dní</option>
+          <option value="body">Podľa bodov za mesiac</option>
           <option value="zvladnute">Podľa zvládnutých pozícií</option>
           <option value="rada">Podľa počtu na opakovanie</option>
         </select></div>
@@ -163,7 +164,8 @@ tr.nezacata td { color: #94a3b8; }
     <div id="legenda" class="legenda" hidden>
       <b>Percento</b> – koľko pozícií repertoára má hráč zvládnutých: odpovedal na ne správne aspoň trikrát s odstupom dní a opakovanie nezanedbal.
       <b>Prebraté</b> – koľko pozícií už v tréningu stretol. <b>Na opakovanie</b> – pozície, ktoré sú dnes na rade.
-      <b>Za 7 dní</b> – v koľkých dňoch hráč trénoval a koľko odpovedí dal. Kliknutím na hráča otvoríš jeho kapitoly a chyby.
+      <b>Za 7 dní</b> – v koľkých dňoch hráč trénoval a koľko odpovedí dal.
+      <b>Body</b> – body do rebríčka zo všetkých otvorení; tá istá pozícia ich dá raz za deň. Kliknutím na hráča otvoríš jeho kapitoly a chyby.
     </div>
   </section>
 
@@ -184,7 +186,7 @@ tr.nezacata td { color: #94a3b8; }
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
 <script src="js/technika-pristup.js"></script>
-<script src="js/otvorenia/otvorenia.js?v=3.7"></script>
+<script src="js/otvorenia/otvorenia.js?v=3.8"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 (window.VERZIE = window.VERZIE || {})['otvorenia-prehlad.html'] = '2026-12-24';
@@ -227,6 +229,7 @@ function stav(p) {                    // prehľad, ktorý si program uložil pri
 function doplnHraca(h) {
   h.st = {}; h.zvl = 0; h.rada = 0;
   for (const k in h.postup) { const s = h.st[k] = stav(h.postup[k]); h.zvl += s.zvl; h.rada += s.rada; }
+  h.bm = cislo((h.body || {}).mesiac); h.bs = cislo((h.body || {}).spolu);
   h.trenuje = Object.keys(h.postup).length > 0;
   h.dni7 = 0; h.odp7 = 0;
   for (let i = 0; i < 7; i++) { const n = cislo(h.dni[pred(i)]); if (n) { h.dni7++; h.odp7 += n; } }
@@ -260,7 +263,7 @@ function render() {
 
   const zoznam = hraci.filter(h => h.trenuje || $('fKto').value === 'vsetci'), z = $('fZoradit').value;
   const podla = { aktivita: (a, b) => String(b.posledny_den || '').localeCompare(String(a.posledny_den || '')),
-                  tyzden: (a, b) => b.odp7 - a.odp7, zvladnute: (a, b) => b.zvl - a.zvl, rada: (a, b) => b.rada - a.rada }[z];
+                  tyzden: (a, b) => b.odp7 - a.odp7, body: (a, b) => b.bm - a.bm || b.bs - a.bs, zvladnute: (a, b) => b.zvl - a.zvl, rada: (a, b) => b.rada - a.rada }[z];
   if (podla) zoznam.sort(podla);                       // inak poradie z databázy (priezvisko, meno)
   $('tbl').hidden = $('legenda').hidden = !zoznam.length;
   $('empty').hidden = !!zoznam.length;
@@ -270,7 +273,7 @@ function render() {
   }
   // stĺpce: len repertoáre, ktoré niekto zo zoznamu trénuje
   const stlpce = repy.filter(r => zoznam.some(h => h.postup[r.kluc]));
-  $('thead').innerHTML = '<tr><th class="vlavo roh">Hráč</th><th>Naposledy</th><th>Za 7 dní</th><th>Na opakovanie</th>' +
+  $('thead').innerHTML = '<tr><th class="vlavo roh">Hráč</th><th>Naposledy</th><th>Za 7 dní</th><th>Body za mesiac</th><th>Na opakovanie</th>' +
     stlpce.map(r => `<th class="rep prvy"><i class="farba ${r.farba === 'b' ? 'b' : ''}"></i>${escapeHtml(r.nazov)}</th>`).join('') + '</tr>';
   const nic = '<span class="nic">–</span>';
   $('tbody').innerHTML = zoznam.map(h => {
@@ -279,6 +282,7 @@ function render() {
       `<td class="meno vlavo">${escapeHtml(h.meno)}${h.ja ? '<span class="ty">ty</span>' : ''}${skupina}</td>` +
       `<td>${h.posledny_den ? predDnami(h.posledny_den) : nic}</td>` +
       `<td>${h.dni7 ? `<b>${h.dni7} ${tvar(h.dni7, 'deň', 'dni', 'dní')}</b><span class="slabo">${h.odp7} ${tvar(h.odp7, 'odpoveď', 'odpovede', 'odpovedí')}</span>` : nic}</td>` +
+      `<td>${h.bs ? `<b>${h.bm}</b><span class="slabo">celkovo ${h.bs}</span>` : nic}</td>` +
       `<td>${h.rada ? `<span class="rada">${h.rada}</span>` : h.trenuje ? '0' : nic}</td>` +
       stlpce.map(r => {
         const s = h.st[r.kluc];
