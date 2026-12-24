@@ -1,6 +1,6 @@
-// otvorenia.js – Tréning otvorenia, verzia 3.0 · 23. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 3.1 · 24. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
-(window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-23';
+(window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-24';
 
 /* chess.js 0.10.3 – (c) Jeff Hlywa, licencia BSD-2 */
 /*
@@ -2887,7 +2887,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 3.0 · 23. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 3.1 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -2914,7 +2914,7 @@ function OtvoreniaStart() {
   });
 
   /* Ten istý program beží ako samostatný súbor aj ako stránka na sachovytrening.eu (otvorenia.html). Na webe mu stránka
-     odovzdá OTV = { user, admin, rep: { kluc, nazov, subor }, motor }; pokrok je potom v prehliadači oddelený pre každého používateľa. */
+     odovzdá OTV = { user, admin, rep: { kluc, nazov }, pgn (sľub s textom), opakovat, motor }; pokrok je potom v prehliadači oddelený pre každého používateľa. */
   var WEB = window.OTV || null;
   var KEYS = WEB ? 'otvorenia.' + WEB.user + '.' : 'treningOtvorenia.';
   function repName() { return WEB ? WEB.rep.nazov : S.fileName; }
@@ -3087,7 +3087,7 @@ function OtvoreniaStart() {
     if (isNew && !sameFile) {
       if (savedColor) st.color = savedColor;
       else {
-        st.color = data.guessedColor;
+        st.color = WEB && WEB.rep.farba || data.guessedColor;    // na webe farbu určil admin pri nahratí
         if (data.colorWhy) {                               // farbu určil program – povie to a zapamätá si ju
           var blk = st.color === 'b';
           colorNote = 'Hráš za ' + (blk ? 'čierneho' : 'bieleho') + ' – ' +
@@ -7795,9 +7795,19 @@ function OtvoreniaStart() {
   }
 
   /* ---------- zápis na server ---------- */
+  /* prehľad pre zoznam repertoárov: prebraté, zvládnuté a koľko pozícií z vybraných kapitol príde na rad v ktorý deň */
+  function syPrehlad(d) {
+    if (!S.data || !SY.ready) return;
+    var seen = {}, rada = {}, p = selPlan();
+    trainable().forEach(function (c) { chapterKeys(c.index).forEach(function (k) { seen[k] = 1; }); });
+    var sm = Progress.summarize(Object.keys(seen), d.recs, Date.now());
+    if (p) p.pool.forEach(function (q) { var r = d.recs[q.key]; if (r) { var k = dayKey(new Date(r.d)); rada[k] = (rada[k] || 0) + 1; } });
+    d.meta.prehlad = { spolu: sm.total, prebrate: sm.seen, zvladnute: sm.mastered, rada: rada };
+  }
   function syDiff() {
     return syWith(function () {
-      var d = pgFresh(), mv = mvLoad(), x = { recs: {}, days: {}, badges: {}, meta: d.meta, metaC: syCanon(d.meta), n: 0 };
+      var d = pgFresh(); syPrehlad(d);
+      var mv = mvLoad(), x = { recs: {}, days: {}, badges: {}, meta: d.meta, metaC: syCanon(d.meta), n: 0 };
       Object.keys(d.recs).forEach(function (k) { if (d.recs[k].s !== SY.recs[k]) { x.recs[k] = d.recs[k]; x.n++; } });
       Object.keys(mv.days).forEach(function (k) { if (syCanon(mv.days[k]) !== SY.days[k]) { x.days[k] = mv.days[k]; x.n++; } });
       Object.keys(mv.badges).forEach(function (k) { if (!SY.badges[k]) { x.badges[k] = mv.badges[k]; x.n++; } });
@@ -7863,6 +7873,13 @@ function OtvoreniaStart() {
     if (size(b) > SY_LEAVE) return;
     SY.left = sig; SY.stale = true;                            // odpoveď už nepríde – po návrate sa stav načíta znova
     sbZapisPriOdchode('rpc/otvorenia_uloz', b);
+  }
+  function syGo(e) {                                           // tlačidlo Repertoáre: zoznam má ukázať aj poslednú odpoveď, preto sa najprv dokončí zápis (najviac 2,5 s)
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !SY.ready || SY.fails || !syDiff().n) return;
+    e.preventDefault();
+    var url = this.href, t0 = Date.now();
+    syPush();
+    (function wait() { if (SY.fails || Date.now() - t0 > 2500 || (!SY.busy && !syDiff().n)) location.href = url; else setTimeout(wait, 60); })();
   }
   function syBack() {                                          // návrat na stránku: medzitým mohol hráč trénovať inde
     if (!SY.ready || (!SY.stale && Date.now() - SY.last < 60000)) return;
@@ -7949,18 +7966,19 @@ function OtvoreniaStart() {
     $('webBack').hidden = false;
     $('notation').innerHTML = '<div class="welcome"><p>Načítavam repertoár\u2026</p></div>';
     $('commentBox').innerHTML = '';
-    webInfo.innerHTML = 'Načítavam <b>' + esc(WEB.rep.nazov) + '</b>\u2026';
-    var pgnGet = fetch(WEB.rep.subor, { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) throw new Error('súbor repertoára sa nenačítal (' + r.status + ')');
-      return r.text();
-    });
-    Promise.all([pgnGet, syStart()]).then(function (all) {
+    webInfo.innerHTML = 'Načítavam repertoár\u2026';
+    $('webBack').addEventListener('click', syGo);
+    Promise.all([WEB.pgn, syStart()]).then(function (all) {
       var known = !!stored && stored.fileName === WEB.rep.kluc;    // už ho mal otvorený: platí jeho výber kapitol a nastavenie
       var pick = syWith(function () { return pgLoad().meta.vyber; });
-      if (pick) { syApplyPick(pick); known = true; }               // výber kapitol je na každom zariadení rovnaký
+      if (pick) {
+        if (!known) { S.settings.chapter = 1; S.settings.flip = false; }
+        syApplyPick(pick); known = true;
+      }               // výber kapitol je na každom zariadení rovnaký
       if (known) S.fileName = WEB.rep.kluc;
       loadPgn(all[0].replace(/^\uFEFF/, ''), WEB.rep.kluc, !known);
       if (S.data) syReady(known);
+      if (S.data && WEB.opakovat) setMode('review');
     }).catch(function (e) {
       webInfo.innerHTML = '<b>Repertoár sa nenačítal.</b>';
       $('notation').innerHTML = '<div class="welcome"><p><b>Repertoár sa nepodarilo načítať.</b> Skontroluj pripojenie na internet a skús to znova. Pokrok zostal uložený.</p>' +
