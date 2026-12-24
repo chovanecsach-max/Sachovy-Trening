@@ -626,7 +626,7 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 .rl-form label { display: flex; align-items: center; gap: 6px; } .rl-form label:first-child { flex: 1 1 320px; }
 .rl-form input { flex: 1; min-width: 0; } .rl-form input, .rl-form select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .rl-warn { color: #8a4a10; background: var(--warn-soft); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
-.rl-btns { display: flex; gap: 8px; margin-top: 8px; }
+.rl-btns { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 10px 0; margin-top: -10px; } .rl .rl-btns h2 { flex: 1; margin: 0; }
 .rl-msg { padding: 9px 14px; border-radius: 8px; background: var(--accent-soft); margin-bottom: 12px; } .rl-msg.bad { background: #fbe9e7; color: #8f2116; }
 @media (max-width: 640px) { .rl-row { grid-template-columns: 1fr; } .rl-act { justify-content: flex-start; } .rl-file { margin-left: 0; flex-basis: 100%; } .rl .btn { min-height: 36px; } }
 
@@ -650,7 +650,7 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 <header class="top">
   <button type="button" class="btn" id="menuBtn" title="Nastavenie a zoznam kapitol">&#9776; Kapitoly</button>
   <a class="btn" id="webBack" href="otvorenia.html" title="Späť na zoznam repertoárov" hidden>&larr; Repertoáre</a>
-  <div class="brand"><span class="bname">Tréning otvorenia</span> <small id="verLbl" title="Tréning otvorenia – verzia 3.1 · 24. 12. 2026 – kliknutím otvoríš informácie o programe a licenciách">v3.1</small></div>
+  <div class="brand"><span class="bname">Tréning otvorenia</span> <small id="verLbl" title="Tréning otvorenia – verzia 3.2 · 24. 12. 2026 – kliknutím otvoríš informácie o programe a licenciách">v3.2</small></div>
   <div class="seg mode" id="modeSeg"><button data-m="view" class="on">Prehliadka</button><button data-m="learn">Učenie</button><button data-m="review">Opakovanie <span class="mbadge" id="reviewBadge" hidden></span><span class="mbadge new" id="newBadge" hidden></span></button><button data-m="line">Celý variant</button><button data-m="exam">Skúška</button><button data-m="random">Náhodná pozícia</button><button data-m="sprint">Šprint</button><button data-m="spar">Sparing</button></div>
   <div class="file">
     <span class="streak" id="streakChip"></span>
@@ -787,7 +787,7 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 <div class="dialog-back" id="aboutDialog">
   <div class="dialog">
     <div class="dlg-head"><h3>O programe</h3><button class="btn small" id="aboutClose">Zavrieť</button></div>
-    <p>Tréning otvorenia, verzia 3.1 · 24. 12. 2026. sachovytrening.eu</p>
+    <p>Tréning otvorenia, verzia 3.2 · 24. 12. 2026. sachovytrening.eu</p>
     <p>Program používa tieto diela iných autorov:</p>
     <ul>
       <li><b>Stockfish 19</b> (šachový motor) – The Stockfish developers, licencia <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPLv3</a>, zdrojový kód: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">github.com/official-stockfish/Stockfish</a></li>
@@ -811,8 +811,8 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
-<script src="js/otvorenia/otvorenia.js?v=3.1"></script>
-<script src="js/otvorenia/repertoare.js?v=3.1"></script>
+<script src="js/otvorenia/otvorenia.js?v=3.2"></script>
+<script src="js/otvorenia/repertoare.js?v=3.2"></script>
 <script>
 // ============================================================================
 //  otvorenia.html — Tréning otvorenia
