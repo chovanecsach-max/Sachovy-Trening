@@ -1,4 +1,4 @@
-// otvorenia.js – Tréning otvorenia, verzia 3.4 · 24. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 3.5 · 24. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
 (window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-24';
 
@@ -2483,6 +2483,31 @@ var Repertoire = (function () {
     return !!data._maps[ch.index];
   }
 
+  /* odtlačok kapitoly (vysvetlenie v stars.js) */
+  var SKETCH_N = 32, SKETCH_MIN = 0.5;
+  function keyHash(k) {
+    var h = 2166136261, i;
+    for (i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619);
+    h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+    return h >>> 0;
+  }
+  function chapterSketch(c) {
+    if (c.sketch) return c.sketch;
+    var seen = {}, list = [];
+    (function walk(n) { n.children.forEach(function (k) { if (!k.isNull) seen[keyHash(posKey(k.fen))] = 1; walk(k); }); })(c.root);
+    for (var h in seen) list.push(+h);
+    list.sort(function (a, b) { return a - b; });
+    return c.sketch = list.slice(0, SKETCH_N).map(function (x) { return x.toString(36); }).join('.');
+  }
+  function sketchMatch(a, b) {
+    if (a === b) return 1;
+    var A = {}, B = {}, all = {}, both = 0, u;
+    a.split('.').forEach(function (x) { A[x] = all[x] = 1; });
+    b.split('.').forEach(function (x) { B[x] = all[x] = 1; });
+    u = Object.keys(all).sort(function (x, y) { return parseInt(x, 36) - parseInt(y, 36); }).slice(0, SKETCH_N);
+    u.forEach(function (x) { if (A[x] && B[x]) both++; });
+    return both / u.length;
+  }
   /* index: pozícia -> ťahy, ktoré z nej v PGN vychádzajú (zo všetkých kapitol) */
   function buildIndex(data) {
     var idx = {};
@@ -2656,7 +2681,7 @@ var Repertoire = (function () {
     return { conflicts: conflicts, gaps: gaps, empty: empty, chessable: chessable };
   }
 
-  return { posKey: posKey, isMap: isMap, check: check, build: build, classify: classify, accepted: accepted, isChessable: isChessable };
+  return { sketch: chapterSketch, sketchMatch: sketchMatch, SKETCH_MIN: SKETCH_MIN, posKey: posKey, isMap: isMap, check: check, build: build, classify: classify, accepted: accepted, isChessable: isChessable };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Repertoire;
@@ -2887,7 +2912,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 3.4 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 3.5 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -7359,30 +7384,7 @@ function OtvoreniaStart() {
   /* Skúška patrí k obsahu kapitoly, nie k jej číslu: pri zázname je odtlačok kapitoly – 32 najmenších odtlačkov jej pozícií.
      Z dvoch odtlačkov sa dá odhadnúť, akú časť pozícií majú kapitoly spoločnú. Keď autor kapitoly presunie, premenuje alebo
      mierne upraví, záznam prejde ku kapitole s najväčšou zhodou; pri zhode pod polovicu je to iná kapitola. */
-  var SKETCH_N = 32, SKETCH_MIN = 0.5;
-  function keyHash(k) {
-    var h = 2166136261, i;
-    for (i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619);
-    h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
-    return h >>> 0;
-  }
-  function chapterSketch(c) {
-    if (c.sketch) return c.sketch;
-    var seen = {}, list = [];
-    (function walk(n) { n.children.forEach(function (k) { if (!k.isNull) seen[keyHash(pKey(k.fen))] = 1; walk(k); }); })(c.root);
-    for (var h in seen) list.push(+h);
-    list.sort(function (a, b) { return a - b; });
-    return c.sketch = list.slice(0, SKETCH_N).map(function (x) { return x.toString(36); }).join('.');
-  }
-  function sketchMatch(a, b) {
-    if (a === b) return 1;
-    var A = {}, B = {}, all = {}, both = 0, u;
-    a.split('.').forEach(function (x) { A[x] = all[x] = 1; });
-    b.split('.').forEach(function (x) { B[x] = all[x] = 1; });
-    u = Object.keys(all).sort(function (x, y) { return parseInt(x, 36) - parseInt(y, 36); }).slice(0, SKETCH_N);
-    u.forEach(function (x) { if (A[x] && B[x]) both++; });
-    return both / u.length;
-  }
+  var SKETCH_MIN = Repertoire.SKETCH_MIN, chapterSketch = Repertoire.sketch, sketchMatch = Repertoire.sketchMatch;      // výpočet je v repertoire.js, používa ho aj prehľad pre trénerov
   /* list: záznamy { i: pôvodné číslo kapitoly, s: odtlačok }; vráti pre každý číslo kapitoly v otvorenom PGN alebo 0 */
   function examTargets(list) {
     var pairs = [], out = list.map(function () { return 0; }), used = {};
@@ -7802,7 +7804,9 @@ function OtvoreniaStart() {
     trainable().forEach(function (c) { chapterKeys(c.index).forEach(function (k) { seen[k] = 1; }); });
     var sm = Progress.summarize(Object.keys(seen), d.recs, Date.now());
     if (p) p.pool.forEach(function (q) { var r = d.recs[q.key]; if (r) { var k = dayKey(new Date(r.d)); rada[k] = (rada[k] || 0) + 1; } });
-    d.meta.prehlad = { spolu: sm.total, prebrate: sm.seen, zvladnute: sm.mastered, rada: rada };
+    var last = 0;
+    Object.keys(d.recs).forEach(function (k) { if (d.recs[k].s > last) last = d.recs[k].s; });      // posledný tréning: na rozdiel od času zápisu sa nemení len otvorením
+    d.meta.prehlad = { trenoval: last, spolu: sm.total, prebrate: sm.seen, zvladnute: sm.mastered, rada: rada };
   }
   function syDiff() {
     return syWith(function () {
