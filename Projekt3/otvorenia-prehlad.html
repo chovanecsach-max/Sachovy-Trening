@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prehľad otvorení</title>
+<style>
+[hidden] { display: none !important; }
+body { font-family: Arial, sans-serif; background: #f4f4f6; margin: 0; padding: 12px; color: #111827; }
+.app { max-width: 1150px; margin: 0 auto; background: white; border-radius: 14px;
+       box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 20px; }
+h1 { margin: 0 0 6px 0; text-align: center; font-size: 26px; }
+h2 { margin: 0; font-size: 20px; }
+h3 { margin: 20px 0 8px; font-size: 16px; color: #1e3a5f; }
+.subtitle { text-align: center; color: #475569; margin: 0 0 18px 0; }
+
+.role-banner { padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 14px; text-align: center; }
+.role-banner.trener        { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+.role-banner.hlavny_trener { background: #faf5ff; border: 1px solid #d8b4fe; color: #6b21a8; }
+.role-banner.admin         { background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; }
+.pozor { padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 14px;
+         background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+
+.filter-card { border: 1px solid #d1d5db; border-radius: 12px; padding: 14px; margin-bottom: 16px; background: #f8fafc; }
+.filter-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.filter-field { display: flex; flex-direction: column; gap: 4px; }
+.filter-field label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: bold; }
+select { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: white; min-width: 150px; }
+button { padding: 10px 16px; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-family: inherit; }
+.secondary { background: #e5e7eb; color: #111827; }
+
+.status { margin: 12px 0; padding: 10px; border-radius: 10px; border: 1px solid #d1d5db;
+          background: #f8fafc; color: #334155; font-size: 14px; }
+.status.error { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+
+/* Súhrn */
+.tiles { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; }
+.tile { flex: 1; min-width: 120px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; background: #fff; }
+.tile .n { font-size: 22px; font-weight: bold; line-height: 1.1; }
+.tile .l { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: bold; margin-top: 3px; }
+.tile.ok .n { color: #166534; }
+
+/* Tabuľka */
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #1e3a5f; color: white; padding: 8px 6px; text-align: center; font-size: 12px; white-space: nowrap; }
+th.tema { border-left: 2px solid #fff; border-bottom: 1px solid #47617f; }
+th.prvy, td.prvy { border-left: 2px solid #cbd5e1; }
+th.prvy { border-left-color: #fff; }
+th.vlavo, td.vlavo { text-align: left; }
+td { padding: 7px 6px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; text-align: center;
+     font-variant-numeric: tabular-nums; }
+#tbody tr { cursor: pointer; }
+#tbody tr:hover td { background: #f1f5f9; }
+tr.nehral td { color: #94a3b8; }
+td.meno { white-space: nowrap; font-weight: bold; color: #111827; }
+td.meno .skupina { display: block; font-weight: normal; font-size: 11px; color: #94a3b8; }
+tr.nehral td.meno { color: #64748b; font-weight: normal; }
+.zvl { font-size: 16px; font-weight: bold; color: #166534; }
+.ser { font-size: 14px; font-weight: bold; color: #1e3a5f; white-space: nowrap; }
+td.hotovo { background: #f0fdf4; }
+.slabo { display: block; font-size: 11px; color: #94a3b8; font-weight: normal; white-space: nowrap; }
+.nic { color: #cbd5e1; }
+.empty { text-align: center; color: #64748b; font-style: italic; padding: 30px; }
+
+/* Prehľad hráčov: hlavička (prvé dva riadky) a stĺpec s menami hráčov ostávajú
+   na mieste (úprava 15. 12. 2026). Tabuľka sa posúva vo vlastnom okne – hore-dole
+   aj do strán. Druhý riadok hlavičky (stupne / úlohy) sa prilepí tesne pod prvý;
+   jeho výšku dopočíta funkcia nastavHlavicku(). */
+.table-wrapper.pevna { overflow: auto; max-height: 78vh; }
+#tbl { border-collapse: separate; border-spacing: 0; }
+#tbl th { position: sticky; top: 0; z-index: 2; }
+#tbl th.roh { left: 0; z-index: 3; box-shadow: 2px 0 0 #fff; }
+#tbl td.meno { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 2px 0 0 #cbd5e1; }
+
+.legenda { margin-top: 16px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px;
+           background: #f8fafc; font-size: 13px; color: #475569; line-height: 1.6; }
+.legenda b { color: #111827; }
+
+/* Detail hráča */
+.detail-hlava { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+                padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
+.detail-hlava .slabo { display: block; font-size: 13px; margin-top: 3px; }
+#vDetail table td, #vDetail table th { padding: 6px 8px; }
+.dobre { color: #166534; font-weight: bold; }
+.zle   { color: #b91c1c; font-weight: bold; }
+.poz-btn { padding: 4px 10px; font-size: 12px; background: #e0e7ff; color: #3730a3; border-radius: 8px; }
+td.priebeh { text-align: left; font-family: Consolas, monospace; font-size: 12px; color: #475569; max-width: 340px;
+             white-space: normal; word-break: break-word; }
+td.priebeh .chyba { color: #b91c1c; font-weight: bold; }
+
+.mini { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr));
+        width: 100%; aspect-ratio: 1 / 1; border: 4px solid #5b4636; border-radius: 6px; overflow: hidden; }
+.mini div { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; position: relative; }
+.mini .l { background: #f4e7c7; } .mini .d { background: #7a9b76; }
+.mini img { width: 86%; height: 86%; position: relative; z-index: 1; }
+.mini .sur { position: absolute; font-size: 9px; font-weight: bold; line-height: 1; opacity: .75; }
+.mini .sur.r { left: 2px; top: 2px; } .mini .sur.f { right: 2px; bottom: 1px; }
+.mini .l .sur { color: #7a9b76; } .mini .d .sur { color: #f4e7c7; }
+
+/* Prehľad otvorení */
+.mini { box-sizing: border-box; }
+th.rep { white-space: normal; min-width: 118px; max-width: 170px; line-height: 1.25; }
+.farba { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #94a3b8; background: #fff; margin-right: 5px; vertical-align: -1px; }
+.farba.b { background: #111827; }
+.pas { height: 5px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin: 4px auto 3px; max-width: 110px; }
+.pas i { display: block; height: 100%; background: #16a34a; }
+.rada { color: #b45309; font-weight: bold; }
+.ty { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: normal; background: #e0e7ff; color: #3730a3; border-radius: 6px; padding: 1px 6px; }
+.repy { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+.repy button { background: #f1f5f9; color: #1e3a5f; border: 1px solid #cbd5e1; padding: 8px 14px; text-align: left; }
+.repy button.on { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+tr.nezacata td { color: #94a3b8; }
+.zakl { display: inline-block; margin-left: 6px; font-size: 11px; background: #dcfce7; color: #166534; border-radius: 6px; padding: 1px 6px; }
+.dni { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; max-width: 640px; }
+.dni i { height: 26px; border-radius: 4px; background: #e5e7eb; }
+.dni i.a1 { background: #bbf7d0; } .dni i.a2 { background: #4ade80; } .dni i.a3 { background: #15803d; }
+.dni-popis { display: flex; justify-content: space-between; max-width: 640px; font-size: 12px; color: #64748b; margin-top: 4px; }
+.chyby { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.chybna { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; font-size: 13px; color: #475569; line-height: 1.45; }
+.chybna .t { margin-top: 8px; } .chybna b { color: #111827; }
+@media (max-width: 640px) { .dni { gap: 2px; } .chyby { grid-template-columns: 1fr 1fr; gap: 8px; } .chybna { padding: 6px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>♘ Prehľad otvorení</h1>
+  <p class="subtitle">Kto trénuje ktorý repertoár a ako mu to ide</p>
+
+  <div id="roleBanner" class="role-banner" hidden></div>
+  <div id="pozorPristup" class="pozor" hidden></div>
+
+  <div class="filter-card" id="filter">
+    <div class="filter-row">
+      <div class="filter-field" id="groupField"><label for="fSkupina">Skupina</label><select id="fSkupina"></select></div>
+      <div class="filter-field"><label for="fKto">Zobraziť</label>
+        <select id="fKto"><option value="trenuju">Len tých, čo trénujú</option><option value="vsetci">Všetkých hráčov</option></select></div>
+      <div class="filter-field"><label for="fZoradit">Zoradiť</label>
+        <select id="fZoradit">
+          <option value="aktivita">Podľa posledného tréningu</option>
+          <option value="meno">Podľa mena</option>
+          <option value="tyzden">Podľa tréningu za 7 dní</option>
+          <option value="zvladnute">Podľa zvládnutých pozícií</option>
+          <option value="rada">Podľa počtu na opakovanie</option>
+        </select></div>
+      <button class="secondary" onclick="goHome()">Späť do menu</button>
+    </div>
+  </div>
+
+  <div id="status" class="status">Načítavam...</div>
+
+  <section id="vPrehlad">
+    <div class="tiles" id="tiles" hidden>
+      <div class="tile"><div class="n" id="tHraci">0</div><div class="l">Hráčov</div></div>
+      <div class="tile"><div class="n" id="tTrenovali">0</div><div class="l">Už trénovali</div></div>
+      <div class="tile ok"><div class="n" id="tTyzden">0</div><div class="l">Trénovali za 7 dní</div></div>
+      <div class="tile"><div class="n" id="tRada">0</div><div class="l">Majú čo opakovať</div></div>
+    </div>
+    <div class="table-wrapper pevna">
+      <table id="tbl" hidden><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+      <div id="empty" class="empty" hidden></div>
+    </div>
+    <div id="legenda" class="legenda" hidden>
+      <b>Percento</b> – koľko pozícií repertoára má hráč zvládnutých: odpovedal na ne správne aspoň trikrát s odstupom dní a opakovanie nezanedbal.
+      <b>Prebraté</b> – koľko pozícií už v tréningu stretol. <b>Na opakovanie</b> – pozície, ktoré sú dnes na rade.
+      <b>Za 7 dní</b> – v koľkých dňoch hráč trénoval a koľko odpovedí dal. Kliknutím na hráča otvoríš jeho kapitoly a chyby.
+    </div>
+  </section>
+
+  <section id="vDetail" hidden>
+    <div class="detail-hlava">
+      <h2><span id="dMeno"></span><span class="slabo" id="dPopis"></span></h2>
+      <button class="secondary" id="dSpat">← Všetci hráči</button>
+    </div>
+    <h3>Tréning za posledných 30 dní</h3>
+    <div id="dDni" class="dni"></div>
+    <div class="dni-popis"><span>pred 30 dňami</span><span id="dSpolu"></span><span>dnes</span></div>
+    <div id="dRepy" class="repy"></div>
+    <div id="dObsah"></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script src="js/player.js"></script>
+<script src="js/technika-pristup.js"></script>
+<script src="js/otvorenia/otvorenia.js?v=3.5"></script>
+<script>
+// ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
+(window.VERZIE = window.VERZIE || {})['otvorenia-prehlad.html'] = '2026-12-24';
+
+// Údaje pripravujú funkcie otvorenia_prehlad a otvorenia_hrac_detail (skript
+// 32-otvorenia-prehlad.sql). Tréner vidí len hráčov zo skupín, ku ktorým má
+// prístup — stráži to databáza, nie táto stránka. Kapitoly a chyby sa v detaile
+// počítajú z textu repertoára tými istými pravidlami ako v tréningu
+// (PGNParser, Repertoire a Progress z js/otvorenia/otvorenia.js).
+const USER_ROLE = sessionStorage.getItem('user_role') || '';
+const USER_NICK = sessionStorage.getItem('user_nick') || sessionStorage.getItem('user_name') || '';
+const STAFF = ['trener', 'hlavny_trener', 'admin'];
+const CHYB_NAJVIAC = 12;
+
+let hraci = [], repy = [], detail = null, vybrany = null, viacSkupin = false;
+const texty = {};                     // kluc → sľub s rozobratým repertoárom
+const $ = id => document.getElementById(id);
+function goHome() { location.href = 'index.html'; }
+function setStatus(text, type = '') { const s = $('status'); s.textContent = text; s.className = 'status' + (type ? ' ' + type : ''); s.hidden = !text; }
+const tvar = (n, a, b, c) => n === 1 ? a : n > 1 && n < 5 ? b : c;
+const pred = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return localDay(d); };
+const datum = k => { const d = String(k).split('-'); return d.length === 3 ? `${+d[2]}. ${+d[1]}. ${d[0]}` : ''; };
+function predDnami(den) {             // deň „2026-12-24“
+  if (!den) return '';
+  const n = Math.round((new Date(pred(0) + 'T12:00:00') - new Date(den + 'T12:00:00')) / 86400000);
+  return n <= 0 ? 'dnes' : n === 1 ? 'včera' : n <= 60 ? `pred ${n} dňami` : datum(den);
+}
+
+/* ===== Údaje jedného hráča ===== */
+function stav(p) {                    // prehľad, ktorý si program uložil pri poslednom tréningu
+  const q = p.prehlad || {}, dnes = pred(0);
+  let rada = 0;
+  for (const k in q.rada || {}) if (k <= dnes) rada += q.rada[k];
+  const spolu = q.spolu || p.spolu || 0, zvl = q.zvladnute ?? p.zvladnute ?? 0;
+  return { spolu, zvl, prebrate: q.prebrate ?? p.prebrate ?? 0, rada, pct: spolu ? Math.round(100 * zvl / spolu) : 0, skusky: p.skusky || 0,
+           den: q.trenoval ? localDay(new Date(q.trenoval)) : p.naposledy ? localDay(new Date(p.naposledy)) : '' };
+}
+function doplnHraca(h) {
+  h.st = {}; h.zvl = 0; h.rada = 0;
+  for (const k in h.postup) { const s = h.st[k] = stav(h.postup[k]); h.zvl += s.zvl; h.rada += s.rada; }
+  h.trenuje = Object.keys(h.postup).length > 0;
+  h.dni7 = 0; h.odp7 = 0;
+  for (let i = 0; i < 7; i++) { const n = h.dni[pred(i)] || 0; if (n) { h.dni7++; h.odp7 += n; } }
+}
+
+async function load() {
+  setStatus('Načítavam...');
+  ['tbl', 'empty', 'tiles', 'legenda'].forEach(x => { $(x).hidden = true; });
+  try {
+    const tf = $('fSkupina').value;
+    const r = await sbFetch('rpc/otvorenia_prehlad', { method: 'POST', body: JSON.stringify({ p_skupina: (tf && tf !== 'all') ? tf : null }) });
+    hraci = r.hraci || []; repy = r.repertoare || [];
+  } catch (e) {
+    console.error(e);
+    setStatus(/PGRST202|Could not find the function/.test(String(e.message)) ? 'V databáze chýba krok 32 — spusti 32-otvorenia-prehlad.sql.' : 'Prehľad sa nepodarilo načítať: ' + (e.message || e), 'error');
+    return;
+  }
+  hraci.forEach(doplnHraca);
+  viacSkupin = new Set(hraci.filter(h => !h.ja).map(h => h.skupina)).size > 1;
+  setStatus('');
+  render();
+}
+
+function render() {
+  const cudzi = hraci.filter(h => !h.ja);
+  $('tHraci').textContent = cudzi.length;
+  $('tTrenovali').textContent = cudzi.filter(h => h.trenuje).length;
+  $('tTyzden').textContent = cudzi.filter(h => h.dni7).length;
+  $('tRada').textContent = cudzi.filter(h => h.rada).length;
+  $('tiles').hidden = false;
+
+  const zoznam = hraci.filter(h => h.trenuje || $('fKto').value === 'vsetci'), z = $('fZoradit').value;
+  const podla = { aktivita: (a, b) => String(b.posledny_den || '').localeCompare(String(a.posledny_den || '')),
+                  tyzden: (a, b) => b.odp7 - a.odp7, zvladnute: (a, b) => b.zvl - a.zvl, rada: (a, b) => b.rada - a.rada }[z];
+  if (podla) zoznam.sort(podla);                       // inak poradie z databázy (priezvisko, meno)
+  $('tbl').hidden = $('legenda').hidden = !zoznam.length;
+  $('empty').hidden = !!zoznam.length;
+  if (!zoznam.length) {
+    $('empty').textContent = cudzi.length ? 'Zatiaľ tu nikto netrénoval otvorenia. Všetkých hráčov ukážeš voľbou hore.' : 'V tejto skupine nie sú žiadni hráči.';
+    return;
+  }
+  // stĺpce: len repertoáre, ktoré niekto zo zoznamu trénuje
+  const stlpce = repy.filter(r => zoznam.some(h => h.postup[r.kluc]));
+  $('thead').innerHTML = '<tr><th class="vlavo roh">Hráč</th><th>Naposledy</th><th>Za 7 dní</th><th>Na opakovanie</th>' +
+    stlpce.map(r => `<th class="rep prvy"><i class="farba ${r.farba === 'b' ? 'b' : ''}"></i>${escapeHtml(r.nazov)}</th>`).join('') + '</tr>';
+  const nic = '<span class="nic">–</span>';
+  $('tbody').innerHTML = zoznam.map(h => {
+    const skupina = h.ja ? '' : viacSkupin && h.skupina_meno ? `<span class="skupina">${escapeHtml(h.skupina_meno)}</span>` : '';
+    return `<tr class="${h.trenuje ? '' : 'nehral'}" data-user="${escapeHtml(h.user_id)}">` +
+      `<td class="meno vlavo">${escapeHtml(h.meno)}${h.ja ? '<span class="ty">ty</span>' : ''}${skupina}</td>` +
+      `<td>${h.posledny_den ? predDnami(h.posledny_den) : nic}</td>` +
+      `<td>${h.dni7 ? `<b>${h.dni7} ${tvar(h.dni7, 'deň', 'dni', 'dní')}</b><span class="slabo">${h.odp7} ${tvar(h.odp7, 'odpoveď', 'odpovede', 'odpovedí')}</span>` : nic}</td>` +
+      `<td>${h.rada ? `<span class="rada">${h.rada}</span>` : h.trenuje ? '0' : nic}</td>` +
+      stlpce.map(r => {
+        const s = h.st[r.kluc];
+        return s ? `<td class="prvy"><b>${s.pct} %</b><div class="pas"><i style="width:${s.pct}%"></i></div><span class="slabo">prebraté ${s.prebrate} z ${s.spolu}</span></td>` : `<td class="prvy">${nic}</td>`;
+      }).join('') + '</tr>';
+  }).join('');
+}
+
+/* ===== Detail hráča ===== */
+async function otvorDetail(userId) {
+  const h = hraci.find(x => x.user_id === userId);
+  if (!h) return;
+  detail = null; vybrany = userId;
+  $('vPrehlad').hidden = $('filter').hidden = true; $('vDetail').hidden = false;
+  $('dMeno').textContent = h.meno;
+  $('dPopis').textContent = h.skupina_meno ? 'skupina ' + h.skupina_meno : '';
+  $('dRepy').innerHTML = $('dObsah').innerHTML = $('dDni').innerHTML = $('dSpolu').textContent = '';
+  setStatus('Načítavam...'); window.scrollTo(0, 0);
+  try {
+    const d = await sbFetch('rpc/otvorenia_hrac_detail', { method: 'POST', body: JSON.stringify({ p_user: userId }) });
+    if (vybrany !== userId) return;
+    detail = d;
+  } catch (e) { console.error(e); if (vybrany === userId) setStatus('Detail hráča sa nepodarilo načítať: ' + (e.message || e), 'error'); return; }
+  setStatus('');
+  kresliDni(d30(detail.dni || {}));
+  if (!detail.postup.length) { $('dObsah').innerHTML = '<div class="empty">Hráč ešte otvorenia netrénoval.</div>'; return; }
+  $('dRepy').innerHTML = detail.postup.map((p, i) => `<button data-r="${i}"><i class="farba ${p.farba === 'b' ? 'b' : ''}"></i>${escapeHtml(p.nazov)}</button>`).join('');
+  ukazRep(0);
+}
+const d30 = dni => Array.from({ length: 30 }, (_, i) => { const k = pred(29 - i); return { k, n: Number((dni[k] || {}).a) || 0 }; });
+function kresliDni(z) {
+  $('dDni').innerHTML = z.map(x => `<i class="${x.n >= 40 ? 'a3' : x.n >= 10 ? 'a2' : x.n ? 'a1' : ''}" title="${datum(x.k)}: ${x.n} ${tvar(x.n, 'odpoveď', 'odpovede', 'odpovedí')}"></i>`).join('');
+  const dni = z.filter(x => x.n).length, odp = z.reduce((a, x) => a + x.n, 0);
+  $('dSpolu').textContent = `${dni} ${tvar(dni, 'deň', 'dni', 'dní')}, ${odp} ${tvar(odp, 'odpoveď', 'odpovede', 'odpovedí')}`;
+}
+function nacitajRep(kluc) {           // text repertoára sa číta raz, aj keď si tréner prezerá viac hráčov
+  if (!texty[kluc]) {
+    texty[kluc] = sbFetch('rpc/otvorenia_pgn', { method: 'POST', body: JSON.stringify({ p_kluc: kluc }) }).then(r => PGNParser.parse(r.pgn));
+    texty[kluc].catch(() => { delete texty[kluc]; });
+  }
+  return texty[kluc];
+}
+async function ukazRep(i) {
+  const d = detail, p = d.postup[i];
+  [...$('dRepy').children].forEach((b, k) => b.classList.toggle('on', k === i));
+  $('dObsah').innerHTML = '<p class="status">Načítavam kapitoly...</p>';
+  let data = null;
+  try { data = await nacitajRep(p.kluc); } catch (e) { console.error(e); }
+  if (detail !== d || !$('dRepy').children[i].classList.contains('on')) return;
+  if (!data) { $('dObsah').innerHTML = '<p class="status">Text tohto repertoára sa nedá načítať. Buď je skrytý, alebo vypadlo spojenie. Celkové čísla sú v tabuľke hráčov.</p>'; return; }
+  $('dObsah').innerHTML = obsahRep(p, data);
+}
+
+/* skúšky patria kapitole podľa obsahu, číslo sa po úprave PGN mohlo zmeniť (rovnako ako v tréningu) */
+function skuskyKapitol(exam, kapitoly) {
+  const out = {};
+  for (const i in exam || {}) {
+    const e = exam[i];
+    let c = kapitoly.find(x => String(x.index) === i && (!e.s || Repertoire.sketch(x) === e.s)) || kapitoly.find(x => e.s && Repertoire.sketch(x) === e.s);
+    if (!c && e.s) {
+      const m = kapitoly.map(x => ({ x, z: Repertoire.sketchMatch(e.s, Repertoire.sketch(x)) })).sort((a, b) => b.z - a.z)[0];
+      if (m && m.z >= Repertoire.SKETCH_MIN) c = m.x;
+    }
+    if (c && !(out[c.index] && out[c.index].p)) out[c.index] = e;
+  }
+  return out;
+}
+const SK = { K: 'K', Q: 'D', R: 'V', B: 'S', N: 'J' };
+const sanSk = s => String(s || '').replace(/^[KQRBN]/, x => SK[x]).replace(/=([QRBN])/, (_, x) => '=' + SK[x]).replace(/O-O-O/, '0-0-0').replace(/O-O/, '0-0');
+const nazovSk = s => String(s || '').replace(/(^|[\s.(\u201e\u2013])([KQRBN])(?=[a-h]?[1-8]?x?[a-h][1-8])/g, (_, a, x) => a + SK[x]).replace(/O-O-O/g, '0-0-0').replace(/O-O/g, '0-0');
+const jeZaklad = c => Object.keys(c.headers).some(k => k.toLowerCase() === 'zaklad' && !/^\s*(0|-|\?*)\s*$/.test(c.headers[k]));
+
+function obsahRep(p, data) {
+  const farba = p.meta.color === 'w' || p.meta.color === 'b' ? p.meta.color : p.farba, zazn = p.zaznamy || {}, teraz = Date.now();
+  const kapitoly = data.chapters.filter(c => !Repertoire.isMap(data, c));
+  const plan = Repertoire.build(data, { color: farba, selected: kapitoly.map(c => c.index), useMdl: data.hasMdl, mvFrom: null, mvTo: null });
+  const kluce = {}, prvy = {};                         // kapitola → jej pozície; pozícia → kde je v repertoári prvýkrát
+  plan.lines.forEach(L => { const set = kluce[L.chapter.index] || (kluce[L.chapter.index] = {});
+    L.questions.forEach(i => { const n = L.nodes[i], k = Repertoire.posKey(n.parent.fen); set[k] = 1; if (!prvy[k]) prvy[k] = { n, c: L.chapter }; }); });
+  const koniec = new Date(); koniec.setHours(23, 59, 59, 999);
+  const vsetky = Object.keys(prvy), S = Progress.summarize(vsetky, zazn, teraz);
+  const naRade = vsetky.filter(k => zazn[k] && zazn[k].d <= koniec.getTime()).length;
+  const ex = skuskyKapitol(p.meta.exam, kapitoly), nic = '<span class="nic">–</span>';
+  const zvlSkusok = kapitoly.filter(c => ex[c.index] && ex[c.index].p).length;
+
+  let h = `<div class="tiles" style="margin-top:12px">
+    <div class="tile"><div class="n">${S.seen} z ${S.total}</div><div class="l">Prebraté pozície</div></div>
+    <div class="tile ok"><div class="n">${S.pct} %</div><div class="l">Zvládnuté</div></div>
+    <div class="tile"><div class="n">${naRade}</div><div class="l">Na opakovanie</div></div>
+    <div class="tile"><div class="n">${zvlSkusok} z ${kapitoly.length}</div><div class="l">Zvládnuté skúšky</div></div></div>`;
+
+  h += '<h3>Kapitoly</h3><div class="table-wrapper"><table><thead><tr><th>Č.</th><th class="vlavo">Kapitola</th><th>Prebraté</th><th>Zvládnuté</th><th>Chyby</th><th>Skúška</th></tr></thead><tbody>' +
+    kapitoly.map(c => {
+      const ks = Object.keys(kluce[c.index] || {}), s = Progress.summarize(ks, zazn, teraz), e = ex[c.index];
+      let n = 0, zle = 0;
+      ks.forEach(k => { if (zazn[k]) { n += zazn[k].n; zle += zazn[k].e; } });
+      return `<tr class="${s.seen || e ? '' : 'nezacata'}"><td>${c.index}</td><td class="vlavo">${escapeHtml(nazovSk(c.name))}${jeZaklad(c) ? '<span class="zakl">základ</span>' : ''}</td>` +
+        `<td>${s.seen ? `${s.seen} z ${s.total}` : nic}</td><td class="${s.total && s.mastered === s.total ? 'hotovo dobre' : ''}">${s.seen ? s.pct + ' %' : nic}</td>` +
+        `<td class="${n >= 5 && zle * 3 >= n ? 'zle' : ''}">${n ? `${zle} z ${n}` : nic}</td>` +
+        `<td>${!e ? nic : e.p ? `<span class="dobre">✓ ${datum(e.p)}</span>` : `<span class="zle">${e.n || 1}× nezvládnutá</span>`}</td></tr>`;
+    }).join('') + '</tbody></table></div>';
+
+  const chyby = vsetky.filter(k => zazn[k] && zazn[k].e > 0).sort((a, b) => (zazn[a].l >= 3) - (zazn[b].l >= 3) || zazn[b].e - zazn[a].e || zazn[b].e / zazn[b].n - zazn[a].e / zazn[a].n).slice(0, CHYB_NAJVIAC);
+  h += '<h3>Pozície s najviac chybami</h3>' + (chyby.length ? '<div class="chyby">' + chyby.map(k => {
+    const { n, c } = prvy[k], r = zazn[k], spravne = Repertoire.accepted(plan.index[k], plan.chessable).map(m => sanSk(m.san)).join(' alebo ');
+    const last = n.parent.san ? `Po ${n.parent.color === 'w' ? n.parent.moveNumber + '.' : n.parent.moveNumber + '...'}${sanSk(n.parent.san)}` : 'Začiatok';
+    return `<div class="chybna">${sachovnica(n.parent.fen, farba)}<div class="t">${last} · správne <b>${n.color === 'w' ? n.moveNumber + '.' : n.moveNumber + '...'}${escapeHtml(spravne)}</b></div>` +
+      `<div><span class="zle">${r.e} ${tvar(r.e, 'chyba', 'chyby', 'chýb')}</span> z ${r.n} ${tvar(r.n, 'pokusu', 'pokusov', 'pokusov')} · ${r.l >= 3 ? '<span class="dobre">už to vie</span>' : 'úroveň ' + r.l + ' z 5'}</div>` +
+      `<div class="slabo" style="white-space:normal">kap. ${c.index}: ${escapeHtml(nazovSk(c.name))}</div></div>`;
+  }).join('') + '</div>' : '<p class="status">Zatiaľ bez chýb.</p>');
+
+  return h + '<div class="legenda"><b>Zvládnuté</b> – pozície na úrovni 3 a vyššej, pri ktorých hráč nezanedbal opakovanie. <b>Chyby</b> – koľko odpovedí v kapitole bolo nesprávnych alebo s nápovedou; červené sú kapitoly s tretinou chýb a viac. ' +
+    '<b>Pozície s najviac chybami</b> – prvé sú tie, ktoré hráč ešte nevie. <b>Skúška</b> – všetky ťahy kapitoly bez jedinej chyby. Tá istá pozícia môže byť vo viacerých kapitolách, preto sa súčty kapitol nemusia zhodovať s číslami hore. Ktorý nesprávny ťah hráč zahral, sa neukladá.</div>';
+}
+function sachovnica(fen, dole) {
+  const rady = fen.split(' ')[0].split('/').map(r => r.replace(/\d/g, x => ' '.repeat(+x)));
+  let h = '<div class="mini">';
+  for (let i = 0; i < 64; i++) {
+    const r = dole === 'w' ? i >> 3 : 7 - (i >> 3), s = dole === 'w' ? i & 7 : 7 - (i & 7), z = rady[r][s];
+    h += `<div class="${(r + s) % 2 ? 'd' : 'l'}">` + (z !== ' ' ? `<img src="img/Pieces/${z === z.toUpperCase() ? 'w' : 'b'}${z.toUpperCase()}.svg" alt="${z}">` : '') + '</div>';
+  }
+  return h + '</div>';
+}
+function ukazPrehlad() { detail = vybrany = null; $('vDetail').hidden = true; $('vPrehlad').hidden = $('filter').hidden = false; setStatus(''); }
+
+async function init() {
+  const ok = await refreshSession();
+  if (!ok) { location.href = 'login.html'; return; }
+  const rola = sessionStorage.getItem('user_role') || '';
+  if (!STAFF.includes(rola)) { alert('Prehľad otvorení je dostupný len pre trénerov a administrátorov.'); goHome(); return; }
+  if (!await TechPristup.vyzaduj('otvorenia', 'Tréning otvorenia')) return;      // kým sa pripravuje, len admin
+
+  const b = $('roleBanner');
+  b.textContent = rola === 'trener' ? `🧑‍🏫 Tréner ${USER_NICK} — moji hráči` : rola === 'hlavny_trener' ? `👑 Hlavný tréner ${USER_NICK} — všetci hráči` : '🔧 Admin — všetci hráči';
+  b.className = 'role-banner ' + rola; b.hidden = false;
+
+  const uroven = await TechPristup.uroven('otvorenia');
+  if (uroven !== 'vsetci') {
+    $('pozorPristup').textContent = uroven === 'personal'
+      ? '⚠️ Tréning otvorenia zatiaľ vidia len tréneri a vybraní testeri. Hráči ho v menu nemajú.'
+      : '⚠️ Tréning otvorenia zatiaľ vidí len admin. V tabuľke preto vidíš zatiaľ len seba.';
+    $('pozorPristup').hidden = false;
+  }
+  if (!await naplnVyberSkupin($('fSkupina'))) $('groupField').hidden = true;
+  $('fSkupina').addEventListener('change', load);
+  $('fZoradit').addEventListener('change', render);
+  $('fKto').addEventListener('change', render);
+  $('tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-user]'); if (tr) otvorDetail(tr.dataset.user); });
+  $('dSpat').addEventListener('click', ukazPrehlad);
+  $('dRepy').addEventListener('click', e => { const x = e.target.closest('[data-r]'); if (x) ukazRep(+x.dataset.r); });
+  await load();
+}
+init();
+</script>
+</body>
+</html>
