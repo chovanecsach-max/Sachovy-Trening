@@ -19,7 +19,7 @@ function OtvoreniaZoznam(admin) {
   document.body.className = 'web weblist';
   document.body.innerHTML =
     '<header class="top"><a class="btn" href="index.html">&larr; Menu</a><div class="brand">Tréning otvorenia</div></header>' +
-    '<main class="rl"><div class="rl-head"><h1>Repertoáre</h1>' +
+    '<main class="rl"><div class="rl-head"><h1>Repertoáre</h1><a class="btn" href="otvorenia.html?rebricek=1">\uD83C\uDFC6 Rebríček</a>' +
     (admin ? '<label class="btn primary">Nahrať PGN<input type="file" id="rlFile" accept=".pgn" multiple hidden></label>' : '') + '</div>' +
     '<div id="rlUp"></div><div id="rlMsg" class="rl-msg" hidden></div><div id="rlList"><p class="hint">Načítavam repertoáre\u2026</p></div></main>';
   if (admin) $('rlFile').addEventListener('change', function (e) { take([].slice.call(e.target.files)); e.target.value = ''; });
@@ -165,5 +165,56 @@ function OtvoreniaZoznam(admin) {
       });
     }, Promise.resolve()).then(function () { QUEUE = []; msg('Uložené: ' + pl(n, 'repertoár', 'repertoáre', 'repertoárov') + '.'); }, function (er) { msg('Uložených ' + n + ' z ' + todo.length + '. ' + why(er), true); })
       .then(function () { busy = false; renderUp(); return load(); });
+  }
+}
+
+/* ===== Rebríček: body zo všetkých otvorení za mesiac a celkovo (funkcia otvorenia_rebricek, skript 33) ===== */
+function OtvoreniaRebricek() {
+  'use strict';
+  var skupina = false, beh = 0, esc = escapeHtml, MED = ['\uD83E\uDD47', '\uD83E\uDD48', '\uD83E\uDD49'];
+  function $(id) { return document.getElementById(id); }
+  function pl(n, a, b, c) { return n + ' ' + (n === 1 ? a : n > 1 && n < 5 ? b : c); }
+  document.title = 'Rebríček otvorení – Šachový tréning';
+  document.body.className = 'web weblist';
+  document.body.innerHTML =
+    '<header class="top"><a class="btn" href="index.html">&larr; Menu</a><a class="btn" href="otvorenia.html?zoznam=1">Repertoáre</a><div class="brand">Rebríček otvorení</div></header>' +
+    '<main class="rl"><div class="rl-head"><h1>\uD83C\uDFC6 Rebríček</h1><div class="seg" id="rbSeg"><button data-v="0" class="on">Všetci</button><button data-v="1">Moja skupina</button></div></div>' +
+    '<div class="rb-grid" id="rbGrid"></div>' +
+    '<p class="rl-sub">Súčet bodov zo všetkých otvorení. Správny ťah na prvý pokus dá 3 body, na druhý 1 bod. Tá istá pozícia dá body raz za deň, bonus za sériu a šprint sa nerátajú.</p></main>';
+  $('rbSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    skupina = b.dataset.v === '1';
+    [].forEach.call($('rbSeg').children, function (x) { x.classList.toggle('on', x === b); });
+    load();
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });
+  load();
+
+  function row(por, meno, body, ja) {
+    return '<div class="rb-row' + (ja ? ' me' : '') + '"><span class="rb-por">' + (por ? MED[por - 1] || por + '.' : '–') + '</span><span class="rb-meno">' + esc(meno) + '</span><b>' + Number(body) + '</b></div>';
+  }
+  function card(nazov, d) {
+    var h = (d.top || []).map(function (r) { return row(r.poradie, r.meno, r.body, r.ja); }).join('') || '<p class="rl-sub">Zatiaľ nikto nemá body.</p>';
+    if (d.ja && !d.ja.v_top) h += '<div class="rb-sep">\u22EF</div>' + row(d.ja.poradie, d.ja.poradie ? 'Ty' : 'Ty (admin, mimo poradia)', d.ja.body, true);
+    else if (!d.ja) h += '<p class="rl-sub">Ty zatiaľ body nemáš.</p>';
+    return '<section class="panel"><h2>' + nazov + '<span class="count">' + (d.pocet ? pl(d.pocet, 'hráč', 'hráči', 'hráčov') : '') + '</span></h2>' + h + '</section>';
+  }
+  function load() {
+    var moj = ++beh;
+    if (!$('rbGrid').children.length) $('rbGrid').innerHTML = '<p class="hint">Načítavam\u2026</p>';
+    sbFetch('rpc/otvorenia_rebricek', { method: 'POST', body: JSON.stringify({ p_skupina: skupina }) }).then(function (r) {
+      if (moj !== beh) return;
+      var b = $('rbSeg').children[1];
+      b.disabled = !r.skupina; b.title = r.skupina ? '' : 'Nemáš pridelenú skupinu';
+      var m = new Date().toLocaleDateString('sk-SK', { month: 'long', year: 'numeric' });
+      $('rbGrid').innerHTML = card(m.charAt(0).toUpperCase() + m.slice(1), r.mesiac) + card('Celkovo', r.spolu);
+    }, function (e) {
+      if (moj !== beh) return;
+      console.error('Rebríček sa nenačítal:', e);
+      $('rbGrid').innerHTML = '<div class="panel"><p><b>Rebríček sa nenačítal.</b> ' + (/PGRST202|Could not find the function/.test(String(e.message)) ? 'V databáze chýba krok 33. Spusti skript 33-otvorenia-rebricek.sql.' : 'Skontroluj pripojenie na internet a skús to znova.') +
+        '</p><p><button class="btn primary" id="rbAgain">Skúsiť znova</button></p></div>';
+      $('rbAgain').onclick = load;
+    });
   }
 }

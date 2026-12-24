@@ -1,4 +1,4 @@
-// otvorenia.js – Tréning otvorenia, verzia 3.7 · 24. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 3.8 · 24. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
 (window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-24';
 
@@ -2681,7 +2681,7 @@ var Repertoire = (function () {
     return { conflicts: conflicts, gaps: gaps, empty: empty, chessable: chessable };
   }
 
-  return { sketch: chapterSketch, sketchMatch: sketchMatch, SKETCH_MIN: SKETCH_MIN, posKey: posKey, isMap: isMap, check: check, build: build, classify: classify, accepted: accepted, isChessable: isChessable };
+  return { hash: keyHash, sketch: chapterSketch, sketchMatch: sketchMatch, SKETCH_MIN: SKETCH_MIN, posKey: posKey, isMap: isMap, check: check, build: build, classify: classify, accepted: accepted, isChessable: isChessable };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Repertoire;
@@ -2913,7 +2913,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 3.7 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 3.8 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -4882,6 +4882,7 @@ function OtvoreniaStart() {
         if (kind === 'ok2') pts = 1;
       }
       st.points += pts + bonus;
+      if (T.mode !== 'sprint') st.rank = (st.rank || 0) + rbAdd(pKey(exp.parent.fen), pts);
       if (T.mode !== 'sprint') ptsAdd(pts + bonus);          // body sa ukladajú hneď po odpovedi (karta Pokrok)
       var msAns = clockMs();
       var px = T.blind ? null : pgApply(pKey(exp.parent.fen), kind, msAns, T.wrong.map(function (x) { return x.san; }));   // naslepo úrovne pozícií nemení
@@ -5607,15 +5608,33 @@ function OtvoreniaStart() {
     Object.keys(p.d).forEach(function (k) { total += p.d[k] || 0; });
     return { today: today, week: week, total: total };
   }
+  /* Body do rebríčka (len web): tá istá pozícia ich dá raz za deň, bez bonusu za sériu.
+     meta.rb = { d: deň, k: { odtlačok pozície: body } } sú dnešné pozície, meta.body = súčty posledných dní; server si z nich berie súčet dňa. */
+  function rbAdd(key, n) {
+    if (!WEB || !n) return 0;
+    var m = pgFresh().meta, t = dayKey(), h = Repertoire.hash(key).toString(36);
+    if (!m.rb || m.rb.d !== t) m.rb = { d: t, k: {} };
+    if (m.rb.k[h]) return 0;
+    m.rb.k[h] = n;
+    if (!m.body) m.body = {};
+    m.body[t] = (m.body[t] || 0) + n;
+    Object.keys(m.body).sort().slice(0, -31).forEach(function (k) { delete m.body[k]; });
+    pgSave();
+    return n;
+  }
+  function rbToday() { return (pgLoad().meta.body || {})[dayKey()] || 0; }
+  function rbLink(text) { return '<a href="otvorenia.html?rebricek=1" data-go>' + text + '</a>'; }
   function ptsNote(mode, isBest) {
-    var s = ptsSummary();
-    return '<p class="tp-note">Body sa ukladajú: dnes spolu <b>' + s.today + '</b>, celkovo <b>' + s.total + '</b> – pozri kartu Pokrok v Prehliadke.' +
+    var s = ptsSummary(), rb = T.stats.rank || 0;
+    return (WEB ? '<p class="tp-note" id="rbNote">Do rebríčka: <b>+' + rb + '</b>' + (rb < T.stats.points - T.stats.bonus ? ' – pozície, ktoré ti dnes už body dali, sa druhýkrát nerátajú' : '') + '. ' + rbLink('Rebríček') + '</p>' : '') +
+      '<p class="tp-note">Body sa ukladajú: dnes spolu <b>' + s.today + '</b>, celkovo <b>' + s.total + '</b> – pozri kartu Pokrok v Prehliadke.' +
       (isBest ? ' <b>Tvoja najlepšia relácia v režime ' + PTS_MODES[mode] + '!</b>' : '') + '</p>';
   }
   function ptsHtml() {
     var p = ptsStore(), s = ptsSummary();
     var h = '<div class="sect">Body</div>';
     h += '<div class="tp-facts"><div><b>' + s.today + '</b>dnes</div><div><b>' + s.week + '</b>posledných 7 dní</div><div><b>' + s.total + '</b>celkovo</div></div>';
+    if (WEB) h += '<p class="hint">Do rebríčka dnes: <b>' + rbToday() + '</b>. Tá istá pozícia dá body do rebríčka raz za deň, bonus za sériu sa neráta. ' + rbLink('Rebríček') + '</p>';
     var days = [], max = 0;
     for (var i = 13; i >= 0; i--) {
       var dt = daysBack(i), v = p.d[dayStr(dt)] || 0;
@@ -5951,7 +5970,7 @@ function OtvoreniaStart() {
           var wasMeta = pgFresh().meta;
           PG.data = emptyStore(); PG.file = S.fileName;
           PG.data.meta.color = S.settings.color;           // farba súboru zostáva aj po vymazaní pokroku
-          if (WEB) { PG.data.meta.vymaz = Date.now(); if (wasMeta.vyber) PG.data.meta.vyber = wasMeta.vyber; }   // podľa času vymazania zahodí starý pokrok aj server a iné zariadenia
+          if (WEB) { PG.data.meta.vymaz = Date.now(); ['vyber', 'rb', 'body'].forEach(function (k) { if (wasMeta[k]) PG.data.meta[k] = wasMeta[k]; }); }   // podľa času vymazania zahodí starý pokrok aj server a iné zariadenia
           pgSave(); PG.checked = Date.now(); refreshProgressViews();
         }
         return;
@@ -7766,8 +7785,16 @@ function OtvoreniaStart() {
     if (old.length) m.examOld = old.slice(-100);
     if (!Object.keys(ex).length) delete m.exam;
   }
+  /* body do rebríčka: dnešné pozície sa spoja, pri každej platí vyšší počet; vymazanie pokroku ich nemení */
+  function syRank(m, sm) {
+    var a = m.rb, b = sm.rb, rb = !a ? b : !b ? a : a.d === b.d ? { d: a.d, k: {} } : a.d > b.d ? a : b, body = {}, sum = 0;
+    if (a && b && a.d === b.d) { syMaxInto(rb.k, a.k); syMaxInto(rb.k, b.k); }
+    syMaxInto(body, m.body); syMaxInto(body, sm.body);
+    if (rb) { Object.keys(rb.k).forEach(function (k) { sum += rb.k[k]; }); if (sum > (body[rb.d] || 0)) body[rb.d] = sum; }
+    return { rb: rb, body: Object.keys(body).length ? body : null };
+  }
   function syMerge(recsIn, metaIn, days, badges) {
-    var sm = JSON.parse(JSON.stringify(metaIn || {})), d = pgFresh(), m = d.meta;
+    var sm = JSON.parse(JSON.stringify(metaIn || {})), d = pgFresh(), m = d.meta, rank = syRank(m, sm);
     var wl = m.vymaz || 0, ws = sm.vymaz || 0, wipe = Math.max(wl, ws);
     if (ws > wl) {                                             // pokrok bol vymazaný na inom zariadení
       var v0 = m.vyber; m = d.meta = sm;
@@ -7782,6 +7809,8 @@ function OtvoreniaStart() {
     }
     if (sm.vyber && (!m.vyber || sm.vyber.t > m.vyber.t)) { m.vyber = sm.vyber; if (m.vyber.color) m.color = m.vyber.color; }
     Object.keys(sm).forEach(function (k) { if (m[k] === undefined && ws >= wl) m[k] = sm[k]; });
+    if (rank.rb) m.rb = rank.rb;
+    if (rank.body) m.body = rank.body;
     if (wipe) Object.keys(d.recs).forEach(function (k) { if (d.recs[k].s <= wipe) delete d.recs[k]; });
     Object.keys(recsIn || {}).forEach(function (k) {
       var r = recsIn[k], cur = d.recs[k];
@@ -8043,6 +8072,7 @@ function OtvoreniaStart() {
 
     if (x.base && !x.baseDone) h += '<div class="td-base"><div><b>Základ repertoára</b> <span class="hint">naučené ' + x.base.seen + ' z ' + x.base.n + ' · skúšky ' + x.base.exam + ' z ' + x.base.n + '</span></div>' +
       '<div class="pbar"><div class="good" style="width:' + Math.round(100 * x.base.exam / x.base.n) + '%"></div></div><p class="hint">Keď zvládneš skúšku zo všetkých základných kapitol, program ti ponúkne zvyšné.</p></div>';
+    if (WEB) h += '<p class="td-other">\uD83C\uDFC6 ' + rbLink('Rebríček') + ' · dnes máš ' + rbToday() + ' ' + plural(rbToday(), 'bod', 'body', 'bodov') + '</p>';
     h += '<div id="tdOther">' + otherHtml() + '</div>';
     el.innerHTML = h;
     otherLoad();
@@ -8124,6 +8154,7 @@ function OtvoreniaStart() {
     $('commentBox').innerHTML = '';
     webInfo.innerHTML = 'Načítavam repertoár\u2026';
     $('webBack').addEventListener('click', syGo);
+    document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[data-go]'); if (a) syGo.call(a, e); });      // odkazy, ktoré majú ukázať aj poslednú odpoveď
     Promise.all([WEB.pgn, syStart()]).then(function (all) {
       var known = !!stored && stored.fileName === WEB.rep.kluc;    // už ho mal otvorený: platí jeho výber kapitol a nastavenie
       var pick = syWith(function () { return pgLoad().meta.vyber; });
