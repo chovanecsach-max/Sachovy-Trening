@@ -595,10 +595,10 @@ body.busy, body.busy * { cursor: progress !important; }
 /* ---------- stránka na sachovytrening.eu ---------- */
 .linkbtn { border: 0; background: none; padding: 2px 0; color: var(--quiet); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 #webMenu, #webBack { flex: none; text-decoration: none; font-weight: 600; }
-body.web .file label.btn, body.web #libBtn, body.web .dropzone { display: none !important; }
-body.web #fileInfo { cursor: default; }
-body.web #fileInfo:hover b { text-decoration: none; }
-body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
+body.web:not(.own) .file label.btn, body.web:not(.own) #libBtn, body.web:not(.own) .dropzone { display: none !important; }
+body.web:not(.own) #fileInfo { cursor: default; }
+body.web:not(.own) #fileInfo:hover b { text-decoration: none; }
+body.web:not(.webadmin):not(.own) #viewTabs [data-tab="check"] { display: none; }
 #verLbl { cursor: pointer; }
 #verLbl:hover { text-decoration: underline; }
 .sync-note { flex: none; border: 1px solid #f59e0b; background: #fffbeb; color: #92400e; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
@@ -609,7 +609,7 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 .rl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .rl-head h1 { font-size: 22px; margin: 0; }
 .rl .panel { margin: 0 0 12px; padding: 14px 16px; }
-.rl-row { display: grid; grid-template-columns: 1fr auto; gap: 10px 18px; align-items: center; }
+.rl-row, .rl-own { display: grid; grid-template-columns: 1fr auto; gap: 10px 18px; align-items: center; }
 .rl .panel h2 { font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--ink); margin: 0 0 4px; }
 .rl-sub { margin: 4px 0; color: var(--quiet); font-size: 13px; }
 .rl-dot { display: inline-block; width: 11px; height: 11px; border: 1px solid #6f675d; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: #fff; }
@@ -629,7 +629,7 @@ body.web:not(.webadmin) #viewTabs [data-tab="check"] { display: none; }
 .rl-warn { color: #8a4a10; background: var(--warn-soft); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
 .rl-btns { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--panel); padding: 10px 0; margin-top: -10px; } .rl .rl-btns h2 { flex: 1; margin: 0; }
 .rl-msg { padding: 9px 14px; border-radius: 8px; background: var(--accent-soft); margin-bottom: 12px; } .rl-msg.bad { background: #fbe9e7; color: #8f2116; }
-@media (max-width: 640px) { .rl-row { grid-template-columns: 1fr; } .rl-act { justify-content: flex-start; } .rl-file { margin-left: 0; flex-basis: 100%; } .rl .btn { min-height: 36px; } }
+@media (max-width: 640px) { .rl-row, .rl-own { grid-template-columns: 1fr; } .rl-act { justify-content: flex-start; } .rl-file { margin-left: 0; flex-basis: 100%; } .rl .btn { min-height: 36px; } }
 html:has(body.weblist) { height: auto; overflow: auto; }
 body.weblist { display: block; height: auto; min-height: 100vh; overflow: visible; }
 
@@ -653,6 +653,12 @@ body.weblist { display: block; height: auto; min-height: 100vh; overflow: visibl
 .rb-sep { text-align: center; color: var(--quiet); }
 .tp-note a, .hint a { color: var(--accent); font-weight: 600; }
 
+.own-note { background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; margin: 0 0 10px; }
+.rl-own { background: var(--accent-soft); border-color: transparent; }
+@media (max-width: 1650px) { body.own .brand .bname { display: none; } body.own .brand small { margin-left: 0; } }
+@media (min-width: 1151px) and (max-width: 1450px) { body.own .top { gap: 8px; } body.own .mode button { padding-left: 6px; padding-right: 6px; } }
+@media (min-width: 1151px) and (max-width: 1260px) { body.own .brand { display: none; } body.own .mode button { font-size: 12.5px; padding-left: 5px; padding-right: 5px; } body.own .top .btn { padding-left: 9px; padding-right: 9px; } }
+
 /* Figúrky: Colin M.L. Burnett (cburnett), licencia GPLv2+/BSD/GFDL, prevzaté z lichess chessground */
 .pc.wP{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
 .pc.wB{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==')}
@@ -674,7 +680,7 @@ body.weblist { display: block; height: auto; min-height: 100vh; overflow: visibl
   <button type="button" class="btn" id="menuBtn" title="Nastavenie a zoznam kapitol">&#9776; Kapitoly</button>
   <a class="btn" id="webMenu" href="index.html" title="Späť do hlavného menu" hidden>&larr; Menu</a>
   <a class="btn" id="webBack" href="otvorenia.html?zoznam=1" title="Zoznam repertoárov" hidden>Repertoáre</a>
-  <div class="brand"><span class="bname">Tréning otvorenia</span> <small id="verLbl" title="Tréning otvorenia – verzia 3.9 · 24. 12. 2026 – kliknutím otvoríš informácie o programe a licenciách">v3.9</small></div>
+  <div class="brand"><span class="bname">Tréning otvorenia</span> <small id="verLbl" title="Tréning otvorenia – verzia 4.0 · 25. 12. 2026 – kliknutím otvoríš informácie o programe a licenciách">v4.0</small></div>
   <div class="seg mode" id="modeSeg"><button data-m="view" class="on">Prehliadka</button><button data-m="learn">Učenie</button><button data-m="review">Opakovanie <span class="mbadge" id="reviewBadge" hidden></span><span class="mbadge new" id="newBadge" hidden></span></button><button data-m="line">Celý variant</button><button data-m="exam">Skúška</button><button data-m="random">Náhodná pozícia</button><button data-m="sprint">Šprint</button><button data-m="spar">Sparing</button></div>
   <div class="file">
     <span class="streak" id="streakChip"></span>
@@ -813,7 +819,7 @@ body.weblist { display: block; height: auto; min-height: 100vh; overflow: visibl
 <div class="dialog-back" id="aboutDialog">
   <div class="dialog">
     <div class="dlg-head"><h3>O programe</h3><button class="btn small" id="aboutClose">Zavrieť</button></div>
-    <p>Tréning otvorenia, verzia 3.9 · 24. 12. 2026. sachovytrening.eu</p>
+    <p>Tréning otvorenia, verzia 4.0 · 25. 12. 2026. sachovytrening.eu</p>
     <p>Program používa tieto diela iných autorov:</p>
     <ul>
       <li><b>Stockfish 19</b> (šachový motor) – The Stockfish developers, licencia <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPLv3</a>, zdrojový kód: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">github.com/official-stockfish/Stockfish</a></li>
@@ -834,12 +840,30 @@ body.weblist { display: block; height: auto; min-height: 100vh; overflow: visibl
 <div class="toasts" id="toasts"></div>
 <div class="dropzone" id="dropzone">Pusti PGN súbor sem</div>
 
+<script>
+// Vlastné otvorenia: automatické hlásenie chýb (js/auth.js) posiela aj text chyby
+// a v ňom by mohol byť kúsok ťahov hráča. Preto sa tu zachytí skôr a ďalej ide len
+// druh chyby a miesto v programe. Musí zostať PRED auth.js.
+if (/[?&]vlastne=/.test(location.search)) {
+  let hlasene = 0;
+  const cisto = (ev, chyba) => {
+    if (ev.cisto || /^Vlastné otvorenia:/.test(String(chyba && chyba.message))) return;
+    ev.stopImmediatePropagation();
+    if (hlasene++ >= 5) return;
+    const miesto = (/(\w+\.(?:js|html))[^\s)]*?:(\d+):(\d+)/.exec(String(chyba && chyba.stack || '')) || []).slice(1).join(':');
+    const nova = new Error('Vlastné otvorenia: ' + (/^[A-Za-z]{1,30}$/.test(chyba && chyba.name) ? chyba.name : 'chyba') + (miesto ? ' v ' + miesto : ''));
+    setTimeout(() => { throw nova; });
+  };
+  window.addEventListener('error', ev => cisto(ev, ev.error || { message: '' }));
+  window.addEventListener('unhandledrejection', ev => cisto(ev, ev.reason));
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
 <script src="js/technika-pristup.js"></script>
-<script src="js/otvorenia/otvorenia.js?v=3.9"></script>
-<script src="js/otvorenia/repertoare.js?v=3.9"></script>
+<script src="js/otvorenia/otvorenia.js?v=4.0"></script>
+<script src="js/otvorenia/repertoare.js?v=4.0"></script>
 <script>
 // ============================================================================
 //  otvorenia.html — Tréning otvorenia
@@ -854,7 +878,7 @@ body.weblist { display: block; height: auto; min-height: 100vh; overflow: visibl
 //  prípad výpadku internetu. ELO sa nemení.
 // ============================================================================
 // ZNAČKA VERZIE — pri každej úprave tejto stránky prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['otvorenia.html'] = '2026-12-24';
+(window.VERZIE = window.VERZIE || {})['otvorenia.html'] = '2026-12-25';
 
 function otvOznam(nadpis, text) {
   document.body.className = '';
@@ -873,11 +897,14 @@ function otvOznam(nadpis, text) {
 // Z hlavného menu sa otvorí rovno naposledy trénovaný repertoár, na každom zariadení
 // ten istý (podľa posledného zápisu pokroku v databáze). Keď databáza neodpovie, platí
 // posledný z tohto prehliadača. Zoznam sa otvára s parametrom ?zoznam=1.
+const VLASTNE = '?vlastne';
 async function poslednyTrening(miestny) {
   try {
     const z = await sbFetch('rpc/otvorenia_zoznam', { method: 'POST', body: '{}' });
     const t = (z || []).filter(r => r.nahraty && r.naposledy)
       .sort((a, b) => new Date(b.naposledy) - new Date(a.naposledy));
+    const vl = Number(localStorage.getItem(miestny.replace('.posledny', '.posledneVl'))) || 0;      // naposledy trénoval vlastné otvorenie v tomto prehliadači?
+    if (vl && (!t.length || vl > new Date(t[0].naposledy).getTime())) return VLASTNE;
     return t.length ? t[0].kluc : '';
   } catch (e) {
     try { return localStorage.getItem(miestny) || ''; } catch (e2) { return ''; }
@@ -901,8 +928,15 @@ async function poslednyTrening(miestny) {
   const par = new URLSearchParams(location.search), kluc = par.get('r');
   const poslednyKluc = 'otvorenia.' + getCurrentUser().id + '.posledny';
   if (par.get('rebricek')) { OtvoreniaRebricek(); ukaz(); return; }
+  if (par.get('vlastne')) {                     // vlastné otvorenia hráča: všetko zostáva v prehliadači (own.js)
+    window.OTV = { user: getCurrentUser().id, admin: isAdmin(), own: true, motor: 'js/otvorenia/stockfish-19-lite-single.js' };
+    document.title = 'Vlastné otvorenia – Šachový tréning';
+    document.body.classList.add('own');
+    ukaz(); OtvoreniaStart(); return;
+  }
   if (!kluc) {
     const posledny = par.get('zoznam') ? '' : await poslednyTrening(poslednyKluc);
+    if (posledny === VLASTNE) { location.replace('otvorenia.html?vlastne=1'); return; }
     if (posledny) { location.replace('otvorenia.html?r=' + encodeURIComponent(posledny)); return; }
     OtvoreniaZoznam(isAdmin()); ukaz(); return;
   }

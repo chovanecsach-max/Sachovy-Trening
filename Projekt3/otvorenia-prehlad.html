@@ -165,7 +165,7 @@ tr.nezacata td { color: #94a3b8; }
       <b>Percento</b> – koľko pozícií repertoára má hráč zvládnutých: odpovedal na ne správne aspoň trikrát s odstupom dní a opakovanie nezanedbal.
       <b>Prebraté</b> – koľko pozícií už v tréningu stretol. <b>Na opakovanie</b> – pozície, ktoré sú dnes na rade.
       <b>Za 7 dní</b> – v koľkých dňoch hráč trénoval a koľko odpovedí dal.
-      <b>Body</b> – body do rebríčka zo všetkých otvorení; tá istá pozícia ich dá raz za deň. Kliknutím na hráča otvoríš jeho kapitoly a chyby.
+      <b>Body</b> – body do rebríčka zo všetkých otvorení; tá istá pozícia ich dá raz za deň. <b>Vlastné otvorenia</b> – hráč trénuje zo svojho súboru; ktoré otvorenie to je, sa neukladá a nevidí to nikto, poznáme len body (hore za tento mesiac) a deň tréningu. Kliknutím na hráča otvoríš jeho kapitoly a chyby.
     </div>
   </section>
 
@@ -186,10 +186,10 @@ tr.nezacata td { color: #94a3b8; }
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
 <script src="js/technika-pristup.js"></script>
-<script src="js/otvorenia/otvorenia.js?v=3.9"></script>
+<script src="js/otvorenia/otvorenia.js?v=4.0"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['otvorenia-prehlad.html'] = '2026-12-24';
+(window.VERZIE = window.VERZIE || {})['otvorenia-prehlad.html'] = '2026-12-25';
 
 // Údaje pripravujú funkcie otvorenia_prehlad a otvorenia_hrac_detail (skript
 // 32-otvorenia-prehlad.sql). Tréner vidí len hráčov zo skupín, ku ktorým má
@@ -230,7 +230,12 @@ function doplnHraca(h) {
   h.st = {}; h.zvl = 0; h.rada = 0;
   for (const k in h.postup) { const s = h.st[k] = stav(h.postup[k]); h.zvl += s.zvl; h.rada += s.rada; }
   h.bm = cislo((h.body || {}).mesiac); h.bs = cislo((h.body || {}).spolu);
-  h.trenuje = Object.keys(h.postup).length > 0;
+  const vl = h.vl = h.vlastne ? { bm: cislo(h.vlastne.mesiac), bs: cislo(h.vlastne.spolu), den: datum(h.vlastne.posledny) ? h.vlastne.posledny : '', dni: h.vlastne.dni || {} } : null;
+  if (vl) {                             // z vlastných otvorení pozná server len dni, počet odpovedí a body
+    for (const k in vl.dni) h.dni[k] = cislo(h.dni[k]) + cislo(vl.dni[k]);
+    if (vl.den > String(h.posledny_den || '')) h.posledny_den = vl.den;
+  }
+  h.trenuje = Object.keys(h.postup).length > 0 || !!vl;
   h.dni7 = 0; h.odp7 = 0;
   for (let i = 0; i < 7; i++) { const n = cislo(h.dni[pred(i)]); if (n) { h.dni7++; h.odp7 += n; } }
 }
@@ -272,9 +277,9 @@ function render() {
     return;
   }
   // stĺpce: len repertoáre, ktoré niekto zo zoznamu trénuje
-  const stlpce = repy.filter(r => zoznam.some(h => h.postup[r.kluc]));
+  const stlpce = repy.filter(r => zoznam.some(h => h.postup[r.kluc])), maVl = zoznam.some(h => h.vl);
   $('thead').innerHTML = '<tr><th class="vlavo roh">Hráč</th><th>Naposledy</th><th>Za 7 dní</th><th>Body za mesiac</th><th>Na opakovanie</th>' +
-    stlpce.map(r => `<th class="rep prvy"><i class="farba ${r.farba === 'b' ? 'b' : ''}"></i>${escapeHtml(r.nazov)}</th>`).join('') + '</tr>';
+    stlpce.map(r => `<th class="rep prvy"><i class="farba ${r.farba === 'b' ? 'b' : ''}"></i>${escapeHtml(r.nazov)}</th>`).join('') + (maVl ? '<th class="rep prvy">Vlastné otvorenia</th>' : '') + '</tr>';
   const nic = '<span class="nic">–</span>';
   $('tbody').innerHTML = zoznam.map(h => {
     const skupina = h.ja ? '' : viacSkupin && h.skupina_meno ? `<span class="skupina">${escapeHtml(h.skupina_meno)}</span>` : '';
@@ -287,7 +292,7 @@ function render() {
       stlpce.map(r => {
         const s = h.st[r.kluc];
         return s ? `<td class="prvy"><b>${s.pct} %</b><div class="pas"><i style="width:${s.pct}%"></i></div><span class="slabo">prebraté ${s.prebrate} z ${s.spolu}</span></td>` : `<td class="prvy">${nic}</td>`;
-      }).join('') + '</tr>';
+      }).join('') + (!maVl ? '' : `<td class="prvy">${h.vl ? `<b>${h.vl.bm} ${tvar(h.vl.bm, 'bod', 'body', 'bodov')}</b><span class="slabo">celkovo ${h.vl.bs} · ${predDnami(h.vl.den)}</span>` : nic}</td>`) + '</tr>';
   }).join('');
 }
 
@@ -307,16 +312,16 @@ async function otvorDetail(userId) {
     detail = d;
   } catch (e) { console.error(e); if (vybrany === userId) setStatus('Detail hráča sa nepodarilo načítať: ' + (e.message || e), 'error'); return; }
   setStatus('');
-  kresliDni(d30(detail.dni || {}));
-  if (!detail.postup.length) { $('dObsah').innerHTML = '<div class="empty">Hráč ešte otvorenia netrénoval.</div>'; return; }
+  kresliDni(d30(detail.dni || {}, detail.vlastne || {}));
+  if (!detail.postup.length) { $('dObsah').innerHTML = `<div class="empty">${Object.keys(detail.vlastne || {}).length ? 'Hráč trénuje len vlastné otvorenia. Podrobnosti o nich sa neukladajú.' : 'Hráč ešte otvorenia netrénoval.'}</div>`; return; }
   $('dRepy').innerHTML = detail.postup.map((p, i) => `<button data-r="${i}"><i class="farba ${p.farba === 'b' ? 'b' : ''}"></i>${escapeHtml(p.nazov)}</button>`).join('');
   ukazRep(0);
 }
-const d30 = dni => Array.from({ length: 30 }, (_, i) => { const k = pred(29 - i); return { k, n: Number((dni[k] || {}).a) || 0 }; });
+const d30 = (dni, vl) => Array.from({ length: 30 }, (_, i) => { const k = pred(29 - i), v = cislo(vl[k]); return { k, v, n: cislo((dni[k] || {}).a) + v }; });
 function kresliDni(z) {
   $('dDni').innerHTML = z.map(x => `<i class="${x.n >= 40 ? 'a3' : x.n >= 10 ? 'a2' : x.n ? 'a1' : ''}" title="${datum(x.k)}: ${x.n} ${tvar(x.n, 'odpoveď', 'odpovede', 'odpovedí')}"></i>`).join('');
-  const dni = z.filter(x => x.n).length, odp = z.reduce((a, x) => a + x.n, 0);
-  $('dSpolu').textContent = `${dni} ${tvar(dni, 'deň', 'dni', 'dní')}, ${odp} ${tvar(odp, 'odpoveď', 'odpovede', 'odpovedí')}`;
+  const dni = z.filter(x => x.n).length, odp = z.reduce((a, x) => a + x.n, 0), vl = z.reduce((a, x) => a + x.v, 0);
+  $('dSpolu').textContent = `${dni} ${tvar(dni, 'deň', 'dni', 'dní')}, ${odp} ${tvar(odp, 'odpoveď', 'odpovede', 'odpovedí')}` + (vl ? `, z toho vlastné otvorenia: ${vl}` : '');
 }
 function nacitajRep(kluc) {           // text repertoára sa číta raz, aj keď si tréner prezerá viac hráčov
   if (!texty[kluc]) {
