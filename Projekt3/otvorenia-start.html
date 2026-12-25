@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rýchly štart: Tréning otvorenia — Šachový tréning</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1117">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="icon" type="image/svg+xml" href="logo2_favicon.svg">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #e8eaf0;
+  min-height: 100vh;
+  color: #111827;
+}
+
+/* ── Hlavička ── */
+.header {
+  background: #0f1117;
+  padding: 16px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-text { font-size: 22px; font-weight: 600; color: #d4a843; letter-spacing: .4px; }
+.back-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #e5e7eb; padding: 8px 16px; border-radius: 8px;
+  font-size: 14px; cursor: pointer; font-family: inherit;
+}
+.back-btn:hover { background: rgba(255,255,255,0.14); }
+
+.main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+
+h1 { font-size: 28px; margin-bottom: 6px; color: #0f1117; }
+.podnadpis { color: #64748b; margin-bottom: 20px; font-size: 15px; }
+
+/* ── Prepínač sekcií ── */
+.taby { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+.taby button {
+  border: 1px solid #cbd5e1; background: #fff; color: #334155;
+  padding: 11px 20px; border-radius: 10px; font-size: 15px;
+  cursor: pointer; font-family: inherit;
+}
+.taby button:hover { background: #f1f5f9; }
+.taby button.akt { background: #0f1117; color: #fff; border-color: #0f1117; font-weight: 600; }
+
+.sekcia { display: none; }
+.sekcia.akt { display: block; }
+
+/* ── Obsah ── */
+.karta {
+  background: #fff; border-radius: 14px; padding: 22px 26px;
+  margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.05);
+}
+.karta h2 {
+  font-size: 19px; color: #1e3a5f; margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;
+}
+.karta h3 { font-size: 15px; color: #334155; margin: 16px 0 7px; }
+.karta p { line-height: 1.6; margin-bottom: 10px; color: #334155; font-size: 14.5px; }
+.karta ul, .karta ol { margin: 0 0 12px 22px; }
+.karta li { line-height: 1.6; margin-bottom: 6px; color: #334155; font-size: 14.5px; }
+
+code {
+  background: #f1f5f9; padding: 1px 6px; border-radius: 5px;
+  font-family: Consolas, monospace; font-size: 13px; color: #1e3a5f;
+  white-space: nowrap;
+}
+
+.tip, .pozor, .info {
+  border-radius: 10px; padding: 12px 15px; margin: 12px 0; font-size: 14px; line-height: 1.55;
+}
+.tip   { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+.pozor { background: #fffbeb; border: 1px solid #fbbf24; color: #78350f; }
+.info  { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a5f; }
+
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+th {
+  background: #1e3a5f; color: #fff; text-align: left;
+  padding: 8px 11px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px;
+}
+td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; color: #334155; vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
+
+
+/* ── Doplnky pre príručky k otvoreniam ── */
+.hlava-tl { display: flex; gap: 8px; }
+.karta a, .podnadpis a { color: #1d4ed8; }
+.karta h3 { font-size: 16px; }
+.karta p, .karta li { font-size: 15px; }
+figure { margin: 14px 0 6px; }
+figure img { width: 100%; height: auto; display: block; border: 1px solid #e2e8f0; border-radius: 10px; }
+figure.uzky { max-width: 290px; }
+figure.stred { max-width: 560px; }
+figcaption { font-size: 13px; color: #64748b; margin-top: 6px; }
+.obsah { columns: 2; column-gap: 28px; list-style: none; margin: 0 !important; }
+.obsah a { text-decoration: none; }
+.obsah a:hover { text-decoration: underline; }
+.karta, h3[id] { scroll-margin-top: 14px; }
+.tabulka { overflow-x: auto; }
+.dalej { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.tlac { padding: 12px 22px; border-radius: 10px; background: #fff; border: 1px solid #cbd5e1; color: #334155; text-decoration: none; font-size: 15px; }
+.tlac.hlavne { background: #166534; border-color: #166534; color: #fff; font-weight: 600; }
+.hore { position: fixed; right: 18px; bottom: 18px; background: #0f1117; color: #fff; text-decoration: none; border-radius: 10px; padding: 9px 14px; font-size: 14px; opacity: .85; }
+
+@media (max-width: 640px) {
+  .header { padding: 12px 14px; gap: 10px; }
+  .logo-text { font-size: 17px; }
+  .back-btn { padding: 8px 11px; font-size: 13px; white-space: nowrap; }
+  .main { padding: 18px 12px 70px; }
+  .karta { padding: 18px 15px; }
+  h1 { font-size: 23px; }
+  .obsah { columns: 1; }
+  .taby button { padding: 9px 14px; font-size: 14px; }
+  th, td { padding: 7px 8px; }
+}
+@media print { .header, .taby, .hore, .dalej { display: none; } .karta { box-shadow: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+
+<div class="header" id="hore">
+  <div class="logo"><span class="logo-text">♘ Tréning otvorenia</span></div>
+  <div class="hlava-tl"><button class="back-btn" onclick="location.href='otvorenia.html'">Tréning</button><button class="back-btn" onclick="location.href='index.html'">← Menu</button></div>
+</div>
+
+<div class="main">
+<h1>Tréning otvorenia: rýchly štart</h1>
+<p class="podnadpis">Prečítaš za tri minúty. Podrobnosti sú v <a href="otvorenia-dokumentacia.html">dokumentácii</a>.</p>
+
+<div class="karta">
+  <h2>Prvý tréning</h2>
+  <ol>
+    <li>V menu otvor <b>Otvorenia → Tréning</b> a vyber si repertoár. Nabudúce sa otvorí rovno ten, ktorý si trénoval naposledy.</li>
+    <li>Na karte <b>Dnes</b> stlač <b>Učiť sa</b>. Program hrá za súpera a tvoj ťah ukáže fialovou šípkou. Zahraj ho na šachovnici.</li>
+    <li>Keď kapitolu prejdeš, vráť sa na kartu Dnes a stlač <b>Opakovať</b>. Tie isté ťahy teraz hráš bez šípok.</li>
+  </ol>
+  <figure><img src="otvorenia-obrazky/ucenie.webp" width="1366" height="700" loading="lazy" alt="Učenie: fialová šípka ukazuje ťah strelcom na f4"><figcaption>Učenie: zahraj ťah, ktorý ukazuje šípka.</figcaption></figure>
+</div>
+
+<div class="karta">
+  <h2>Každý deň</h2>
+  <p>Otvor tréning a pozri kartu <b>Dnes</b>. Program na nej ponúkne, čo máš práve robiť. Hlavná vec má zelené tlačidlo:</p>
+  <ol>
+    <li><b>Opakovať</b>: pozície, ktoré sú dnes na rade. Rob to každý deň ako prvé.</li>
+    <li><b>Skúška</b>: kapitola, ktorú už vieš. Musíš ju prejsť bez jedinej chyby.</li>
+    <li><b>Učiť sa</b>: ďalšia kapitola.</li>
+  </ol>
+  <p>Denný cieľ je 10 odpovedí alebo hotové opakovanie. Keď ho splníš, predĺži sa ti séria dní.</p>
+  <figure class="stred"><img src="otvorenia-obrazky/dnes.webp" width="528" height="465" loading="lazy" alt="Karta Dnes s hotovým opakovaním, skúškou a ďalšou kapitolou"><figcaption>Karta Dnes: opakovanie je hotové, na rade je skúška.</figcaption></figure>
+  <div class="tip">Začni kapitolami so štítkom <b>základ</b>. Sú to najdôležitejšie varianty a program ich vyberie sám. Zvyšné ponúkne, keď zvládneš skúšku zo všetkých základných.</div>
+</div>
+
+<div class="karta">
+  <h2>Ktorý režim na čo</h2>
+  <div class="tabulka"><table>
+    <tr><th>Režim</th><th>Na čo slúži</th></tr>
+    <tr><td><b>Prehliadka</b></td><td>prezeranie variantov s komentármi a analýzou</td></tr>
+    <tr><td><b>Učenie</b></td><td>nové ťahy podľa šípky</td></tr>
+    <tr><td><b>Opakovanie</b></td><td>denná dávka: čo je dnes na rade a pár nových ťahov</td></tr>
+    <tr><td><b>Celý variant</b></td><td>celé varianty bez šípok</td></tr>
+    <tr><td><b>Skúška</b></td><td>jedna kapitola bez chyby</td></tr>
+    <tr><td><b>Náhodná pozícia</b></td><td>otázky z rôznych miest repertoára</td></tr>
+    <tr><td><b>Šprint</b></td><td>čo najviac správnych ťahov za 60 alebo 120 sekúnd</td></tr>
+    <tr><td><b>Sparing</b></td><td>partia proti motoru od konca prípravy</td></tr>
+  </table></div>
+</div>
+
+<div class="karta">
+  <h2>Čo znamenajú čísla</h2>
+  <ul>
+    <li><b>Červené číslo</b> pri Opakovaní: koľko pozícií je dnes na rade. Svetlé <b>+10</b>: koľko nových ťahov dnes ešte dostaneš.</li>
+    <li><b>Kedy sa pozícia vráti:</b> po správnej odpovedi najprv o 1 deň, potom o 3, 7, 21 a 60 dní. Po chybe príde znova ešte v ten istý deň.</li>
+    <li><b>Hviezdičky kapitoly:</b> prvá za naučenie, druhá za skúšku bez chyby, tretia, keď kapitolu naozaj ovládaš.</li>
+    <li><b>Body:</b> správny ťah na prvý pokus 3, na druhý 1, s nápovedou 0. Do <a href="otvorenia.html?rebricek=1">rebríčka</a> sa tá istá pozícia ráta raz za deň.</li>
+  </ul>
+</div>
+
+<div class="karta">
+  <h2>Dobré vedieť</h2>
+  <ul>
+    <li><b>Pokrok sa ukladá sám.</b> Môžeš začať na počítači a pokračovať na mobile, stačí sa prihlásiť.</li>
+    <li><b>Zahral si iný dobrý ťah?</b> Motor ho posúdi. Ak je takmer rovnako dobrý, nepočíta sa ako pokus a skúsiš to znova.</li>
+    <li><b>Nerozumieš ťahu?</b> V Učení stlač <b>Analýza</b> a skúšaj vlastné ťahy. Klávesom Esc sa vrátiš do učenia.</li>
+    <li><b>Na mobile</b> otvoríš zoznam kapitol tlačidlom <b>☰ Kapitoly</b> vľavo hore.</li>
+    <li><b>Máš vlastný súbor PGN?</b> Na konci zoznamu repertoárov je karta <b>Vlastné otvorenia</b>. Program ho nikam neposiela, zostane len v tvojom prehliadači. Preto si tam <b>rob zálohu</b> (okno Knižnica).</li>
+  </ul>
+</div>
+
+<p class="dalej"><a class="tlac hlavne" href="otvorenia.html">Začať tréning</a> <a class="tlac" href="otvorenia-dokumentacia.html">Celá dokumentácia</a></p>
+</div>
+
+<script>
+// ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
+(window.VERZIE = window.VERZIE || {})['otvorenia-start.html'] = '2026-12-25a';
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e =>
+      console.warn('Service worker sa nezaregistroval:', e));
+  });
+}
+</script>
+</body>
+</html>

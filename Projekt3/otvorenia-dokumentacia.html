@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dokumentácia: Tréning otvorenia — Šachový tréning</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1117">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="icon" type="image/svg+xml" href="logo2_favicon.svg">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #e8eaf0;
+  min-height: 100vh;
+  color: #111827;
+}
+
+/* ── Hlavička ── */
+.header {
+  background: #0f1117;
+  padding: 16px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-text { font-size: 22px; font-weight: 600; color: #d4a843; letter-spacing: .4px; }
+.back-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #e5e7eb; padding: 8px 16px; border-radius: 8px;
+  font-size: 14px; cursor: pointer; font-family: inherit;
+}
+.back-btn:hover { background: rgba(255,255,255,0.14); }
+
+.main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+
+h1 { font-size: 28px; margin-bottom: 6px; color: #0f1117; }
+.podnadpis { color: #64748b; margin-bottom: 20px; font-size: 15px; }
+
+/* ── Prepínač sekcií ── */
+.taby { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+.taby button {
+  border: 1px solid #cbd5e1; background: #fff; color: #334155;
+  padding: 11px 20px; border-radius: 10px; font-size: 15px;
+  cursor: pointer; font-family: inherit;
+}
+.taby button:hover { background: #f1f5f9; }
+.taby button.akt { background: #0f1117; color: #fff; border-color: #0f1117; font-weight: 600; }
+
+.sekcia { display: none; }
+.sekcia.akt { display: block; }
+
+/* ── Obsah ── */
+.karta {
+  background: #fff; border-radius: 14px; padding: 22px 26px;
+  margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.05);
+}
+.karta h2 {
+  font-size: 19px; color: #1e3a5f; margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;
+}
+.karta h3 { font-size: 15px; color: #334155; margin: 16px 0 7px; }
+.karta p { line-height: 1.6; margin-bottom: 10px; color: #334155; font-size: 14.5px; }
+.karta ul, .karta ol { margin: 0 0 12px 22px; }
+.karta li { line-height: 1.6; margin-bottom: 6px; color: #334155; font-size: 14.5px; }
+
+code {
+  background: #f1f5f9; padding: 1px 6px; border-radius: 5px;
+  font-family: Consolas, monospace; font-size: 13px; color: #1e3a5f;
+  white-space: nowrap;
+}
+
+.tip, .pozor, .info {
+  border-radius: 10px; padding: 12px 15px; margin: 12px 0; font-size: 14px; line-height: 1.55;
+}
+.tip   { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+.pozor { background: #fffbeb; border: 1px solid #fbbf24; color: #78350f; }
+.info  { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a5f; }
+
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+th {
+  background: #1e3a5f; color: #fff; text-align: left;
+  padding: 8px 11px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px;
+}
+td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; color: #334155; vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+td.ikona { width: 34px; text-align: center; font-size: 18px; color: #1e3a5f; }
+
+
+/* ── Doplnky pre príručky k otvoreniam ── */
+.hlava-tl { display: flex; gap: 8px; }
+.karta a, .podnadpis a { color: #1d4ed8; }
+.karta h3 { font-size: 16px; }
+.karta p, .karta li { font-size: 15px; }
+figure { margin: 14px 0 6px; }
+figure img { width: 100%; height: auto; display: block; border: 1px solid #e2e8f0; border-radius: 10px; }
+figure.uzky { max-width: 290px; }
+figure.stred { max-width: 560px; }
+figcaption { font-size: 13px; color: #64748b; margin-top: 6px; }
+.obsah { columns: 2; column-gap: 28px; list-style: none; margin: 0 !important; }
+.obsah a { text-decoration: none; }
+.obsah a:hover { text-decoration: underline; }
+.karta, h3[id] { scroll-margin-top: 14px; }
+.tabulka { overflow-x: auto; }
+.dalej { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.tlac { padding: 12px 22px; border-radius: 10px; background: #fff; border: 1px solid #cbd5e1; color: #334155; text-decoration: none; font-size: 15px; }
+.tlac.hlavne { background: #166534; border-color: #166534; color: #fff; font-weight: 600; }
+.hore { position: fixed; right: 18px; bottom: 18px; background: #0f1117; color: #fff; text-decoration: none; border-radius: 10px; padding: 9px 14px; font-size: 14px; opacity: .85; }
+
+@media (max-width: 640px) {
+  .header { padding: 12px 14px; gap: 10px; }
+  .logo-text { font-size: 17px; }
+  .back-btn { padding: 8px 11px; font-size: 13px; white-space: nowrap; }
+  .main { padding: 18px 12px 70px; }
+  .karta { padding: 18px 15px; }
+  h1 { font-size: 23px; }
+  .obsah { columns: 1; }
+  .taby button { padding: 9px 14px; font-size: 14px; }
+  th, td { padding: 7px 8px; }
+}
+@media print { .header, .taby, .hore, .dalej { display: none; } .karta { box-shadow: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+
+<div class="header" id="hore">
+  <div class="logo"><span class="logo-text">♘ Tréning otvorenia</span></div>
+  <div class="hlava-tl"><button class="back-btn" onclick="location.href='otvorenia.html'">Tréning</button><button class="back-btn" onclick="location.href='index.html'">← Menu</button></div>
+</div>
+
+<div class="main">
+  <h1>Tréning otvorenia: dokumentácia</h1>
+  <p class="podnadpis">Všetky funkcie na jednom mieste. Ak začínaš, prečítaj si najprv <a href="otvorenia-start.html">Rýchly štart</a>. Aktualizované 25. 12. 2026.</p>
+
+  <div class="taby">
+    <button class="akt" data-s="hrac">Pre hráča</button>
+    <button data-s="trener">Pre trénera</button>
+  </div>
+
+<div class="sekcia akt" id="s-hrac">
+<div class="karta">
+  <h2>Obsah</h2>
+  <ul class="obsah">
+    <li><a href="#zaciatok">Ako to funguje</a></li>
+    <li><a href="#dnes">Karta Dnes</a></li>
+    <li><a href="#obrazovka">Obrazovka</a></li>
+    <li><a href="#prehliadka">Prehliadka</a></li>
+    <li><a href="#rezimy">Režimy tréningu</a></li>
+    <li><a href="#urovne">Kedy sa pozícia vráti</a></li>
+    <li><a href="#body">Body, séria, odznaky a hviezdičky</a></li>
+    <li><a href="#rebricek">Rebríček</a></li>
+    <li><a href="#pokrok">Pokrok a ukladanie</a></li>
+    <li><a href="#vlastne">Vlastné otvorenia</a></li>
+    <li><a href="#motor">Motor</a></li>
+    <li><a href="#klavesy">Klávesy</a></li>
+    <li><a href="#problemy">Keď niečo nefunguje</a></li>
+  </ul>
+</div>
+
+<div class="karta" id="zaciatok">
+  <h2>Ako to funguje</h2>
+  <p>Repertoár je súbor variantov, ktoré chceš hrať. Je rozdelený na kapitoly a program sa ťa pýta na ťahy tvojej farby. Za súpera hrá sám. Pamätá si, čo vieš a čo si pokazil, a podľa toho určí, kedy sa ťa na pozíciu opýta znova.</p>
+  <p>Ak si tu prvýkrát, prečítaj si najprv <a href="otvorenia-start.html">Rýchly štart</a>.</p>
+  <h3>Zoznam repertoárov</h3>
+  <p>V menu zvoľ <b>Otvorenia → Tréning</b>. Prvýkrát sa ukáže zoznam repertoárov, neskôr sa otvorí rovno ten, ktorý si trénoval naposledy. Do zoznamu sa vrátiš tlačidlom <b>Repertoáre</b> vľavo hore, do menu tlačidlom <b>Menu</b>.</p>
+  <ul>
+    <li>Pri každom repertoári vidíš farbu, počet kapitol, koľko pozícií máš prebratých a koľko percent zvládnutých.</li>
+    <li>Zelené tlačidlo <b>Opakovať (N)</b> znamená, že na teba dnes čaká N pozícií. Otvorí repertoár rovno v opakovaní.</li>
+    <li>Môžeš trénovať viac repertoárov naraz. Každý má vlastný pokrok.</li>
+  </ul>
+  <figure><img src="otvorenia-obrazky/zoznam.webp" width="906" height="610" loading="lazy" alt="Zoznam repertoárov s tlačidlami Pokračovať a Začať"><figcaption>Zoznam repertoárov. Na jeho konci je karta Vlastné otvorenia.</figcaption></figure>
+</div>
+
+<div class="karta" id="dnes">
+  <h2>Karta Dnes</h2>
+  <p>Po otvorení repertoára vidíš vpravo kartu <b>Dnes</b>. Ponúka len to, čo má práve zmysel, a to v tomto poradí:</p>
+  <div class="tabulka"><table>
+    <tr><th>Ponuka</th><th>Kedy sa ukáže</th></tr>
+    <tr><td><b>Zopakuj, čo je dnes na rade</b></td><td>niektoré pozície vo vybraných kapitolách treba zopakovať</td></tr>
+    <tr><td><b>Urob skúšku</b></td><td>kapitola je pripravená na skúšku</td></tr>
+    <tr><td><b>Nauč sa ďalšiu kapitolu</b></td><td>v repertoári sú ešte nové ťahy; rozrobenú kapitolu ponúkne dokončiť</td></tr>
+    <tr><td><b>Precvič slabé miesta</b></td><td>opakovanie je hotové a aspoň v piatich pozíciách si chyboval</td></tr>
+  </table></div>
+  <p>Hore je denný cieľ: 10 odpovedí alebo hotové opakovanie. Dole je odkaz na rebríček s dnešnými bodmi a odkaz na iné repertoáre, v ktorých máš čo opakovať.</p>
+  <h3>Základ repertoára</h3>
+  <p>Niektoré kapitoly majú zelený štítok <b>základ</b>. Sú to varianty, ktoré budeš potrebovať najčastejšie, preto nimi program začína. Keď zvládneš skúšku zo všetkých základných kapitol, karta Dnes ponúkne zvyšné: po jednej alebo všetky naraz.</p>
+  <figure class="stred"><img src="otvorenia-obrazky/dnes.webp" width="528" height="465" loading="lazy" alt="Karta Dnes"><figcaption>Karta Dnes po hotovom opakovaní.</figcaption></figure>
+</div>
+
+<div class="karta" id="obrazovka">
+  <h2>Obrazovka</h2>
+  <p>Hore je lišta s režimami, vľavo nastavenie a kapitoly, v strede šachovnica a vpravo karty Dnes, Notácia, Strom variantov a Pokrok. Počas tréningu je vpravo panel tréningu.</p>
+  <figure><img src="otvorenia-obrazky/obrazovka.webp" width="1366" height="768" loading="lazy" alt="Prehliadka kapitoly s notáciou a komentármi"><figcaption>Prehliadka: vľavo kapitoly, vpravo notácia s komentármi.</figcaption></figure>
+  <h3>Horná lišta</h3>
+  <ul>
+    <li><b>Červené číslo</b> pri Opakovaní: koľko pozícií je dnes na rade. Svetlé <b>+N</b>: koľko nových ťahov dnes Opakovanie ešte ponúkne.</li>
+    <li><b>Séria N dní</b>: koľko dní po sebe trénuješ. Zelená znamená, že dnešok je splnený.</li>
+    <li>Keď prepneš režim počas tréningu, program sa opýta, či ho má ukončiť. Odpovede a body zostanú uložené.</li>
+  </ul>
+  <h3>Nastavenie</h3>
+  <div class="tabulka"><table>
+    <tr><th>Voľba</th><th>Čo robí</th></tr>
+    <tr><td><b>Moja farba</b></td><td>za koho hráš; pri našich repertoároch je nastavená správne</td></tr>
+    <tr><td><b>Kapitoly od – do</b></td><td>vyberie rozsah kapitol</td></tr>
+    <tr><td><b>Ťahy od – po</b></td><td>skúša len ťahy v tomto rozsahu; hodí sa, keď prvé ťahy už dobre poznáš</td></tr>
+  </table></div>
+  <p>Ostatné voľby sú pod <b>Viac nastavení</b>:</p>
+  <div class="tabulka"><table>
+    <tr><th>Voľba</th><th>Čo robí</th></tr>
+    <tr><td><b>Čas na ťah</b></td><td>15, 30 alebo 60 sekúnd. Len správny ťah do tohto času zvýši úroveň pozície.</td></tr>
+    <tr><td><b>Čas ukazovať pásom</b></td><td>tenký pás pod šachovnicou, ktorý ubúda. Vidno ho len tam, kde čas rozhoduje. Keď prejdeš do inej karty, čas stojí.</td></tr>
+    <tr><td><b>Notácia</b></td><td>slovenské značky K D V S J alebo medzinárodné K Q R B N</td></tr>
+    <tr><td><b>Komentáre v notácii</b></td><td>zobrazí alebo skryje komentáre</td></tr>
+    <tr><td><b>Pri rozvetvení ponúknuť výber variantu</b></td><td>v Prehliadke sa na odbočke opýta, ktorým variantom chceš ísť</td></tr>
+    <tr><td><b>Ťahy mimo PGN posudzuje motor</b></td><td>ťah, ktorý v repertoári nie je, najprv posúdi motor (pozri <a href="#motor">Motor</a>)</td></tr>
+  </table></div>
+  <h3>Zoznam kapitol</h3>
+  <ul>
+    <li>Kliknutie na názov kapitolu otvorí. <b>Zaškrtnuté</b> kapitoly patria do tréningu.</li>
+    <li>Tlačidlá <b>Všetky</b>, <b>Základ</b> a <b>Žiadne</b> vyberú kapitoly naraz.</li>
+    <li>Tri hviezdičky ukazujú, ako kapitolu ovládaš (pozri <a href="#body">Body a hviezdičky</a>).</li>
+    <li><b>Odomykať postupne</b>: ďalšia kapitola sa odomkne až po skúške predošlej. Prezerať môžeš všetky.</li>
+    <li>Kapitola <b>Mapa repertoáru</b> je len prehľad, netrénuje sa.</li>
+  </ul>
+  <h3>Mobil a tablet</h3>
+  <p>Na užšom displeji otvorí nastavenie a kapitoly tlačidlo <b>☰ Kapitoly</b> vľavo hore. Lišta režimov sa posúva prstom do strany.</p>
+  <figure class="uzky"><img src="otvorenia-obrazky/mobil.webp" width="390" height="780" loading="lazy" alt="Tréning na mobile"><figcaption>Tréning na mobile.</figcaption></figure>
+</div>
+
+<div class="karta" id="prehliadka">
+  <h2>Prehliadka</h2>
+  <p>Prehliadka slúži na čítanie a skúšanie. Body tu nie sú a pokrok sa nemení.</p>
+  <ul>
+    <li><b>Notácia</b>: kliknutie na ťah ukáže pozíciu, komentár je aj pod šachovnicou. Hýbať sa môžeš aj šípkami ← →.</li>
+    <li><b>Strom variantov</b>: všetky vybrané kapitoly v jednom strome. Vidno v ňom, kde sa rozchádzajú. Číslo kapitoly ju otvorí na tom mieste.</li>
+    <li><b>Pokrok</b>: tvoje výsledky (pozri <a href="#pokrok">Pokrok</a>).</li>
+    <li><b>Analýza</b>: tri najlepšie ťahy podľa motora s pokračovaním. Kliknutie na ťah v pokračovaní ho zahrá na šachovnici.</li>
+    <li><b>Otočiť</b> obráti šachovnicu.</li>
+  </ul>
+  <h3>Vlastné skúšanie ťahov</h3>
+  <p>Potiahni figúrkou a zahraj ťah, ktorý v repertoári nie je. Vznikne skúšobný variant, analýza sa zapne sama a hráš za obe strany. Klávesom Esc alebo tlačidlom <b>Späť do repertoáru</b> sa vrátiš. Skúšobný variant sa neukladá.</p>
+</div>
+
+<div class="karta" id="rezimy">
+  <h2>Režimy tréningu</h2>
+  <div class="tabulka"><table>
+    <tr><th>Režim</th><th>Na čo slúži</th><th>Body</th><th>Mení úrovne</th></tr>
+    <tr><td><b>Učenie</b></td><td>nové ťahy podľa šípky</td><td>nie</td><td>nové ťahy na úroveň 0</td></tr>
+    <tr><td><b>Opakovanie</b></td><td>čo je dnes na rade a nové ťahy</td><td>áno</td><td>áno</td></tr>
+    <tr><td><b>Celý variant</b></td><td>varianty bez šípok až do konca</td><td>áno</td><td>áno</td></tr>
+    <tr><td><b>Skúška</b></td><td>jedna kapitola bez chyby</td><td>áno</td><td>áno</td></tr>
+    <tr><td><b>Náhodná pozícia</b></td><td>otázky z rôznych miest</td><td>áno</td><td>áno</td></tr>
+    <tr><td><b>Šprint</b></td><td>čo najviac ťahov za daný čas</td><td>nie, len rekord</td><td>áno</td></tr>
+    <tr><td><b>Sparing</b></td><td>partia proti motoru</td><td>nie</td><td>nie</td></tr>
+  </table></div>
+
+  <h3>Spoločné tlačidlá</h3>
+  <ul>
+    <li><b>Nápoveda</b>: prvé stlačenie označí figúrku, druhé ukáže celý ťah. Ťah je potom bez bodov.</li>
+    <li><b>Poznámka</b>: komentár k poslednému ťahu.</li>
+    <li><b>Ukáž cestu</b>: prehrá ťahy od začiatku po túto pozíciu.</li>
+    <li><b>Ďalej</b> (Enter) pokračuje, <b>Ukončiť</b> skončí tréning a ukáže výsledok.</li>
+  </ul>
+  <p>Po chybe sa vpravo ukáže poznámka k správnemu ťahu, ak v repertoári je; v Skúške sa poznámky neukazujú. Na konci tréningu vidíš zoznam chýb a tlačidlo <b>Precvičiť chyby</b>.</p>
+
+  <h3>Učenie</h3>
+  <ul>
+    <li>Zahraj ťah, ktorý ukazuje fialová šípka. Po ťahu s poznámkou program počká na <b>Ďalej</b>.</li>
+    <li>Varianty, ktoré si už prešiel, sa dajú preskočiť. Spoločný začiatok program len prehrá.</li>
+    <li>Tlačidlo <b>Analýza</b> učenie zastaví. Skúšaj ťahy za obe strany; Esc ťa vráti presne tam, kde si skončil.</li>
+    <li>Naučené ťahy ťa čakajú v Opakovaní ešte v ten istý deň.</li>
+  </ul>
+
+  <h3>Opakovanie</h3>
+  <ul>
+    <li>Najprv prídu pozície, ktoré sú dnes na rade, potom nové ťahy. Nový ťah sa najprv ukáže šípkou a o chvíľu sa naň program opýta.</li>
+    <li>Pred začiatkom si zvolíš počet <b>nových ťahov denne</b> (5, 10, 15 alebo 20) a <b>pozícií v relácii</b> (20, 50 alebo všetko).</li>
+    <li>Pokazená pozícia príde v tej istej relácii ešte raz.</li>
+    <li>Ak niečo zostane, vo výsledku je tlačidlo <b>Pokračovať v opakovaní</b>.</li>
+  </ul>
+
+  <h3>Celý variant</h3>
+  <ul>
+    <li>Hráš celé varianty bez šípok, po poradí alebo náhodne. Začiatok, ktorý je spoločný s predošlým variantom, program len prehrá.</li>
+    <li>Po chybe sa vrátiš o dva svoje ťahy. Zopakované ťahy sa do bodov nerátajú.</li>
+    <li>Dá sa hrať aj <a href="#naslepo">naslepo</a>.</li>
+  </ul>
+
+  <h3>Skúška</h3>
+  <p>Každá pozícia kapitoly príde raz. Skúška je zvládnutá, keď sú všetky ťahy správne na prvý pokus. Získaš druhú hviezdičku. Keď sa nepodarí, môžeš ju hneď skúsiť znova alebo si najprv precvičiť chyby.</p>
+
+  <h3>Náhodná pozícia</h3>
+  <ul>
+    <li><b>Slabé miesta</b>: častejšie prídu pozície, ktoré ti nejdú.</li>
+    <li><b>Rovnomerne</b>: každá pozícia má rovnakú šancu. Hodí sa ako test celého repertoára.</li>
+    <li><b>Potrestaj chybu</b>: len pozície, v ktorých súper práve urobil chybu.</li>
+    <li>Zvolíš si počet otázok aj to, či hráš 1, 2 alebo 3 ťahy za sebou.</li>
+  </ul>
+
+  <h3>Šprint</h3>
+  <p>Máš 60 alebo 120 sekúnd. Prvý nesprávny ťah šprint ukončí. Rekord sa pamätá pre každý čas zvlášť.</p>
+
+  <h3>Sparing</h3>
+  <p>Partia proti motoru od konca prípravy alebo z náhodnej pozície. Zvolíš si silu motora (1400, 1700, 2000, 2300 alebo plnú) a dĺžku 10, 15 alebo 20 ťahov. Uspel si, keď tvoja pozícia na konci nie je horšia o viac ako jedného pešiaka oproti začiatku. Partiu si potom môžeš prejsť s analýzou.</p>
+
+  <h3 id="naslepo">Naslepo</h3>
+  <p>Voľba <b>Naslepo</b> je v Celom variante a v Náhodnej pozícii. Figúrky nevidíš, posledný ťah je napísaný nad šachovnicou. Klikni na pole, z ktorého ťaháš, a potom na cieľové pole. Tlačidlo <b>Ukáž pozíciu</b> figúrky zobrazí, ťah je potom bez bodov. Úrovne pozícií sa naslepo nemenia.</p>
+</div>
+
+<div class="karta" id="urovne">
+  <h2>Kedy sa pozícia vráti</h2>
+  <p>Každá pozícia má úroveň 0 až 5. Čím vyššia úroveň, tým neskôr sa ťa na ňu program opýta.</p>
+  <div class="tabulka"><table>
+    <tr><th>Úroveň</th><th>Ďalšie opakovanie</th></tr>
+    <tr><td>0</td><td>ešte v ten istý deň</td></tr>
+    <tr><td>1</td><td>o 1 deň</td></tr>
+    <tr><td>2</td><td>o 3 dni</td></tr>
+    <tr><td>3</td><td>o 7 dní; od tejto úrovne je ťah <b>zvládnutý</b></td></tr>
+    <tr><td>4</td><td>o 21 dní</td></tr>
+    <tr><td>5</td><td>o 60 dní</td></tr>
+  </table></div>
+  <ul>
+    <li><b>O úroveň vyššie</b> pozícia postúpi, keď je na rade a zahráš správne na prvý pokus do času na ťah.</li>
+    <li><b>Pomalý správny ťah</b> úroveň nezmení.</li>
+    <li><b>Chyba, druhý pokus alebo nápoveda</b> znížia úroveň o 2 a pozícia je hneď znova na rade.</li>
+    <li>Keď trénuješ pozíciu skôr, ako je na rade, úroveň sa nezvýši. Viackrát za deň to teda neurýchliš.</li>
+    <li>Ťah, ktorý dlho neopakuješ, prestane byť zvládnutý.</li>
+  </ul>
+</div>
+
+<div class="karta" id="body">
+  <h2>Body, séria, odznaky a hviezdičky</h2>
+  <div class="tabulka"><table>
+    <tr><th>Odpoveď</th><th>Body</th></tr>
+    <tr><td>správne na prvý pokus</td><td>3</td></tr>
+    <tr><td>správne na druhý pokus</td><td>1</td></tr>
+    <tr><td>s nápovedou alebo po zobrazení pozície (naslepo)</td><td>0</td></tr>
+    <tr><td>každých 10 správnych ťahov za sebou</td><td>bonus 5</td></tr>
+  </table></div>
+  <h3>Hviezdičky kapitoly</h3>
+  <ol>
+    <li><b>Naučená</b>: každý ťah kapitoly si aspoň raz zahral správne na prvý pokus.</li>
+    <li><b>Skúška</b>: skúška bez jedinej chyby.</li>
+    <li><b>Zvládnutá</b>: všetky ťahy kapitoly sú zvládnuté. Keď dlho neopakuješ, táto hviezdička zmizne.</li>
+  </ol>
+  <h3>Denná séria</h3>
+  <p>Deň sa ráta, keď odpovieš aspoň na 10 ťahov alebo dokončíš opakovanie. Séria je spoločná pre všetky repertoáre aj vlastné otvorenia.</p>
+  <h3>Odznaky</h3>
+  <div class="tabulka"><table>
+    <tr><th>Odznak</th><th>Za čo</th></tr>
+    <tr><td>Týždeň v kuse, Mesiac v kuse</td><td>séria 7 a 30 dní</td></tr>
+    <tr><td>Bez chyby</td><td>tréning s aspoň 20 otázkami bez chyby</td></tr>
+    <tr><td>Naslepo</td><td>aspoň 10 otázok naslepo bez chyby a bez zobrazenia pozície</td></tr>
+    <tr><td>Šprintér, Vytrvalec</td><td>15 správnych ťahov za 60 s, 25 za 120 s</td></tr>
+    <tr><td>Na polceste, Majster otvorenia</td><td>repertoár zvládnutý na 50 % a 80 %</td></tr>
+    <tr><td>Majster variantu</td><td>všetky ťahy kapitoly na úrovni 5</td></tr>
+  </table></div>
+</div>
+
+<div class="karta" id="rebricek">
+  <h2>Rebríček</h2>
+  <p>Rebríčky sú dva: za tento mesiac a celkovo. Ukazujú prvých desať hráčov, a ak medzi nimi nie si, aj tvoje miesto. Prepínač <b>Moja skupina</b> ukáže len hráčov tvojho trénera.</p>
+  <ul>
+    <li>Rátajú sa body zo všetkých repertoárov aj z vlastných otvorení.</li>
+    <li>Tá istá pozícia dá body do rebríčka <b>raz za deň</b>. Bonus za sériu ani šprint sa nerátajú, preto je číslo v rebríčku nižšie ako body na karte Pokrok.</li>
+    <li>ELO na stránke sa tréningom otvorení nemení.</li>
+  </ul>
+  <figure><img src="otvorenia-obrazky/rebricek.webp" width="906" height="400" loading="lazy" alt="Mesačný a celkový rebríček"><figcaption>Rebríček (mená sú vymyslené).</figcaption></figure>
+</div>
+
+<div class="karta" id="pokrok">
+  <h2>Pokrok a ukladanie</h2>
+  <p>Karta <b>Pokrok</b> ukazuje, koľko percent repertoára máš zvládnutých, body za posledných 14 dní, stav kapitol, najčastejšie chyby a odznaky. Tlačidlo <b>Trénuj tieto</b> spustí tréning z piatich pozícií, v ktorých chybuješ najviac.</p>
+  <figure class="stred"><img src="otvorenia-obrazky/pokrok.webp" width="528" height="718" loading="lazy" alt="Karta Pokrok"><figcaption>Karta Pokrok.</figcaption></figure>
+  <ul>
+    <li>Pokrok sa ukladá na sachovytrening.eu sám. Pokračovať môžeš na každom zariadení, na ktorom sa prihlásiš.</li>
+    <li>Keď vypadne internet, trénuj ďalej. Pokrok zatiaľ zostane v prehliadači a program ho odošle, keď sa pripojenie vráti. Dovtedy je hore nápis <b>Neuložené na server</b>. Na otvorenie repertoára internet treba.</li>
+    <li><b>Vymazať pokrok</b> zmaže pokrok v repertoári na všetkých zariadeniach. Nedá sa to vrátiť. Body v rebríčku zostanú.</li>
+    <li>Tvoj pokrok a chyby v našich repertoároch vidí tréner. Pri vlastných otvoreniach vidí len dni a body.</li>
+  </ul>
+</div>
+
+<div class="karta" id="vlastne">
+  <h2>Vlastné otvorenia</h2>
+  <p>Môžeš trénovať aj zo svojho súboru PGN. Karta <b>Vlastné otvorenia</b> je na konci zoznamu repertoárov. Fungujú v nej tie isté režimy, body aj séria.</p>
+  <h3>Kto čo vidí</h3>
+  <p>Súbor, jeho názov, ťahy aj pokrok zostávajú len v tvojom prehliadači. Nevidí ich tréner, admin ani iný hráč. Na stránku sa posiela len deň tréningu, počet odpovedí a body.</p>
+  <h3>Súbory a Knižnica</h3>
+  <ul>
+    <li><b>Načítať PGN</b> otvorí súbor. Na počítači ho môžeš do okna aj pretiahnuť. Každá partia v súbore je jedna kapitola.</li>
+    <li>Môžeš mať viac súborov. Prepínaš ich v okne <b>Knižnica</b>, kde vidíš aj to, v ktorom máš čo opakovať.</li>
+    <li>Pokrok patrí k názvu súboru. Keď načítaš upravený súbor s rovnakým názvom, pokrok zostane.</li>
+    <li>Skontroluj si <b>Moju farbu</b>. Program ju skúsi určiť sám, no nie vždy to ide.</li>
+    <li>Karta <b>Kontrola</b> nájde v súbore rozpory, varianty bez odpovede a kapitoly bez otázok.</li>
+  </ul>
+  <div class="pozor"><b>Rob si zálohu.</b> Keď sa údaje prehliadača vymažú, pokrok aj súbory sú preč a nikto ti ich neobnoví. V okne Knižnica stlač <b>Uložiť zálohu do súboru</b>. Tou istou zálohou prenesieš všetko na iné zariadenie: tam zvoľ <b>Obnoviť zo zálohy</b>. Obnovenie nahradí všetko, čo tam vo vlastných otvoreniach máš.</div>
+  <ul>
+    <li><b>iPhone a iPad:</b> pridaj si stránku na plochu a trénuj odtiaľ. Safari inak môže údaje stránky po siedmich dňoch bez návštevy zmazať.</li>
+    <li><b>Spoločný počítač:</b> vlastné súbory v ňom radšej nenačítavaj, zostali by tam.</li>
+    <li>Keď trénuješ vlastné otvorenia v jeden deň na dvoch zariadeniach, do rebríčka sa ráta len vyššie z oboch čísel.</li>
+  </ul>
+  <h3>Čo program zo súboru číta</h3>
+  <div class="tabulka"><table>
+    <tr><th>V súbore PGN</th><th>Čo s tým program robí</th></tr>
+    <tr><td>ťahy a podvarianty</td><td>zostaví z nich varianty na tréning; tvoje ťahy z podvariantov uzná ako správne</td></tr>
+    <tr><td>komentáre, šípky, krúžky</td><td>ukáže ich v Prehliadke a v Učení</td></tr>
+    <tr><td>tvoj ťah so značkou ? alebo ??</td><td>netrénuje sa</td></tr>
+    <tr><td>hlavička <code>ChapterName</code></td><td>názov kapitoly</td></tr>
+    <tr><td>hlavička <code>Orientation "black"</code></td><td>nastaví farbu na čierneho</td></tr>
+    <tr><td>hlavička <code>FEN</code></td><td>kapitola začína z tejto pozície</td></tr>
+    <tr><td>hlavička <code>[Zaklad "1"]</code></td><td>kapitola patrí do základu</td></tr>
+  </table></div>
+  <p>Pri súbore z Chessable sa trénuje len hlavný variant kapitoly, podvarianty sú vysvetlenia autora. Chyby v súbore ukáže tlačidlo <b>Upozornenia</b> hore.</p>
+</div>
+
+<div class="karta" id="motor">
+  <h2>Motor</h2>
+  <p>Program používa motor Stockfish 19. Beží priamo v tvojom prehliadači.</p>
+  <ul>
+    <li><b>Ťah mimo repertoára</b> motor porovná s ťahom z prípravy. Ak je najviac o 0,4 pešiaka slabší, nepočíta sa ako pokus a skúsiš to znova. Horší ťah je chyba.</li>
+    <li>Keď je posudzovanie vypnuté alebo motor nebeží, každý ťah mimo repertoára je chyba.</li>
+    <li><b>Analýza</b> je v Prehliadke, v Učení a po sparingu. Prvé spustenie trvá o niečo dlhšie.</li>
+  </ul>
+</div>
+
+<div class="karta" id="klavesy">
+  <h2>Klávesy</h2>
+  <div class="tabulka"><table>
+    <tr><th>Kde</th><th>Kláves</th><th>Čo robí</th></tr>
+    <tr><td>Tréning</td><td>Enter, medzerník, →</td><td>Ďalej</td></tr>
+    <tr><td>Prehliadka</td><td>← →</td><td>ťah späť, ťah vpred</td></tr>
+    <tr><td>Prehliadka</td><td>↑ ↓</td><td>predošlá, ďalšia kapitola</td></tr>
+    <tr><td>Prehliadka</td><td>Home, End</td><td>začiatok, koniec kapitoly</td></tr>
+    <tr><td>Výber variantu</td><td>1–9 alebo ↑ ↓ a Enter</td><td>zvolí pokračovanie</td></tr>
+    <tr><td>Analýza, skúšobný variant</td><td>Esc</td><td>návrat do repertoára alebo do učenia</td></tr>
+  </table></div>
+</div>
+
+<div class="karta" id="problemy">
+  <h2>Keď niečo nefunguje</h2>
+  <div class="tabulka"><table>
+    <tr><th>Čo sa stalo</th><th>Čo urobiť</th></tr>
+    <tr><td>„Motor nie je dostupný“</td><td>Stlač <b>Skúsiť znova</b>. Ak to nepomôže, obnov stránku.</td></tr>
+    <tr><td>Repertoár sa nenačítal</td><td>Skontroluj internet a stlač <b>Skúsiť znova</b>. Pokrok zostal uložený.</td></tr>
+    <tr><td>Pokrok z iného zariadenia nevidno</td><td>Na prvom zariadení počkaj, kým hore zmizne nápis „Neuložené na server“. Na druhom obnov stránku.</td></tr>
+    <tr><td>Správny ťah nezvýšil úroveň</td><td>Pozícia ešte nebola na rade, alebo si prekročil čas na ťah. Čas si zmeníš vo Viac nastavení.</td></tr>
+    <tr><td>Hlásenie o chybe programu</td><td>Obnov stránku, odpovede sú uložené. Text hlásenia pošli trénerovi.</td></tr>
+  </table></div>
+</div>
+</div>
+
+<div class="sekcia" id="s-trener">
+<div class="karta">
+  <h2>Obsah</h2>
+  <ul class="obsah">
+    <li><a href="#t-prehlad">Prehľad otvorení</a></li>
+    <li><a href="#t-detail">Detail hráča</a></li>
+    <li><a href="#t-rady">Ako čítať čísla</a></li>
+    <li><a href="#t-admin">Správa repertoárov (len admin)</a></li>
+  </ul>
+</div>
+
+<div class="karta" id="t-prehlad">
+  <h2>Prehľad otvorení</h2>
+  <p>V menu zvoľ <b>Tréner → Prehľad otvorení</b>. Vidíš svojich hráčov, admin vidí všetkých.</p>
+  <figure><img src="otvorenia-obrazky/prehlad.webp" width="1206" height="680" loading="lazy" alt="Tabuľka hráčov v Prehľade otvorení"><figcaption>Prehľad otvorení (mená sú vymyslené).</figcaption></figure>
+  <div class="tabulka"><table>
+    <tr><th>Stĺpec</th><th>Čo znamená</th></tr>
+    <tr><td><b>Naposledy</b></td><td>posledný deň, keď hráč trénoval</td></tr>
+    <tr><td><b>Za 7 dní</b></td><td>v koľkých dňoch trénoval a koľko odpovedí dal</td></tr>
+    <tr><td><b>Body za mesiac</b></td><td>body do rebríčka, pod nimi celkový súčet</td></tr>
+    <tr><td><b>Na opakovanie</b></td><td>koľko pozícií má dnes na rade; vysoké číslo znamená, že opakovanie zanedbáva</td></tr>
+    <tr><td><b>Repertoár</b></td><td>percento zvládnutých pozícií a koľko ich už prebral</td></tr>
+    <tr><td><b>Vlastné otvorenia</b></td><td>len body a deň tréningu; čo hráč trénuje, sa neukladá a nevidí to nikto</td></tr>
+  </table></div>
+  <p>Hráčov zoradíš a vyfiltruješ hore. Kliknutím na hráča otvoríš jeho detail.</p>
+</div>
+
+<div class="karta" id="t-detail">
+  <h2>Detail hráča</h2>
+  <ul>
+    <li><b>Tréning za posledných 30 dní</b>: tmavší štvorček znamená viac odpovedí.</li>
+    <li><b>Kapitoly</b>: koľko je prebratých a zvládnutých, podiel chýb a výsledok skúšky. Červená je pri kapitole, kde hráč pokazil aspoň tretinu z piatich a viac odpovedí.</li>
+    <li><b>Pozície s najviac chybami</b>: diagram, správny ťah a ťahy, ktoré hráč zahral namiesto neho. Hodia sa ako materiál na hodinu. Nesprávne ťahy sa ukladajú od decembra 2026, pri starších chybách chýbajú.</li>
+  </ul>
+  <figure><img src="otvorenia-obrazky/detail.webp" width="1150" height="666" loading="lazy" alt="Pozície s najviac chybami v detaile hráča"><figcaption>Pozície s najviac chybami (vymyslené údaje).</figcaption></figure>
+</div>
+
+<div class="karta" id="t-rady">
+  <h2>Ako čítať čísla</h2>
+  <ul>
+    <li><b>Veľa prebratých, málo zvládnutých:</b> hráč sa učí stále nové kapitoly a neopakuje. Nech niekoľko dní robí len Opakovanie.</li>
+    <li><b>Málo percent v prvých dňoch je normálne.</b> Zvládnutá je pozícia až po troch správnych odpovediach s odstupom dní.</li>
+    <li><b>Veľa odpovedí v jeden deň a potom nič:</b> kratší tréning každý deň pomôže viac. Desať odpovedí denne stačí na sériu.</li>
+  </ul>
+</div>
+
+<div class="karta" id="t-admin">
+  <h2>Správa repertoárov (len admin)</h2>
+  <p>V zozname repertoárov má admin navyše tlačidlo <b>Nahrať PGN</b> a pri každom repertoári ovládacie tlačidlá.</p>
+  <ol>
+    <li>Stlač <b>Nahrať PGN</b> a vyber jeden alebo viac súborov.</li>
+    <li>Skontroluj názov, farbu, počet kapitol a upozornenia. Potom stlač <b>Uložiť</b>.</li>
+    <li>Nový repertoár vidí len admin. Hráčom ho ukážeš tlačidlom <b>Zverejniť</b>.</li>
+  </ol>
+  <ul>
+    <li><b>Nová verzia:</b> nahraj upravený súbor s rovnakým názvom. Program ukáže, pri koľkých pozíciách zostane hráčom pokrok.</li>
+    <li><b>Základ:</b> kapitoly označíš v PGN hlavičkou <code>[Zaklad "1"]</code>.</li>
+    <li><b>Kontrola:</b> karta v otvorenom repertoári, ktorú vidí len admin. Nájde rozpory, varianty bez odpovede a kapitoly bez otázok.</li>
+    <li><b>Skryť</b> repertoár hráčom schová, ich pokrok zostane. <b>Odstrániť</b> sa dá len repertoár, ktorý ešte netrénoval nikto iný.</li>
+  </ul>
+</div>
+</div>
+
+<a class="hore" href="#hore">↑ Hore</a>
+</div>
+
+<script>
+// ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
+(window.VERZIE = window.VERZIE || {})['otvorenia-dokumentacia.html'] = '2026-12-25a';
+
+// Prepínanie sekcií. Adresa s #trener alebo s názvom kapitoly (napríklad #rebricek) otvorí správnu časť.
+function prepni(s) {
+  document.querySelectorAll('.taby button').forEach(x => x.classList.toggle('akt', x.dataset.s === s));
+  document.querySelectorAll('.sekcia').forEach(x => x.classList.toggle('akt', x.id === 's-' + s));
+}
+document.querySelectorAll('.taby button').forEach(b => b.addEventListener('click', () => {
+  prepni(b.dataset.s);
+  history.replaceState(null, '', '#' + b.dataset.s);
+}));
+function podlaAdresy() {
+  const h = location.hash.slice(1);
+  if (h === 'hrac' || h === 'trener') { prepni(h); return; }
+  const el = h && document.getElementById(h), sek = el && el.closest('.sekcia');
+  if (sek) { prepni(sek.id.slice(2)); el.scrollIntoView(); }
+}
+window.addEventListener('hashchange', podlaAdresy);
+podlaAdresy();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e =>
+      console.warn('Service worker sa nezaregistroval:', e));
+  });
+}
+</script>
+</body>
+</html>

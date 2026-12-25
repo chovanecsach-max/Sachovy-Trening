@@ -606,7 +606,7 @@ body.web:not(.webadmin):not(.own) #viewTabs [data-tab="check"] { display: none; 
 
 /* ---------- web: zoznam repertoárov ---------- */
 .rl { width: 100%; max-width: 900px; margin: 0 auto; padding: 18px 14px 40px; }
-.rl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.rl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .rl-head h1 { font-size: 22px; margin: 0; }
 .rl .panel { margin: 0 0 12px; padding: 14px 16px; }
 .rl-row, .rl-own { display: grid; grid-template-columns: 1fr auto; gap: 10px 18px; align-items: center; }
@@ -680,7 +680,7 @@ body.weblist { display: block; height: auto; min-height: 100vh; overflow: visibl
   <button type="button" class="btn" id="menuBtn" title="Nastavenie a zoznam kapitol">&#9776; Kapitoly</button>
   <a class="btn" id="webMenu" href="index.html" title="Späť do hlavného menu" hidden>&larr; Menu</a>
   <a class="btn" id="webBack" href="otvorenia.html?zoznam=1" title="Zoznam repertoárov" hidden>Repertoáre</a>
-  <div class="brand"><span class="bname">Tréning otvorenia</span> <small id="verLbl" title="Tréning otvorenia – verzia 4.0 · 25. 12. 2026 – kliknutím otvoríš informácie o programe a licenciách">v4.0</small></div>
+  <div class="brand"><span class="bname">Tréning otvorenia</span> <small id="verLbl" title="Tréning otvorenia – verzia 4.1 · 25. 12. 2026 – kliknutím otvoríš informácie o programe a licenciách">v4.1</small></div>
   <div class="seg mode" id="modeSeg"><button data-m="view" class="on">Prehliadka</button><button data-m="learn">Učenie</button><button data-m="review">Opakovanie <span class="mbadge" id="reviewBadge" hidden></span><span class="mbadge new" id="newBadge" hidden></span></button><button data-m="line">Celý variant</button><button data-m="exam">Skúška</button><button data-m="random">Náhodná pozícia</button><button data-m="sprint">Šprint</button><button data-m="spar">Sparing</button></div>
   <div class="file">
     <span class="streak" id="streakChip"></span>
@@ -819,7 +819,7 @@ body.weblist { display: block; height: auto; min-height: 100vh; overflow: visibl
 <div class="dialog-back" id="aboutDialog">
   <div class="dialog">
     <div class="dlg-head"><h3>O programe</h3><button class="btn small" id="aboutClose">Zavrieť</button></div>
-    <p>Tréning otvorenia, verzia 4.0 · 25. 12. 2026. sachovytrening.eu</p>
+    <p>Tréning otvorenia, verzia 4.1 · 25. 12. 2026. sachovytrening.eu</p>
     <p>Program používa tieto diela iných autorov:</p>
     <ul>
       <li><b>Stockfish 19</b> (šachový motor) – The Stockfish developers, licencia <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPLv3</a>, zdrojový kód: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">github.com/official-stockfish/Stockfish</a></li>
@@ -862,8 +862,8 @@ if (/[?&]vlastne=/.test(location.search)) {
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
 <script src="js/technika-pristup.js"></script>
-<script src="js/otvorenia/otvorenia.js?v=4.0"></script>
-<script src="js/otvorenia/repertoare.js?v=4.0"></script>
+<script src="js/otvorenia/otvorenia.js?v=4.1"></script>
+<script src="js/otvorenia/repertoare.js?v=4.1"></script>
 <script>
 // ============================================================================
 //  otvorenia.html — Tréning otvorenia
