@@ -439,7 +439,7 @@ th:nth-child(1), th:nth-child(2) { z-index: 3; }
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 // Vypíše sa v konzole, alebo na mobile po pridaní ?verzia do adresy.
 // Mechanika je v player.js pri funkcii verzie().
-(window.VERZIE = window.VERZIE || {})['statistika.html'] = '2026-12-25';
+(window.VERZIE = window.VERZIE || {})['statistika.html'] = '2026-12-25b';
 
 // ─── Kontext prihláseného používateľa ───────────────────────────────────────
 const USER_ROLE         = sessionStorage.getItem('user_role') || '';
@@ -750,14 +750,25 @@ async function init() {
 // ani o jednom z nich. Preto sa počítajú dve nezávislé sady a prepínač
 // „Základné ELO / Zručnosti" prepína aj ich, nielen ELO stĺpce.
 function prazdnyLog() {
-  return { klasika:   { played: 0, solved: 0, timeSpent: 0 },
-           zrucnosti: { played: 0, solved: 0, timeSpent: 0 } };
+  const sada = () => ({ played: 0, solved: 0, timeSpent: 0,
+                        videne: new Set(), naPrvy: 0 });
+  return { klasika: sada(), zrucnosti: sada() };
+}
+
+// ─── Úspešnosť na prvý pokus ────────────────────────────────────────────────
+// Každá úloha sa ráta raz a rozhoduje jej prvý pokus v zvolenom období —
+// rovnaké pravidlo ako v rebríčku súťaže. Opakovania („Skús znova") úspešnosť
+// nemenia. Riešené, Vyriešené a čas rátajú ďalej všetky pokusy, preto sa
+// úspešnosť NEROVNÁ podielu Vyriešené / Riešené; presné počty ukáže bublina
+// po ukázaní myšou na percento.
+function popisUspesnosti(o) {
+  return `Na prvý pokus vyriešil ${o.naPrvy} z ${o.uloh} rôznych úloh`;
 }
 
 // Ktorá sada čísel patrí k práve zvolenému pohľadu.
 function obdobie(r) {
   return (statsView === 'skills' ? r.zrucnosti : r.klasika)
-      || { played: 0, solved: 0, accuracy: 0, time: 0 };
+      || { played: 0, solved: 0, accuracy: 0, time: 0, uloh: 0, naPrvy: 0 };
 }
 
 // Slovo do hlavičky, aby bolo na prvý pohľad vidieť, čoho sa čísla týkajú.
@@ -782,7 +793,7 @@ function renderTableHead() {
       ${trenerCol}
       <th>Riešené (${kt})</th>
       <th>Vyriešené (${kt})</th>
-      <th>Úspešnosť (${kt})</th>
+      <th title="Každá úloha sa ráta raz a rozhoduje prvý pokus v zvolenom období. Opakovania úspešnosť nemenia.">Úspešnosť na 1. pokus (${kt})</th>
       <th>Hodnotené obdobie</th>
       <th title="Celkový čas za celú históriu — klasický tréning aj zručnosti spolu. Tento údaj sa prepínačom nemení.">Čas celkom</th>
       <th>Čas za obdobie (${kt})</th>`;
@@ -938,7 +949,7 @@ async function loadStats() {
     if (realPlayers.length) {
       const idsParam = `(${realPlayers.map(p => p.id).join(',')})`;
       const logs = await sbFetchAll(
-        `training_log?player_id=in.${idsParam}&created_at=gte.${dateFromFull}&created_at=lte.${dateToFull}&select=player_id,result,time_spent,source&order=id.asc`
+        `training_log?player_id=in.${idsParam}&created_at=gte.${dateFromFull}&created_at=lte.${dateToFull}&select=player_id,puzzle_id,result,time_spent,source&order=created_at.asc,id.asc`
       );
       (logs || []).forEach(log => {
         const pid = log.player_id;
@@ -946,6 +957,11 @@ async function loadStats() {
         const c = logMap[pid][log.source === 'skill_puzzles' ? 'zrucnosti' : 'klasika'];
         c.played += 1;
         if (log.result === 'win') c.solved += 1;
+        // Záznamy idú od najstaršieho, takže prvý nájdený je prvý pokus
+        if (!c.videne.has(log.puzzle_id)) {
+          c.videne.add(log.puzzle_id);
+          if (log.result === 'win') c.naPrvy += 1;
+        }
         c.timeSpent += Number(log.time_spent || 0);
       });
     }
@@ -961,7 +977,9 @@ async function loadStats() {
       const sada = c => ({
         played:   c.played,
         solved:   c.solved,
-        accuracy: c.played > 0 ? Math.round((c.solved / c.played) * 100) : 0,
+        uloh:     c.videne.size,
+        naPrvy:   c.naPrvy,
+        accuracy: c.videne.size > 0 ? Math.round((c.naPrvy / c.videne.size) * 100) : 0,
         time:     c.timeSpent
       });
       // Pre pseudo-hráča (tréner/admin) zobraz jeho meno s rolou
@@ -1030,7 +1048,7 @@ function renderTable() {
       ${trenerCol}
       <td><span class="badge badge-blue">${o.played}</span></td>
       <td><span class="badge badge-green">${o.solved}</span></td>
-      <td>${o.accuracy}%</td>
+      <td title="${popisUspesnosti(o)}">${o.accuracy}%</td>
       <td>${formatDate(r.dateFrom)} — ${formatDate(r.dateTo)}</td>
       <td>${formatTime(r.totalTime)}</td>
       <td>${formatTime(o.time)}</td>`;
@@ -1081,7 +1099,7 @@ function exportXlsx() {
   const commonHeaders = [
     'Meno', 'Priezvisko',
     ...trenerHeader,
-    `Riešené (${kt})`, `Vyriešené (${kt})`, `Úspešnosť ${kt} (%)`,
+    `Riešené (${kt})`, `Vyriešené (${kt})`, `Úspešnosť na 1. pokus ${kt} (%)`,
     'Obdobie od', 'Obdobie po',
     'Čas celkom (spolu)', `Čas za obdobie (${kt})`
   ];
