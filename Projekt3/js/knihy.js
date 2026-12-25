@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-17';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-25';
 
 const Knihy = (function () {
   'use strict';
@@ -79,7 +79,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1400 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-1/',
-      verzia: '2026-12-16',
+      verzia: '2026-12-25',
       uvod: { subor: 'uvod.js', popis: 'Čo je stratégia a ako sa ňou riadiť' },
       kapitoly: [
         { cislo: 1,  nazov: 'Najprv súper a bezpečnosť',        subor: 'k01.js' },
@@ -108,7 +108,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1600 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-2/',
-      verzia: '2026-12-16',
+      verzia: '2026-12-25',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Od cieľa k plánu' },
       kapitoly: [
@@ -137,7 +137,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 1800 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-3/',
-      verzia: '2026-12-16',
+      verzia: '2026-12-25',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Hodnotenie, plán a kroky K0 – K6' },
       karta: KARTA_K0_K6,
@@ -167,7 +167,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov do 2000 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-4/',
-      verzia: '2026-12-15b',
+      verzia: '2026-12-25',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Typ pozície, druh ťahu a čo za čo' },
       karta: KARTA_K0_K6,
@@ -180,7 +180,7 @@ const Knihy = (function () {
         { cislo: 6,  nazov: 'Útok s obeťou – materiál za čas a kráľa', subor: 'k06.js' },
         { cislo: 7,  nazov: 'Izolovaný pešiak a visiaci pešiaci – štruktúra za aktivitu', subor: 'k07.js' },
         { cislo: 8,  nazov: 'Neštandardný pomer materiálu', subor: 'k08.js' },
-        { cislo: 9,  nazov: 'Komplex slabých polí a slabá uhlopriečka', subor: 'k09.js' },
+        { cislo: 9,  nazov: 'Komplex slabých polí a slabá diagonála', subor: 'k09.js' },
         { cislo: 10, nazov: 'Priestor – zovretie a boj proti nemu', subor: 'k10.js' },
         { cislo: 11, nazov: 'Druhá slabina',                        subor: 'k11.js' }
       ],
