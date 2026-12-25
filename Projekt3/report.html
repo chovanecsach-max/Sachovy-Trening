@@ -104,6 +104,8 @@ button { padding: 10px 16px; border: none; border-radius: 10px; cursor: pointer;
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
 <script>
+// ZNAČKA VERZIE — pri každej úprave tejto stránky prepíš dátum.
+(window.VERZIE = window.VERZIE || {})['report.html'] = '2026-12-25';
 const USER_ROLE        = sessionStorage.getItem('user_role') || '';
 const USER_ID          = sessionStorage.getItem('user_id') || '';
 const USER_NICK        = sessionStorage.getItem('user_nick') || sessionStorage.getItem('user_name') || '';
@@ -139,6 +141,13 @@ const BASIC_COLS = [
 // základ 1200. Slúži ako východisko pri výpočte posunu ELO za mesiac, keď hráč
 // ešte nemá v elo_history žiadny starší záznam.
 const DEF_SKILL = 1000, DEF_BASIC = 1000;
+const DEF_SKILL_PRED_RESETOM = 1200;
+const RESET = new Date(2026, 8, 1);        // 1. 9. 2026
+// Poradie ostatných tréningov a čo znamená ich počet (otvorenia a knihy majú len čas)
+const INE_TRENINGY = [
+  { n: 'Matovanie', j: 'pozícií' }, { n: 'Základné koncovky', j: 'pozícií' },
+  { n: 'Vizualizácia', j: 'šprintov' }, { n: 'Otvorenia' }, { n: 'Knihy' }
+];
 const ALL_FIELDS = [...new Set([...SKILL_COLS, ...BASIC_COLS].map(c => c.f))].join(',');
 
 function goHome() { location.href = 'index.html'; }
@@ -148,11 +157,11 @@ function setStatus(t, type = '') {
   el.style.display = t ? '' : 'none';
 }
 
-async function sbFetchAll(query) {
+async function sbFetchAll(query, options) {
   const PAGE = 1000; let all = [], off = 0;
   while (true) {
     const sep = query.includes('?') ? '&' : '?';
-    const b = await sbFetch(`${query}${sep}limit=${PAGE}&offset=${off}`);
+    const b = await sbFetch(`${query}${sep}limit=${PAGE}&offset=${off}`, options);
     if (!b || !b.length) break;
     all = all.concat(b);
     if (b.length < PAGE) break;
@@ -161,8 +170,10 @@ async function sbFetchAll(query) {
   return all;
 }
 
+// Najprv sa zaokrúhli na celé minúty, až potom delí na hodiny — inak vychádzalo „1 h 60 min"
 function fmtTime(sec) {
-  const s = Number(sec || 0), h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+  const min = Math.round(Number(sec || 0) / 60), h = Math.floor(min / 60), m = min % 60;
+  if (!min && Number(sec) > 0) return 'menej než 1 min';
   return h ? `${h} h ${m} min` : `${m} min`;
 }
 function monthName(ym) {
@@ -177,7 +188,11 @@ function delta(d) {
 }
 
 // ─── Zostavenie reportu ──────────────────────────────────────────────────────
+// Poradové číslo zostavenia — pri rýchlej zmene výberu sa vykreslí len posledné
+let poradieZostavenia = 0;
+
 async function build() {
+  const moje = ++poradieZostavenia;
   const ym = document.getElementById('month').value;
   if (!ym) { setStatus('Vyber mesiac.', 'error'); return; }
   setStatus('Zostavujem report...');
@@ -198,6 +213,7 @@ async function build() {
     const STAFF = ['trener', 'hlavny_trener', 'admin'];
     const players = (await sbFetchAll(q) || []).filter(p => !STAFF.includes(p.profile?.role));
 
+    if (moje !== poradieZostavenia) return;
     if (!players.length) { setStatus('Táto skupina nemá žiadnych hráčov.', 'error'); return; }
     const ids = players.map(p => p.id).join(',');
 
@@ -214,23 +230,82 @@ async function build() {
     );
 
     // 3) História ELO do konca mesiaca (na výpočet stavu pred obdobím aj po ňom)
+    // Po resete 1. 9. 2026 sa staršia história neberie: ELO sa vtedy začalo odznova.
+    const odHist = start >= RESET ? `&created_at=gte.${RESET.toISOString()}` : '';
     const hist = await sbFetchAll(
-      `elo_history?player_id=in.(${ids})&created_at=lt.${endISO}&select=player_id,category,elo_value,created_at&order=created_at.asc,id.asc`
+      `elo_history?player_id=in.(${ids})${odHist}&created_at=lt.${endISO}&select=player_id,category,elo_value,created_at&order=created_at.asc,id.asc`
     );
 
     // 4) Zadania
-    const asg = await sbFetchAll(`assignments?player_id=in.(${ids})&select=*&order=id.asc`);
+    // Len tie, ktoré sa mesiaca týkajú: zadané pred jeho koncom a neuzavreté pred začiatkom
+    const asg = (await sbFetchAll(
+      `assignments?player_id=in.(${ids})&created_at=lt.${endISO}&select=*&order=id.asc`
+    )).filter(a => !a.completed_at || new Date(a.completed_at) >= start);
+    await oznacSplnene(asg, players, hist);
+
+    // 4b) Ostatné tréningy (matovanie, základné koncovky, vizualizácia, otvorenia,
+    // knihy) po dňoch — tá istá funkcia ako v Časovej mape (skript 37).
+    const den = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    let ine = null;
+    try {
+      ine = (await sbFetchAll('rpc/casova_mapa_ine?order=player_id.asc,den.asc,druh.asc,cas.asc', {
+        method: 'POST',
+        body: JSON.stringify({ p_hraci: players.map(p => p.id), p_od: den(start) })
+      })).filter(x => x.den < den(end));
+    } catch (e) {
+      console.warn('Ostatné tréningy sa nenačítali:', e);
+    }
 
     // 5) Kategórie úloh — aby sa neúspechy dali rozdeliť podľa toho, KDE vznikli.
     // Samotný počet („6 neúspešných pokusov") sa nedá použiť: šesť chýb
     // v taktike znamená niečo iné než šesť v koncovkách.
     const meta = await loadAssignmentPuzzleMeta(log);
 
-    render(ym, players, log, hist, asg, startISO, meta);
+    if (moje !== poradieZostavenia) return;
+    render(ym, players, log, hist, asg, startISO, meta, ine);
     setStatus('');
   } catch (e) {
+    if (moje !== poradieZostavenia) return;
     setStatus('Chyba pri zostavovaní: ' + e.message, 'error');
   }
+}
+
+// Zadanie ostáva v databáze otvorené, aj keď ho hráč už splnil — uzatvára ho
+// tréner. Bez tejto kontroly by splnené zadanie vyzeralo ako „po termíne".
+// Pokrok počíta databáza (pokrok_zadani), cieľové ELO sa overí z histórie
+// a z aktuálnej hodnoty hráča. Ide o stav k dnešnému dňu.
+async function oznacSplnene(asg, players, hist) {
+  const otvorene = asg.filter(a => !a.completed_at);
+  if (!otvorene.length) return;
+  const pocty = new Map();
+  try {
+    const rows = await sbFetchAll('rpc/pokrok_zadani?order=id.asc', {
+      method: 'POST', body: JSON.stringify({ p_ids: otvorene.map(a => a.id) })
+    });
+    rows.forEach(r => pocty.set(Number(r.id), Number(r.pocet)));
+  } catch (e) {
+    console.warn('Pokrok zadaní sa nenačítal:', e);
+  }
+  const podlaId = new Map(players.map(p => [p.id, p]));
+  otvorene.forEach(a => {
+    const ciel = Number(a.target_value);
+    if (!(ciel > 0)) return;
+    if (pocty.has(Number(a.id))) { a._splnene = pocty.get(Number(a.id)) >= ciel; return; }
+    if (a.target_type !== 'elo') return;
+    const p = podlaId.get(a.player_id);
+    a._splnene = eloHodnota(p?.['elo_' + a.skill]) >= ciel
+      || hist.some(h => h.player_id === a.player_id && h.category === a.skill
+                     && new Date(h.created_at) >= new Date(a.created_at) && Number(h.elo_value) >= ciel);
+  });
+}
+
+// ELO zručnosti na konci mesiaca. null = hráč ju dovtedy netrénoval — vtedy má len
+// východiskových 1000, čo o ňom nič nehovorí, preto sa medzi slabiny neráta.
+// V aktuálnom mesiaci platí hodnota z profilu, rovnaká ako v Slabinovej mape.
+function eloZrucnostiNaKonci(p, c, histHraca, aktualny) {
+  const rows = histHraca.filter(h => h.category === c.k);
+  if (!rows.length) return null;
+  return aktualny ? eloHodnota(p[c.f]) : Number(rows[rows.length - 1].elo_value);
 }
 
 // Posun ELO za obdobie: stav pred začiatkom (alebo východisková hodnota)
@@ -240,20 +315,22 @@ function eloMoves(pid, hist, startISO) {
   [...SKILL_COLS, ...BASIC_COLS].forEach(c => {
     const rows = hist.filter(h => h.player_id === pid && h.category === c.k);
     if (!rows.length) return;
-    const before = rows.filter(h => h.created_at < startISO);
-    const inside = rows.filter(h => h.created_at >= startISO);
+    const zac = new Date(startISO);
+    const before = rows.filter(h => new Date(h.created_at) < zac);
+    const inside = rows.filter(h => new Date(h.created_at) >= zac);
     if (!inside.length) return;                       // v tomto mesiaci sa nehýbalo
     const isSkill = SKILL_COLS.some(s => s.k === c.k);
     const base = before.length ? Number(before[before.length - 1].elo_value)
-                               : (isSkill ? DEF_SKILL : DEF_BASIC);
+                               : (isSkill ? (zac < RESET ? DEF_SKILL_PRED_RESETOM : DEF_SKILL) : DEF_BASIC);
     const now  = Number(inside[inside.length - 1].elo_value);
     if (now !== base) out.push({ n: c.n, base, now, d: now - base });
   });
   return out.sort((a, b) => b.d - a.d);
 }
 
-function render(ym, players, log, hist, asg, startISO, meta) {
+function render(ym, players, log, hist, asg, startISO, meta, ine) {
   const today = todayLocal();
+  const aktualny = ym === today.slice(0, 7);     // mesiac ešte trvá
 
   // Aktivita jedného zdroja: pokusy, unikátne vyriešené úlohy a čas.
   // Vyriešené sa počíta cez množinu puzzle_id, takže opakované riešenie
@@ -279,11 +356,19 @@ function render(ym, players, log, hist, asg, startISO, meta) {
     const counted = all.filter(l => l.source === 'puzzles' || l.source === 'skill_puzzles');
     const rows    = classic.attempts + skills.attempts;
     const solved  = classic.solved + skills.solved;
-    const time    = classic.time + skills.time;
-    const days    = new Set(counted.map(l => localDay(l.created_at))).size;
+    // Ostatné tréningy po druhoch: { cas, pocet }
+    const mojeIne = (ine || []).filter(x => x.player_id === p.id);
+    const druhy   = {};
+    mojeIne.forEach(x => {
+      const d = druhy[x.druh] || (druhy[x.druh] = { cas: 0, pocet: 0 });
+      d.cas += Number(x.cas || 0); d.pocet += Number(x.pocet || 0);
+    });
+    const time    = classic.time + skills.time + Object.values(druhy).reduce((s, d) => s + d.cas, 0);
+    const days    = new Set([...counted.map(l => localDay(l.created_at)), ...mojeIne.map(x => x.den)]).size;
+    const trenoval = rows > 0 || mojeIne.length > 0;
     const moves   = eloMoves(p.id, hist, startISO);
     const mine    = asg.filter(a => a.player_id === p.id);
-    const overdue = mine.filter(a => !a.completed_at && a.deadline && a.deadline < today).length;
+    const overdue = mine.filter(a => !a.completed_at && !a._splnene && a.deadline && a.deadline < today).length;
 
     // Prečo hráč neuspel. Rozdiel medzi chybou a vypršaným časom je pre trénera
     // zásadný: prvé znamená, že vzor nepozná, druhé že ho rozpoznáva pomaly.
@@ -312,36 +397,40 @@ function render(ym, players, log, hist, asg, startISO, meta) {
       if (l.loss_reason === 'cas') podlaKat[nazov].cas++;
     });
 
-    // Najslabšia zručnosť (aktuálny stav)
-    const weakest = SKILL_COLS
-      .map(c => ({ n: c.n, v: Number(p[c.f] ?? DEF_SKILL) }))
-      .sort((a, b) => a.v - b.v)[0];
+    // Najslabšia zručnosť — len z tých, ktoré hráč naozaj trénoval
+    const mojaHist = hist.filter(h => h.player_id === p.id);
+    const skillElo = SKILL_COLS.map(c => ({ n: c.n, v: eloZrucnostiNaKonci(p, c, mojaHist, aktualny) }));
+    const weakest  = skillElo.filter(x => x.v !== null).sort((a, b) => a.v - b.v)[0] || null;
 
-    return { p, rows, solved, time, days, classic, skills, unknown,
+    return { p, rows, solved, time, days, classic, skills, unknown, druhy, trenoval, skillElo,
              moves, mine, overdue, weakest, prehry: prehry.length, dovody, podlaKat,
              name: `${p.surname || ''} ${p.name || ''}`.trim() || '(bez mena)' };
   });
 
-  const active  = data.filter(d => d.rows > 0);
-  const idle    = data.filter(d => d.rows === 0);
+  const active  = data.filter(d => d.trenoval);
+  const idle    = data.filter(d => !d.trenoval);
   const totalC  = data.reduce((s, d) => s + d.classic.solved, 0);
   const totalS  = data.reduce((s, d) => s + d.skills.solved, 0);
   const totalT  = data.reduce((s, d) => s + d.time, 0);
   const totalU  = data.reduce((s, d) => s + d.unknown, 0);
   const overdue = data.filter(d => d.overdue > 0);
 
-  // Najslabšie zručnosti skupiny (aktuálny stav)
-  const colAvg = SKILL_COLS.map(c => ({
-    n: c.n,
-    a: players.reduce((s, p) => s + Number(p[c.f] ?? DEF_SKILL), 0) / players.length
-  })).sort((x, y) => x.a - y.a);
+  // Najslabšie zručnosti skupiny. Do priemeru idú len hráči, ktorí zručnosť
+  // trénovali, a zručnosť musí mať aspoň 3 takých hráčov (v malej skupine menej).
+  const trenovaliZrucnosti = data.filter(d => d.weakest).length;
+  const colAvg = SKILL_COLS.map((c, i) => {
+    const h = data.map(d => d.skillElo[i].v).filter(v => v !== null);
+    return { n: c.n, pocet: h.length, a: h.length ? h.reduce((s, v) => s + v, 0) / h.length : 0 };
+  }).filter(c => c.pocet >= Math.max(1, Math.min(3, trenovaliZrucnosti))).sort((x, y) => x.a - y.a);
 
-  const groupName = IS_TRENER ? `Skupina — ${USER_NICK}`
-    : (document.getElementById('trenerSelect').selectedOptions[0]?.textContent || 'Všetci hráči');
+  // Kto má výber skupín, tomu sa vypíše zvolená; tréner s jedinou skupinou ju má podľa mena
+  const vyberVidno = document.getElementById('groupField').style.display !== 'none';
+  const groupName = escapeHtml(!vyberVidno && IS_TRENER ? `Skupina — ${USER_NICK}`
+    : (document.getElementById('trenerSelect').selectedOptions[0]?.textContent || 'Všetci hráči'));
 
   // Poradie: najprv tí, čo potrebujú pozornosť
   data.sort((a, b) => {
-    if ((a.rows === 0) !== (b.rows === 0)) return a.rows === 0 ? -1 : 1;
+    if (a.trenoval !== b.trenoval) return a.trenoval ? 1 : -1;
     if ((a.overdue > 0) !== (b.overdue > 0)) return a.overdue > 0 ? -1 : 1;
     return a.solved - b.solved;   // najmenej vyriešených úloh hore
   });
@@ -362,15 +451,18 @@ function render(ym, players, log, hist, asg, startISO, meta) {
     <div class="focus" style="background:#f8fafc;border-color:#e2e8f0;color:#475569;">
       Počty sú <strong>unikátne vyriešené úlohy</strong> — opakované riešenie tej istej pozície
       sa počíta ako pokus, nie ako nová vyriešená úloha.${totalU
-        ? ` Nezahrnutých je ${totalU} starších záznamov bez určeného zdroja.` : ''}</div>
+        ? ` Nezahrnutých je ${totalU} starších záznamov bez určeného zdroja.` : ''}
+      Čas spolu a dni tréningu zahŕňajú ${ine ? 'aj matovanie, základné koncovky, vizualizáciu, otvorenia a knihy (otvorenia, knihy a vizualizácia bez šprintu sa merajú od 25. 12. 2026)'
+        : 'len klasický tréning a zručnosti — ostatné tréningy sa nepodarilo načítať'}.${aktualny ? ' <strong>Mesiac ešte trvá</strong>, čísla sú priebežné.' : ''}</div>
 
     <div class="focus">🎯 <strong>Na čo zamerať tréning:</strong>
-      ${colAvg.slice(0, 2).map(c => `${c.n} (${Math.round(c.a)})`).join(', ')} — najnižší priemer v skupine.</div>`;
+      ${colAvg.length ? colAvg.slice(0, 2).map(c => `${c.n} (${Math.round(c.a)}, trénovalo ${c.pocet} z ${players.length})`).join(', ')
+        + ' — najnižšie priemerné ELO z hráčov, ktorí zručnosť trénovali.' : 'zručnosti zatiaľ nikto netrénoval.'}</div>`;
 
   // Upozornenia
   if (idle.length || overdue.length) {
     h += `<div class="warn-box"><strong>Vyžaduje pozornosť</strong><ul>`;
-    if (idle.length)    h += `<li>Celý mesiac netrénovali: ${idle.map(d => escapeHtml(d.name)).join(', ')}</li>`;
+    if (idle.length)    h += `<li>${aktualny ? 'Tento mesiac zatiaľ netrénovali' : 'Celý mesiac netrénovali'}: ${idle.map(d => escapeHtml(d.name)).join(', ')}</li>`;
     if (overdue.length) h += `<li>Zadanie po termíne: ${overdue.map(d => `${escapeHtml(d.name)} (${d.overdue})`).join(', ')}</li>`;
     h += `</ul></div>`;
   }
@@ -378,17 +470,22 @@ function render(ym, players, log, hist, asg, startISO, meta) {
   // Bloky hráčov
   h += `<div class="sec-title">Hráči</div>`;
   h += data.map(d => {
-    const done = d.mine.filter(a => a.completed_at).length;
-    const openA = d.mine.length - done;
+    const done  = d.mine.filter(a => a.completed_at).length;
+    const splnA = d.mine.filter(a => !a.completed_at && a._splnene).length;
+    const openA = d.mine.length - done - splnA;
+    const ineTxt = INE_TRENINGY.filter(t => d.druhy[t.n]).map(t => {
+      const x = d.druhy[t.n];
+      return `${t.n} ${fmtTime(x.cas)}${t.j && x.pocet ? ` (${x.pocet} ${t.j})` : ''}`;
+    }).join(' · ');
     const moves = d.moves.length
       ? `<div class="chips">${d.moves.map(m =>
           `<span class="chip">${m.n}: ${m.base}→${m.now} ${delta(m.d)}</span>`).join('')}</div>`
-      : `<div class="pb-line flat">Bez pohybu ELO v tomto mesiaci.</div>`;
+      : `<div class="pb-line flat">Bez zmeny ELO v tomto mesiaci.</div>`;
 
-    return `<div class="pb ${d.rows === 0 ? 'idle' : ''}">
+    return `<div class="pb ${d.trenoval ? '' : 'idle'}">
       <div class="pb-top">
         <span class="pb-name">${escapeHtml(d.name)}</span>
-        ${d.rows === 0
+        ${!d.trenoval
           ? '<span class="pb-tag idle">netrénoval</span>'
           : `<span class="pb-tag ok">${d.days} ${d.days === 1 ? 'deň' : (d.days < 5 ? 'dni' : 'dní')} tréningu</span>`}
       </div>
@@ -396,6 +493,7 @@ function render(ym, players, log, hist, asg, startISO, meta) {
         d.classic.attempts > d.classic.solved ? ` (${d.classic.attempts} pokusov)` : ''} · ${fmtTime(d.classic.time)}</div>
       <div class="pb-line"><span class="lbl">Zručnosti:</span> ${d.skills.solved} vyriešených${
         d.skills.attempts > d.skills.solved ? ` (${d.skills.attempts} pokusov)` : ''} · ${fmtTime(d.skills.time)}</div>
+      ${ineTxt ? `<div class="pb-line"><span class="lbl">Ostatné tréningy:</span> ${ineTxt}</div>` : ''}
       <div class="pb-line"><span class="lbl">Posun ELO:</span></div>
       ${moves}
       ${d.prehry ? `<div class="pb-line"><span class="lbl">Neúspešné pokusy:</span> ${d.prehry}${
@@ -405,6 +503,7 @@ function render(ym, players, log, hist, asg, startISO, meta) {
           if (d.dovody.cas)      c.push(`<strong>${d.dovody.cas}× nestihol čas</strong>`);
           if (d.dovody.riesenie) c.push(`${d.dovody.riesenie}× pozrel riešenie`);
           if (d.dovody.odchod)   c.push(`${d.dovody.odchod}× opustil úlohu`);
+          if (d.dovody.neznamy)  c.push(`${d.dovody.neznamy}× bez uvedeného dôvodu`);
           return c.length ? ' — ' + c.join(', ') : '';
         })()
       }</div>
@@ -414,9 +513,9 @@ function render(ym, players, log, hist, asg, startISO, meta) {
           .map(([nazov, v]) => `<span class="chip">${escapeHtml(nazov)}: ${v.spolu}${
             v.cas ? ` (${v.cas}× čas)` : ''}</span>`).join('')
       }</div>` : ''}` : ''}
-      <div class="pb-line"><span class="lbl">Najslabšia zručnosť:</span> ${d.weakest.n} (${d.weakest.v})</div>
-      <div class="pb-line"><span class="lbl">Zadania:</span> ${d.mine.length
-        ? `${openA} otvorených, ${done} uzavretých${d.overdue ? ` · <span class="down">${d.overdue} po termíne</span>` : ''}`
+      <div class="pb-line"><span class="lbl">Najslabšia zručnosť:</span> ${d.weakest ? `${d.weakest.n} (${d.weakest.v})` : 'zručnosti zatiaľ netrénoval'}</div>
+      <div class="pb-line"><span class="lbl">Zadania (stav dnes):</span> ${d.mine.length
+        ? `nesplnené: ${openA}, splnené: ${splnA}, uzavreté: ${done}${d.overdue ? ` · <span class="down">${d.overdue} po termíne</span>` : ''}`
         : 'žiadne'}</div>
     </div>`;
   }).join('');
