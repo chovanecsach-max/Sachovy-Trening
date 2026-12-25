@@ -634,7 +634,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 // Vypíše sa v konzole, alebo na mobile po pridaní ?verzia do adresy.
 // Mechanika je v player.js pri funkcii verzie().
-(window.VERZIE = window.VERZIE || {})['skills.html'] = '2026-09-03';
+(window.VERZIE = window.VERZIE || {})['skills.html'] = '2026-12-25';
 
 const files = ['a','b','c','d','e','f','g','h'];
 
@@ -1762,37 +1762,41 @@ const SKILL_RETRY_AFTER_DAYS = 14;   // po tomto počte dní sa nevyriešená (l
 
 async function loadSolvedSkillIds() {
   if (!currentPlayer) return;
+
+  // Po dávkach 1000 — Supabase vráti v jednej odpovedi najviac 1000 riadkov.
+  // Bez stránkovania sa hráčovi s viac ako 1000 pokusmi vracali staršie,
+  // už vyriešené zručnosti. Pri rovnakom čase rozhoduje id, aby sa poradie
+  // medzi dávkami nemenilo a žiadny záznam nevypadol.
+  // POZOR na source=eq.skill_puzzles: skill_puzzles.id aj puzzles.id sú int4
+  // od 1, takže sa prekrývajú. Bez tohto filtra by vyriešená klasická úloha
+  // č. N vylúčila z tréningu zručnosť č. N.
+  const BATCH = 1000;
+  let data = [];
   try {
-    // POZOR na source=eq.skill_puzzles: skill_puzzles.id aj puzzles.id sú int4
-    // od 1, takže sa prekrývajú. Bez tohto filtra by vyriešená klasická úloha
-    // č. N vylúčila z tréningu zručnosť č. N.
-    const data = await sbFetch(
-      `training_log?player_id=eq.${currentPlayer.id}&source=eq.skill_puzzles&select=puzzle_id,result,created_at&order=created_at.desc`
-    );
-    const lastByPuzzle = new Map();
-    (data || []).forEach(row => {
-      if (!lastByPuzzle.has(row.puzzle_id)) {
-        lastByPuzzle.set(row.puzzle_id, row);
-      }
-    });
-
-    const now = Date.now();
-    const cutoffMs = SKILL_RETRY_AFTER_DAYS * 24 * 60 * 60 * 1000;
-    const excluded = new Set();
-
-    lastByPuzzle.forEach((row, puzzleId) => {
-      if (row.result === 'win') {
-        excluded.add(puzzleId);   // vyriešené — natrvalo vylúčené
-      } else {
-        const age = now - new Date(row.created_at).getTime();
-        if (age < cutoffMs) excluded.add(puzzleId);   // nedávno neúspešné — dočasne vylúčené
-      }
-    });
-
-    solvedSkillIds = excluded;
+    for (let offset = 0; ; offset += BATCH) {
+      const d = await sbFetch(
+        `training_log?player_id=eq.${currentPlayer.id}&source=eq.skill_puzzles&select=puzzle_id,result,created_at&order=created_at.desc,id.desc&limit=${BATCH}&offset=${offset}`
+      );
+      if (!d || !d.length) break;
+      data = data.concat(d);
+      if (d.length < BATCH) break;
+    }
   } catch(e) {
+    // Ak zlyhá až niektorá ďalšia dávka, použije sa aspoň to, čo sa načítalo
     console.error('Chyba načítania histórie úloh:', e);
   }
+
+  // Rovnaké pravidlo ako na serveri (zapis_vysledok): úloha vyriešená ASPOŇ RAZ
+  // je vylúčená natrvalo, aj keď ju hráč neskôr pri opakovaní pokazil.
+  // Nevyriešená je vylúčená 14 dní od posledného neúspechu.
+  const cutoff = Date.now() - SKILL_RETRY_AFTER_DAYS * 24 * 60 * 60 * 1000;
+  const excluded = new Set();
+  data.forEach(row => {
+    if (row.result === 'win' || new Date(row.created_at).getTime() > cutoff) {
+      excluded.add(row.puzzle_id);
+    }
+  });
+  solvedSkillIds = excluded;
 }
 
 function pickPuzzle() {
