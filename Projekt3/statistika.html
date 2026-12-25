@@ -423,7 +423,7 @@ th:nth-child(1), th:nth-child(2) { z-index: 3; }
     <!-- Tréningový čas -->
     <div class="chart-card">
       <p class="chart-card-title">Tréningový čas</p>
-      <p class="chart-card-sub">Minúty strávené tréningom po dňoch za zvolené obdobie</p>
+      <p class="chart-card-sub">Minúty v klasickom tréningu a zručnostiach po dňoch za zvolené obdobie</p>
       <div class="chart-wrap">
         <canvas id="timeChart" role="img" aria-label="Stĺpcový graf tréningového času po dňoch">Tréningový čas po dňoch</canvas>
       </div>
@@ -439,7 +439,7 @@ th:nth-child(1), th:nth-child(2) { z-index: 3; }
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 // Vypíše sa v konzole, alebo na mobile po pridaní ?verzia do adresy.
 // Mechanika je v player.js pri funkcii verzie().
-(window.VERZIE = window.VERZIE || {})['statistika.html'] = '2026-12-25b';
+(window.VERZIE = window.VERZIE || {})['statistika.html'] = '2026-12-25c';
 
 // ─── Kontext prihláseného používateľa ───────────────────────────────────────
 const USER_ROLE         = sessionStorage.getItem('user_role') || '';
@@ -795,7 +795,7 @@ function renderTableHead() {
       <th>Vyriešené (${kt})</th>
       <th title="Každá úloha sa ráta raz a rozhoduje prvý pokus v zvolenom období. Opakovania úspešnosť nemenia.">Úspešnosť na 1. pokus (${kt})</th>
       <th>Hodnotené obdobie</th>
-      <th title="Celkový čas za celú históriu — klasický tréning aj zručnosti spolu. Tento údaj sa prepínačom nemení.">Čas celkom</th>
+      <th title="Celkový čas za celú históriu — všetky tréningy spolu: klasický tréning, zručnosti, matovanie, základné koncovky, vizualizácia, otvorenia a knihy. Rozpis sa ukáže po ukázaní myšou na čas hráča. Otvorenia, knihy a vizualizácia bez šprintu sa merajú až od 25. 12. 2026. Tento údaj sa prepínačom nemení.">Čas celkom</th>
       <th>Čas za obdobie (${kt})</th>`;
 
   // ELO stĺpce podľa pohľadu
@@ -899,16 +899,26 @@ async function fetchTrenerMap() {
 // Stĺpec players.total_time rastie len pri PRVOM pokuse o úlohu, opakovania
 // (napr. „Skús znova") sa doň nepripočítavajú. „Čas za obdobie" ich však ráta,
 // takže celkový čas vychádzal menší než čas za obdobie. Funkcia
-// statistika_cas_celkom (35-statistika-cas-celkom.sql) spočíta celú históriu
-// rovnako ako čas za obdobie. Kým v databáze nie je, použije sa pôvodný stĺpec.
+// statistika_cas_celkom (38-statistika-cas-celkom-ine.sql) spočíta celú históriu
+// a pripočíta aj ostatné tréningy (matovanie, základné koncovky, vizualizácia,
+// otvorenia, knihy) rovnako ako Časová mapa. Kým v databáze nie je, použije sa
+// pôvodný stĺpec. „Čas za obdobie" sa týka ďalej len zvoleného tréningu.
 async function fetchCasCelkom() {
   try {
     const rows = await sbFetchAll('rpc/statistika_cas_celkom?order=player_id.asc');
-    return new Map(rows.map(r => [Number(r.player_id), Number(r.sekund) || 0]));
+    return new Map(rows.map(r => [Number(r.player_id), { sekund: Number(r.sekund) || 0, rozpis: r.rozpis || {} }]));
   } catch (e) {
     console.warn('Celkový čas z histórie sa nenačítal, použije sa stĺpec total_time:', e);
     return null;
   }
+}
+
+// Poradie tréningov v bubline nad „Čas celkom"
+const PORADIE_CASU = ['Klasický tréning', 'Zručnosti', 'Matovanie', 'Základné koncovky',
+                      'Vizualizácia', 'Otvorenia', 'Knihy'];
+function popisCasu(rozpis) {
+  return PORADIE_CASU.filter(k => rozpis[k] > 0)
+    .map(k => `${k} ${formatTime(rozpis[k])}`).join(' · ');
 }
 
 // ─── Hlavná funkcia načítania štatistiky ─────────────────────────────────────
@@ -996,7 +1006,8 @@ async function loadStats() {
         dateFrom,
         dateTo,
         isSelf:       !!p._isSelf,   // tréner/admin bez hráčskeho záznamu — ELO nemá
-        totalTime:    casCelkom ? (casCelkom.get(Number(p.id)) || 0) : Number(p.total_time || 0),
+        totalTime:    casCelkom ? (casCelkom.get(Number(p.id))?.sekund || 0) : Number(p.total_time || 0),
+        rozpisCasu:   casCelkom?.get(Number(p.id))?.rozpis || {},
         eloTaktika:   eloHodnota(p.elo_taktika),
         eloStrategia: eloHodnota(p.elo_strategia),
         eloKoncovka:  eloHodnota(p.elo_koncovka),
@@ -1050,7 +1061,7 @@ function renderTable() {
       <td><span class="badge badge-green">${o.solved}</span></td>
       <td title="${popisUspesnosti(o)}">${o.accuracy}%</td>
       <td>${formatDate(r.dateFrom)} — ${formatDate(r.dateTo)}</td>
-      <td>${formatTime(r.totalTime)}</td>
+      <td title="${popisCasu(r.rozpisCasu)}">${formatTime(r.totalTime)}</td>
       <td>${formatTime(o.time)}</td>`;
 
     // ELO bunky podľa pohľadu (súhrnné ELO zvýraznené tučným)
@@ -1101,7 +1112,7 @@ function exportXlsx() {
     ...trenerHeader,
     `Riešené (${kt})`, `Vyriešené (${kt})`, `Úspešnosť na 1. pokus ${kt} (%)`,
     'Obdobie od', 'Obdobie po',
-    'Čas celkom (spolu)', `Čas za obdobie (${kt})`
+    'Čas celkom (všetky tréningy)', `Čas za obdobie (${kt})`
   ];
 
   // ELO hlavičky + názov listu/súboru podľa aktívneho pohľadu
