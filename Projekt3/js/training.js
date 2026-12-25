@@ -13,8 +13,8 @@ const RETRY_AFTER_DAYS = 14;   // po tomto počte dní sa nevyriešená (loss) �
 
 async function getExcludedPuzzleIds(playerId) {
   try {
-    // Zoberieme celú históriu (puzzle_id, result, created_at) zoradenú od najnovšej,
-    // aby sme pre každú úlohu vedeli určiť jej POSLEDNÝ výsledok a jeho dátum.
+    // Zoberieme celú históriu hráča (puzzle_id, result, created_at). Pri rovnakom
+    // čase rozhoduje id, aby sa poradie medzi dávkami nemenilo a nič nevypadlo.
     // POZOR na source=eq.puzzles: puzzles.id aj skill_puzzles.id sú int4 od 1,
     // takže id sa medzi tabuľkami prekrývajú. Bez tohto filtra by vyriešená
     // zručnosť č. N vylúčila z klasického tréningu úlohu č. N.
@@ -25,7 +25,7 @@ async function getExcludedPuzzleIds(playerId) {
     let data = [];
     for (let offset = 0; ; offset += BATCH) {
       const d = await sbFetch(
-        `training_log?player_id=eq.${playerId}&source=eq.puzzles&select=puzzle_id,result,created_at&order=created_at.desc&limit=${BATCH}&offset=${offset}`
+        `training_log?player_id=eq.${playerId}&source=eq.puzzles&select=puzzle_id,result,created_at&order=created_at.desc,id.desc&limit=${BATCH}&offset=${offset}`
       );
       if (!d || !d.length) break;
       data = data.concat(d);
@@ -33,26 +33,18 @@ async function getExcludedPuzzleIds(playerId) {
     }
     if (!data.length) return [];
 
-    const lastByPuzzle = new Map();   // puzzle_id → { result, created_at } (len najnovší záznam)
+    // Rovnaké pravidlo ako na serveri (vyber_ulohu, zapis_vysledok): úloha
+    // vyriešená ASPOŇ RAZ je vylúčená natrvalo, aj keď ju hráč neskôr pri
+    // opakovaní pokazil. Nevyriešená je vylúčená RETRY_AFTER_DAYS dní od
+    // posledného neúspechu.
+    const cutoff = Date.now() - RETRY_AFTER_DAYS * 24 * 60 * 60 * 1000;
+    const vylucene = new Set();
     for (const row of data) {
-      if (!lastByPuzzle.has(row.puzzle_id)) {
-        lastByPuzzle.set(row.puzzle_id, row);
+      if (row.result === 'win' || new Date(row.created_at).getTime() > cutoff) {
+        vylucene.add(row.puzzle_id);
       }
     }
-
-    const now = Date.now();
-    const cutoffMs = RETRY_AFTER_DAYS * 24 * 60 * 60 * 1000;
-    const excluded = [];
-
-    lastByPuzzle.forEach((row, puzzleId) => {
-      if (row.result === 'win') {
-        excluded.push(puzzleId);   // vyriešené — ostáva vylúčené natrvalo
-      } else {
-        // neúspešné (loss) — vylúčené len kým neuplynie RETRY_AFTER_DAYS
-        const age = now - new Date(row.created_at).getTime();
-        if (age < cutoffMs) excluded.push(puzzleId);
-      }
-    });
+    const excluded = [...vylucene];
 
     return excluded;
   } catch (e) {
