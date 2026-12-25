@@ -1,6 +1,6 @@
-// otvorenia.js – Tréning otvorenia, verzia 3.9 · 24. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 4.0 · 25. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
-(window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-24';
+(window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-25';
 
 /* chess.js 0.10.3 – (c) Jeff Hlywa, licencia BSD-2 */
 /*
@@ -2913,7 +2913,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 3.9 · 24. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 4.0 · 25. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -2941,8 +2941,9 @@ function OtvoreniaStart() {
 
   /* Ten istý program beží ako samostatný súbor aj ako stránka na sachovytrening.eu (otvorenia.html). Na webe mu stránka
      odovzdá OTV = { user, admin, rep: { kluc, nazov }, pgn (sľub s textom), opakovat, motor }; pokrok je potom v prehliadači oddelený pre každého používateľa. */
-  var WEB = window.OTV || null;
-  var KEYS = WEB ? 'otvorenia.' + WEB.user + '.' : 'treningOtvorenia.';
+  var OWN = window.OTV && window.OTV.own ? window.OTV : null;     // vlastné otvorenia: beží ako samostatný súbor, na server ide len deň, počet odpovedí a body (own.js)
+  var WEB = window.OTV && !OWN ? window.OTV : null;
+  var KEYS = OWN ? 'otvorenia.' + OWN.user + '.vlastne.' : WEB ? 'otvorenia.' + WEB.user + '.' : 'treningOtvorenia.';
   function repName() { return WEB ? WEB.rep.nazov : S.fileName; }
   var STORE = KEYS + 'v1';
   var SK = { K: 'K', Q: 'D', R: 'V', B: 'S', N: 'J' };
@@ -3072,7 +3073,7 @@ function OtvoreniaStart() {
      Menší súbor je načítaný skôr, než by sa oznam dal prečítať – tam by len bliklo. */
   var BIG_PGN = 250000;                                  // počet znakov
   function loadPgnShown(text, name, isNew, review) {
-    function load() { loadPgn(text, name, isNew); if (review && S.fileName === name) setMode('review'); }
+    function load() { loadPgn(text, name, isNew); if (OWN) owLoaded(review); if (review && S.fileName === name) setMode('review'); }
     if (text.length < BIG_PGN) { load(); return; }
     var info = $('fileInfo'), was = info.innerHTML, note = 'Načítavam <b>' + esc(name) + '</b>\u2026';
     info.innerHTML = note; note = info.innerHTML;
@@ -5611,6 +5612,7 @@ function OtvoreniaStart() {
   /* Body do rebríčka (len web): tá istá pozícia ich dá raz za deň, bez bonusu za sériu.
      meta.rb = { d: deň, k: { odtlačok pozície: body } } sú dnešné pozície, meta.body = súčty posledných dní; server si z nich berie súčet dňa. */
   function rbAdd(key, n) {
+    if (OWN && n) return owPoints(key, n);
     if (!WEB || !n) return 0;
     var m = pgFresh().meta, t = dayKey(), h = Repertoire.hash(key).toString(36);
     if (!m.rb || m.rb.d !== t) m.rb = { d: t, k: {} };
@@ -5622,11 +5624,11 @@ function OtvoreniaStart() {
     pgSave();
     return n;
   }
-  function rbToday() { return (pgLoad().meta.body || {})[dayKey()] || 0; }
+  function rbToday() { return OWN ? owToday() : (pgLoad().meta.body || {})[dayKey()] || 0; }
   function rbLink(text) { return '<a href="otvorenia.html?rebricek=1" data-go>' + text + '</a>'; }
   function ptsNote(mode, isBest) {
     var s = ptsSummary(), rb = T.stats.rank || 0;
-    return (WEB ? '<p class="tp-note" id="rbNote">Do rebríčka: <b>+' + rb + '</b>' + (rb < T.stats.points - T.stats.bonus ? ' – pozície, ktoré ti dnes už body dali, sa druhýkrát nerátajú' : '') + '. ' + rbLink('Rebríček') + '</p>' : '') +
+    return (WEB || OWN ? '<p class="tp-note" id="rbNote">Do rebríčka: <b>+' + rb + '</b>' + (rb < T.stats.points - T.stats.bonus ? ' – pozície, ktoré ti dnes už body dali, sa druhýkrát nerátajú' : '') + '. ' + rbLink('Rebríček') + '</p>' : '') +
       '<p class="tp-note">Body sa ukladajú: dnes spolu <b>' + s.today + '</b>, celkovo <b>' + s.total + '</b> – pozri kartu Pokrok v Prehliadke.' +
       (isBest ? ' <b>Tvoja najlepšia relácia v režime ' + PTS_MODES[mode] + '!</b>' : '') + '</p>';
   }
@@ -5634,7 +5636,7 @@ function OtvoreniaStart() {
     var p = ptsStore(), s = ptsSummary();
     var h = '<div class="sect">Body</div>';
     h += '<div class="tp-facts"><div><b>' + s.today + '</b>dnes</div><div><b>' + s.week + '</b>posledných 7 dní</div><div><b>' + s.total + '</b>celkovo</div></div>';
-    if (WEB) h += '<p class="hint">Do rebríčka dnes: <b>' + rbToday() + '</b>. Tá istá pozícia dá body do rebríčka raz za deň, bonus za sériu sa neráta. ' + rbLink('Rebríček') + '</p>';
+    if (WEB || OWN) h += '<p class="hint">Do rebríčka dnes: <b>' + rbToday() + '</b>. Tá istá pozícia dá body do rebríčka raz za deň, bonus za sériu sa neráta. ' + rbLink('Rebríček') + '</p>';
     var days = [], max = 0;
     for (var i = 13; i >= 0; i--) {
       var dt = daysBack(i), v = p.d[dayStr(dt)] || 0;
@@ -6451,7 +6453,19 @@ function OtvoreniaStart() {
   }
   function mvSave() { if (WEB) syTouch(); var raw = JSON.stringify(MV); try { localStorage.setItem(MSTORE, raw); MVRAW = raw; } catch (e) { /* nič */ } }
   function mvDay() { var m = mvLoad(), k = dayKey(); return m.days[k] || (m.days[k] = { a: 0, c: false }); }
-  function mvAnswer() { mvDay().a++; mvSave(); updateStreakChip(); }
+  function mvAnswer() { mvDay().a++; mvSave(); if (OWN) owAnswer(); updateStreakChip(); }
+  /* Séria je spoločná pre repertoáre zo stránky aj pre vlastné otvorenia. Dni z druhej strany (MVX) sa držia bokom:
+     len sa pripočítajú, nikdy sa neukladajú medzi vlastné, inak by sa pri ďalšom zápise počítali dvakrát. */
+  var MVX = {};
+  function mvOther(dni) {
+    MVX = {};
+    Object.keys(dni || {}).forEach(function (k) { var v = dni[k]; MVX[k] = v && typeof v === 'object' ? { a: +v.a || 0, c: !!v.c } : { a: +v || 0, c: false }; });
+    updateStreakChip();
+  }
+  function dayAll(k) {
+    var a = mvLoad().days[k], b = MVX[k];
+    return a && b ? { a: (a.a || 0) + b.a, c: !!(a.c || b.c) } : a || b || null;
+  }
   function mvCheckCleared() {
     if (!S.data) return;
     var d = mvDay();
@@ -6463,12 +6477,13 @@ function OtvoreniaStart() {
   function dayOk(d) { return !!d && (d.c || d.a >= 10); }
   function streak() {
     var m = mvLoad(), d = new Date(), n = 0;
-    var today = dayOk(m.days[dayKey(d)]);
+    var today = dayOk(dayAll(dayKey(d))), all = {};
     if (!today) d.setDate(d.getDate() - 1);
-    while (dayOk(m.days[dayKey(d)])) { n++; d.setDate(d.getDate() - 1); }
+    while (dayOk(dayAll(dayKey(d)))) { n++; d.setDate(d.getDate() - 1); }
     var best = 0, run = 0, prev = null;
-    Object.keys(m.days).sort().forEach(function (k) {
-      if (!dayOk(m.days[k])) { run = 0; prev = null; return; }
+    Object.keys(m.days).concat(Object.keys(MVX)).forEach(function (k) { all[k] = 1; });
+    Object.keys(all).sort().forEach(function (k) {
+      if (!dayOk(dayAll(k))) { run = 0; prev = null; return; }
       var t = new Date(k + 'T12:00:00');
       run = prev && Math.round((t - prev) / 86400000) === 1 ? run + 1 : 1;
       prev = t;
@@ -6759,7 +6774,7 @@ function OtvoreniaStart() {
       txMove(function () { txNames(done); });
     }
     try {
-      rq = indexedDB.open('treningOtvorenia', 1);
+      rq = indexedDB.open(OWN ? 'otvorenia-vlastne-' + OWN.user : 'treningOtvorenia', 1);
       rq.onupgradeneeded = function () { rq.result.createObjectStore('pgn'); };
       rq.onsuccess = function () { fin(rq.result); };
       rq.onerror = function () { fin(null); };
@@ -7074,6 +7089,13 @@ function OtvoreniaStart() {
     appKeys().forEach(function (k) { if (k !== BSTORE) { var v = lsGet(k); if (v != null) o[k] = v; } });
     return o;
   }
+  /* záloha je rovnaká zo samostatného súboru aj z vlastných otvorení na stránke, preto má kľúče vždy s rovnakou predponou */
+  var BAKKEY = 'treningOtvorenia.';
+  function bakPrefix(keys, from, to) {
+    var o = {};
+    Object.keys(keys).forEach(function (k) { if (k.indexOf(from) === 0 && typeof keys[k] === 'string') o[to + k.slice(from.length)] = keys[k]; });
+    return o;
+  }
   function bakCount(keys) {
     var n = { files: 0, prog: 0 };
     Object.keys(keys).forEach(function (k) { if (k.indexOf(TSTORE) === 0) n.files++; else if (k.indexOf(PSTORE) === 0) n.prog++; });
@@ -7085,11 +7107,12 @@ function OtvoreniaStart() {
       if (!texts) { alert('Zálohu sa nepodarilo vytvoriť – uložené repertoáre sa nedajú prečítať. Zatvor a znova otvor program a skús to ešte raz.'); return; }
       var now = new Date(), keys = bakCollect();
       Object.keys(texts).forEach(function (k) { keys[k] = texts[k]; });
+      keys = bakPrefix(keys, APPKEY, BAKKEY);
       var ds = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
       downloadText(JSON.stringify({ app: 'trening-otvorenia', kind: 'zaloha', v: 1, program: APP_VERSION, created: now.toISOString(), keys: keys }),
         'trening-otvorenia_zaloha_' + ds + '.json');
       var b = bakRead(); b.last = now.getTime(); bakWrite(b);
-      var n = bakCount(keys);
+      var n = bakCount(bakPrefix(keys, BAKKEY, APPKEY));
       toast('Záloha je uložená v súbore trening-otvorenia_zaloha_' + ds + '.json (' + n.files + ' ' + plural(n.files, 'repertoár', 'repertoáre', 'repertoárov') +
         ', pokrok k ' + n.prog + '). Odlož si ho mimo prehliadača.', 9000);
       renderLib();
@@ -7106,8 +7129,7 @@ function OtvoreniaStart() {
       if (!obj || obj.app !== 'trening-otvorenia' || obj.kind !== 'zaloha' || !obj.keys || typeof obj.keys !== 'object') {
         alert('Tento súbor nie je záloha z Tréningu otvorenia.'); return;
       }
-      var keys = {};
-      Object.keys(obj.keys).forEach(function (k) { if (k.indexOf(APPKEY) === 0 && typeof obj.keys[k] === 'string') keys[k] = obj.keys[k]; });
+      var keys = bakPrefix(obj.keys, BAKKEY, APPKEY);
       var n = bakCount(keys), d = new Date(obj.created || 0);
       var when = isNaN(d.getTime()) || !obj.created ? '' : ' z ' + d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear();
       if (!confirm('Obnoviť zo zálohy' + when + '? Obsahuje ' + n.files + ' ' + plural(n.files, 'repertoár', 'repertoáre', 'repertoárov') + ' a pokrok k ' + n.prog +
@@ -7853,6 +7875,7 @@ function OtvoreniaStart() {
       syWith(function () { syMerge(r.zaznamy, r.meta, r.dni, r.odznaky); });
       syKnow(r.zaznamy, r.meta, r.verzia);
       SY.days = {}; Object.keys(r.dni || {}).forEach(function (k) { SY.days[k] = syCanon(r.dni[k]); });
+      mvOther(r.vlastne);
       SY.badges = {}; Object.keys(r.odznaky || {}).forEach(function (k) { SY.badges[k] = 1; });
       SY.last = Date.now();
       syAfterMerge();
@@ -8043,7 +8066,7 @@ function OtvoreniaStart() {
   function renderToday() {
     var el = $('today');
     if (!S.data) { el.innerHTML = '<p class="welcome">Najprv načítaj PGN súbor.</p>'; return; }
-    var x = todayState(), rows = [], main = false, d = mvLoad().days[dayKey()] || { a: 0, c: false }, s = streak();
+    var x = todayState(), rows = [], main = false, d = dayAll(dayKey()) || { a: 0, c: false }, s = streak();
     function btn(act, text, i) { var p = !main; main = true; return '<button class="btn' + (p ? ' primary' : '') + '" data-td="' + act + '"' + (i ? ' data-i="' + i + '"' : '') + '>' + text + '</button>'; }
     function nm(c) { return 'kapitola ' + c.index + ' · ' + esc(dispText(c.name)); }
     var h = '<div class="td-head"><h3>Čo dnes</h3><span class="td-goal' + (s.today ? ' ok' : '') + '">' +
@@ -8072,7 +8095,7 @@ function OtvoreniaStart() {
 
     if (x.base && !x.baseDone) h += '<div class="td-base"><div><b>Základ repertoára</b> <span class="hint">naučené ' + x.base.seen + ' z ' + x.base.n + ' · skúšky ' + x.base.exam + ' z ' + x.base.n + '</span></div>' +
       '<div class="pbar"><div class="good" style="width:' + Math.round(100 * x.base.exam / x.base.n) + '%"></div></div><p class="hint">Keď zvládneš skúšku zo všetkých základných kapitol, program ti ponúkne zvyšné.</p></div>';
-    if (WEB) h += '<p class="td-other">\uD83C\uDFC6 ' + rbLink('Rebríček') + ' · dnes máš ' + rbToday() + ' ' + plural(rbToday(), 'bod', 'body', 'bodov') + '</p>';
+    if (WEB || OWN) h += '<p class="td-other">\uD83C\uDFC6 ' + rbLink('Rebríček') + ' · dnes máš ' + rbToday() + ' ' + plural(rbToday(), 'bod', 'body', 'bodov') + '</p>';
     h += '<div id="tdOther">' + otherHtml() + '</div>';
     el.innerHTML = h;
     otherLoad();
@@ -8084,11 +8107,11 @@ function OtvoreniaStart() {
     return '<p class="td-other">Na opakovanie máš aj: ' + TD.other.map(function (o) { return '<a href="otvorenia.html?r=' + encodeURIComponent(o.kluc) + '&amp;opakovat=1">' + esc(o.nazov) + ' (' + o.due + ')</a>'; }).join(', ') + '</p>';
   }
   function otherLoad() {
-    if (!WEB || Date.now() - TD.at < 300000) return;
+    if (!(WEB || OWN) || Date.now() - TD.at < 300000) return;
     TD.at = Date.now();
     sbFetch('rpc/otvorenia_zoznam', { method: 'POST', body: '{}' }).then(function (r) {
       var t = dayKey();
-      TD.other = (r || []).filter(function (o) { return o.kluc !== WEB.rep.kluc && o.nahraty && o.prehlad; }).map(function (o) {
+      TD.other = (r || []).filter(function (o) { return !(WEB && o.kluc === WEB.rep.kluc) && o.nahraty && o.prehlad; }).map(function (o) {
         var n = 0, rada = o.prehlad.rada || {};
         Object.keys(rada).forEach(function (k) { if (k <= t) n += +rada[k] || 0; });
         return { kluc: o.kluc, nazov: o.nazov, due: n };
@@ -8118,6 +8141,112 @@ function OtvoreniaStart() {
     }
   }
   function backText() { return S.tab === 'today' ? 'Späť na Čo dnes' : 'Späť na prehliadku'; }
+  /* ===================================================================
+     VLASTNÉ OTVORENIA na sachovytrening.eu (OWN)
+     Súbor PGN, jeho názov, kapitoly, pozície aj chyby zostávajú v prehliadači hráča – program tu beží ako samostatný súbor.
+     Na server ide JEDINÁ vec: za každý deň počet odpovedí a body do rebríčka (funkcia otvorenia_vlastne_zapis, skript 34).
+     Nič iné sa odtiaľto posielať nesmie.
+     =================================================================== */
+  var OW = { key: OWN ? 'otvorenia.' + OWN.user + '.vlbody' : '', known: {}, timer: null, busy: false, fails: 0, ready: false, left: '' };
+  var OW_WAIT = 10000;
+
+  /* { d: { deň: { o: odpovedí, b: bodov } }, rb: { d: deň, k: { odtlačok pozície: 1 } } } – odtlačky zostávajú tu, server ich nedostane.
+     Je mimo zálohy: záloha požičaná inému hráčovi mu nesmie priniesť cudzie body. */
+  function owLoad() {
+    var x = null;
+    try { x = JSON.parse(localStorage.getItem(OW.key) || 'null'); } catch (e) { x = null; }
+    if (!x || !x.d) x = { d: {}, rb: null };
+    return x;
+  }
+  function owSave(x) {
+    Object.keys(x.d).sort().slice(0, -31).forEach(function (k) { delete x.d[k]; });
+    try { localStorage.setItem(OW.key, JSON.stringify(x)); } catch (e) { /* nič */ }
+    owTouch();
+  }
+  function owDay(x) { var k = dayKey(); return x.d[k] || (x.d[k] = { o: 0, b: 0 }); }
+  function owAnswer() { var x = owLoad(); owDay(x).o++; owSave(x); owMark(); }
+  function owMark() { try { localStorage.setItem('otvorenia.' + OWN.user + '.posledneVl', String(Date.now())); } catch (e) { /* nič */ } }      // z menu sa otvorí posledný tréning
+  function owPoints(key, n) {                                  // tá istá pozícia dá body raz za deň, aj keď je vo viacerých súboroch
+    var x = owLoad(), t = dayKey(), h = Repertoire.hash(key).toString(36);
+    if (!x.rb || x.rb.d !== t) x.rb = { d: t, k: {} };
+    if (x.rb.k[h]) return 0;
+    x.rb.k[h] = 1; owDay(x).b += n; owSave(x);
+    return n;
+  }
+  function owToday() { var d = owLoad().d[dayKey()]; return d ? d.b : 0; }
+
+  function owDiff() {
+    var x = owLoad(), out = {};
+    Object.keys(x.d).forEach(function (k) { var a = x.d[k], b = OW.known[k]; if (a.o > 0 && (!b || a.o !== b.o || a.b !== b.b)) out[k] = { o: a.o, b: a.b }; });
+    return out;
+  }
+  function owPush() {
+    clearTimeout(OW.timer); OW.timer = null;
+    if (OW.busy) return;
+    if (!owUserOk()) return;
+    var d = owDiff();
+    if (OW.ready && !Object.keys(d).length) return;
+    OW.busy = true;
+    sbFetch('rpc/otvorenia_vlastne_zapis', { method: 'POST', body: JSON.stringify({ p_dni: d }) }).then(function (r) {
+      Object.keys(d).forEach(function (k) { OW.known[k] = d[k]; });
+      OW.busy = false; OW.fails = 0; OW.ready = true;
+      mvOther(r && r.dni);
+      if (S.data && S.tab === 'today' && T.mode === 'view') renderToday();
+      owNote('');
+      if (Object.keys(owDiff()).length) owTouch();
+    }, function (e) {
+      OW.busy = false; OW.fails++;
+      console.warn('Body z vlastných otvorení sa zatiaľ neodoslali:', e);
+      if (Object.keys(d).length) owNote('Body zatiaľ neodoslané');
+      owTouch(Math.min(300000, 15000 * Math.pow(2, OW.fails - 1)));
+    });
+  }
+  function owUserOk() { var u = typeof getCurrentUser === 'function' ? getCurrentUser() : null; return !!u && u.id === OWN.user; }
+  function owTouch(ms) { if (!OW.timer) OW.timer = setTimeout(owPush, ms || OW_WAIT); }
+  function owLeave() {
+    var d = owDiff(), sig = JSON.stringify(d);
+    if (sig === '{}' || sig === OW.left || !owUserOk()) return;
+    OW.left = sig;
+    sbZapisPriOdchode('rpc/otvorenia_vlastne_zapis', { p_dni: d });
+  }
+  function owNote(t) {
+    var el = $('syncNote');
+    el.hidden = !t; el.textContent = t;
+    el.title = t ? 'Tréning je uložený v tomto prehliadači. Body program odošle sám, hneď ako to pôjde.' : '';
+  }
+  var OWN_TEXT = 'Súbor, jeho názov, ťahy aj tvoj pokrok zostávajú len v tomto prehliadači. Nevidí ich tréner, admin ani iný hráč. ' +
+    'Na sachovytrening.eu sa posiela len to, v ktorý deň si trénoval, koľko odpovedí si dal a koľko bodov si získal.';
+  function owStart() {
+    $('webBack').hidden = false; $('webMenu').hidden = false;
+    $('fileInfo').textContent = 'Vlastné otvorenia – vyber súbor PGN.';
+    $('notation').innerHTML = '<div class="welcome"><p><b>Trénuj zo svojho súboru PGN.</b></p><p>' + OWN_TEXT + '</p>' +
+      '<p><label class="btn primary" for="fileInput">Načítať PGN</label></p>' +
+      '<p class="hint">Preto tu pokrok neprejde na iné zariadenie sám. Zálohu všetkých svojich repertoárov uložíš a obnovíš v okne <b>Knižnica</b>; prenesieš ju ňou aj do iného počítača alebo mobilu. ' +
+      'Prejde sem aj záloha zo samostatného programu trening-otvorenia.html.</p>' +
+      '<p class="hint">Na cudzom alebo spoločnom počítači vlastné súbory radšej nenačítavaj – zostali by v ňom.</p></div>';
+    $('commentBox').innerHTML = '';
+    var note = document.createElement('p');
+    note.className = 'hint own-note'; note.textContent = OWN_TEXT;
+    $('libList').parentNode.insertBefore(note, $('libList'));
+    window.addEventListener('pagehide', owLeave);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) owLeave(); else { OW.left = ''; owTouch(500); } });
+    window.addEventListener('online', function () { if (OW.fails) owPush(); });
+    $('syncNote').addEventListener('click', owPush);
+    document.addEventListener('click', function (e) {          // rebríček má ukázať aj posledné body: najprv sa dokončí zápis (najviac 2 s)
+      var l = e.target.closest && e.target.closest('a[data-go]'), t0 = Date.now();
+      if (!l || e.ctrlKey || e.metaKey || e.shiftKey || !Object.keys(owDiff()).length) return;
+      e.preventDefault(); owPush();
+      (function wait() { if (OW.fails || Date.now() - t0 > 2000 || (!OW.busy && !Object.keys(owDiff()).length)) location.href = l.href; else setTimeout(wait, 60); })();
+    });
+    owPush();
+  }
+  /* repertoár je načítaný: prvé je Čo dnes; prehliadač sa požiada, aby údaje sám nemazal */
+  function owLoaded(review) {
+    if (!S.data) return;
+    owMark();
+    if (!review && T.mode === 'view') switchTab('today');
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* nič */ }); } catch (e) { /* nič */ }
+  }
 
 
   /* ---------- štart ---------- */
@@ -8176,6 +8305,7 @@ function OtvoreniaStart() {
     });
     return;
   }
+  if (OWN) owStart();
   var startName = stored && stored.fileName ? stored.fileName : '', startText = null;
   var older = !!stored && lsGet(LSTORE) == null;           // údaje sú zo staršej verzie programu
   if (stored && stored.pgn) { startText = stored.pgn; S.forceStore = true; if (!startName) startName = 'PGN'; }
@@ -8194,7 +8324,7 @@ function OtvoreniaStart() {
     if (startText) startWith(startText);
     else if (startName) libText(startName, startWith);
   });
-  if (older) toast('Nové: Knižnica repertoárov. Program si teraz pamätá viac súborov PGN – klikni na tlačidlo Knižnica vpravo hore.', 12000);
+  if (older && !OWN) toast('Nové: Knižnica repertoárov. Program si teraz pamätá viac súborov PGN – klikni na tlačidlo Knižnica vpravo hore.', 12000);
   bakRemind();
 })();
 

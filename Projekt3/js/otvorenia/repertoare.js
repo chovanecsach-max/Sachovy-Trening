@@ -1,6 +1,6 @@
 // repertoare.js – zoznam repertoárov na stránke otvorenia.html (sachovytrening.eu)
 // Hráč: výber repertoára a jeho pokrok. Admin: navyše nahrávanie PGN, názvy, poradie a zverejnenie.
-(window.VERZIE = window.VERZIE || {})['repertoare.js'] = '2026-12-24';
+(window.VERZIE = window.VERZIE || {})['repertoare.js'] = '2026-12-25';
 
 function OtvoreniaZoznam(admin) {
   'use strict';
@@ -21,7 +21,7 @@ function OtvoreniaZoznam(admin) {
     '<header class="top"><a class="btn" href="index.html">&larr; Menu</a><div class="brand">Tréning otvorenia</div></header>' +
     '<main class="rl"><div class="rl-head"><h1>Repertoáre</h1><a class="btn" href="otvorenia.html?rebricek=1">\uD83C\uDFC6 Rebríček</a>' +
     (admin ? '<label class="btn primary">Nahrať PGN<input type="file" id="rlFile" accept=".pgn" multiple hidden></label>' : '') + '</div>' +
-    '<div id="rlUp"></div><div id="rlMsg" class="rl-msg" hidden></div><div id="rlList"><p class="hint">Načítavam repertoáre\u2026</p></div></main>';
+    '<div id="rlUp"></div><div id="rlMsg" class="rl-msg" hidden></div><div id="rlList"><p class="hint">Načítavam repertoáre\u2026</p></div>' + own() + '</main>';
   if (admin) $('rlFile').addEventListener('change', function (e) { take([].slice.call(e.target.files)); e.target.value = ''; });
   $('rlList').addEventListener('click', onList);
   $('rlUp').addEventListener('click', onUp);
@@ -29,6 +29,13 @@ function OtvoreniaZoznam(admin) {
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !QUEUE.length) load(true); });
   load();
 
+  /* vlastné súbory hráča: stránka o nich vie len to, že sú v tomto prehliadači */
+  function own() {
+    var n = 0;
+    try { n = Object.keys((JSON.parse(localStorage.getItem('otvorenia.' + getCurrentUser().id + '.vlastne.kniznica') || '{}').files) || {}).length; } catch (e) { n = 0; }
+    return '<section class="panel rl-own"><div class="rl-main"><h2>Vlastné otvorenia</h2><p class="rl-sub">Trénuj zo svojho súboru PGN. Súbor aj pokrok zostávajú len v tomto prehliadači, nevidí ich tréner ani admin. Body sa rátajú do rebríčka.' +
+      (n ? ' Máš tu ' + pl(n, 'súbor', 'súbory', 'súborov') + '.' : '') + '</p></div><div class="rl-act"><a class="btn" href="otvorenia.html?vlastne=1">' + (n ? 'Pokračovať' : 'Otvoriť') + '</a></div></section>';
+  }
   function msg(t, bad) { var m = $('rlMsg'); m.hidden = !t; m.textContent = t || ''; m.classList.toggle('bad', !!bad); }
 
   /* ---------- zoznam ---------- */
@@ -98,7 +105,7 @@ function OtvoreniaZoznam(admin) {
   function base(c) { return Object.keys(c.headers).some(function (k) { return k.toLowerCase() === 'zaklad' && !/^\s*(0|-|\?*)\s*$/.test(c.headers[k]); }); }
   function freeKey(name) {
     var k = slug(name); if (k.length < 3) k = 'repertoar-' + (k || 'x');
-    var used = LIST.map(function (r) { return r.kluc; }).concat(QUEUE.map(function (q) { return q.kluc; })), n = 2, x = k;
+    var used = ['vlastne'].concat(LIST.map(function (r) { return r.kluc; })).concat(QUEUE.map(function (q) { return q.kluc; })), n = 2, x = k;
     while (used.indexOf(x) >= 0) x = k + '-' + n++;
     return x;
   }
