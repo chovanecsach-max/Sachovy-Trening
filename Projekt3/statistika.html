@@ -439,7 +439,7 @@ th:nth-child(1), th:nth-child(2) { z-index: 3; }
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 // Vypíše sa v konzole, alebo na mobile po pridaní ?verzia do adresy.
 // Mechanika je v player.js pri funkcii verzie().
-(window.VERZIE = window.VERZIE || {})['statistika.html'] = '2026-11-05';
+(window.VERZIE = window.VERZIE || {})['statistika.html'] = '2026-12-25';
 
 // ─── Kontext prihláseného používateľa ───────────────────────────────────────
 const USER_ROLE         = sessionStorage.getItem('user_role') || '';
@@ -884,6 +884,22 @@ async function fetchTrenerMap() {
   }
 }
 
+// ─── Celkový čas z histórie tréningu ────────────────────────────────────────
+// Stĺpec players.total_time rastie len pri PRVOM pokuse o úlohu, opakovania
+// (napr. „Skús znova") sa doň nepripočítavajú. „Čas za obdobie" ich však ráta,
+// takže celkový čas vychádzal menší než čas za obdobie. Funkcia
+// statistika_cas_celkom (35-statistika-cas-celkom.sql) spočíta celú históriu
+// rovnako ako čas za obdobie. Kým v databáze nie je, použije sa pôvodný stĺpec.
+async function fetchCasCelkom() {
+  try {
+    const rows = await sbFetchAll('rpc/statistika_cas_celkom?order=player_id.asc');
+    return new Map(rows.map(r => [Number(r.player_id), Number(r.sekund) || 0]));
+  } catch (e) {
+    console.warn('Celkový čas z histórie sa nenačítal, použije sa stĺpec total_time:', e);
+    return null;
+  }
+}
+
 // ─── Hlavná funkcia načítania štatistiky ─────────────────────────────────────
 async function loadStats() {
   const dateFrom = document.getElementById('dateFrom').value;
@@ -903,7 +919,7 @@ async function loadStats() {
     }
 
     // Načítaj trénerov pre admin view
-    const trenerMap = await fetchTrenerMap();
+    const [trenerMap, casCelkom] = await Promise.all([fetchTrenerMap(), fetchCasCelkom()]);
 
     // Oddeľ pseudo-hráča (tréner/admin sám seba) od skutočných hráčov
     const selfPlayer = players.find(p => p._isSelf);
@@ -961,21 +977,22 @@ async function loadStats() {
         zrucnosti:    sada(log.zrucnosti),
         dateFrom,
         dateTo,
-        totalTime:    Number(p.total_time || 0),
-        eloTaktika:   p.elo_taktika   ?? 1000,
-        eloStrategia: p.elo_strategia ?? 1000,
-        eloKoncovka:  p.elo_koncovka  ?? 1000,
-        eloMix:       p.elo           ?? 1000,
-        eloZrucnosti: p.elo_zrucnosti ?? 1000,
-        // 9 zručností — default 1200 (ako v DB pre elo_<zručnosť>)
-        skills: SKILL_COLS.reduce((o, c) => { o[c.field] = p[c.field] ?? 1200; return o; }, {})
+        isSelf:       !!p._isSelf,   // tréner/admin bez hráčskeho záznamu — ELO nemá
+        totalTime:    casCelkom ? (casCelkom.get(Number(p.id)) || 0) : Number(p.total_time || 0),
+        eloTaktika:   eloHodnota(p.elo_taktika),
+        eloStrategia: eloHodnota(p.elo_strategia),
+        eloKoncovka:  eloHodnota(p.elo_koncovka),
+        eloMix:       eloHodnota(p.elo),
+        eloZrucnosti: eloHodnota(p.elo_zrucnosti),
+        // 9 zručností — náhradná hodnota je spoločná (ELO_DEFAULT v player.js)
+        skills: SKILL_COLS.reduce((o, c) => { o[c.field] = eloHodnota(p[c.field]); return o; }, {})
       };
     });
 
     renderTableHead();
     renderTable();
 
-    const label = IS_HRAC ? 'Tvoja štatistika' : `Načítaných ${players.length} hráčov`;
+    const label = IS_HRAC ? 'Tvoja štatistika' : `Načítaných ${realPlayers.length} hráčov`;
     setStatus(`${label}. Obdobie: ${formatDate(dateFrom)} — ${formatDate(dateTo)}`, 'success');
     document.getElementById('exportBtn').style.display = '';
     document.getElementById('pgnBtn').style.display = '';
@@ -1021,14 +1038,14 @@ function renderTable() {
     // ELO bunky podľa pohľadu (súhrnné ELO zvýraznené tučným)
     let eloCells;
     if (statsView === 'skills') {
-      eloCells = SKILL_COLS.map(c => `<td>${r.skills[c.field]}</td>`).join('')
-               + `<td><strong>${r.eloZrucnosti}</strong></td>`;
+      eloCells = SKILL_COLS.map(c => `<td>${r.isSelf ? '—' : r.skills[c.field]}</td>`).join('')
+               + `<td><strong>${r.isSelf ? '—' : r.eloZrucnosti}</strong></td>`;
     } else {
       eloCells = `
-      <td>${r.eloTaktika}</td>
-      <td>${r.eloStrategia}</td>
-      <td>${r.eloKoncovka}</td>
-      <td><strong>${r.eloMix}</strong></td>`;
+      <td>${r.isSelf ? '—' : r.eloTaktika}</td>
+      <td>${r.isSelf ? '—' : r.eloStrategia}</td>
+      <td>${r.isSelf ? '—' : r.eloKoncovka}</td>
+      <td><strong>${r.isSelf ? '—' : r.eloMix}</strong></td>`;
     }
 
     const tr = document.createElement('tr');
@@ -1095,7 +1112,7 @@ function exportXlsx() {
     const elo = statsView === 'skills'
       ? [...SKILL_COLS.map(c => r.skills[c.field]), r.eloZrucnosti]
       : [r.eloTaktika, r.eloStrategia, r.eloKoncovka, r.eloMix];
-    return [...common, ...elo];
+    return [...common, ...(r.isSelf ? elo.map(() => '') : elo)];
   });
 
   const dateFrom = document.getElementById('dateFrom').value;
@@ -1190,13 +1207,20 @@ async function exportPgn() {
     const skillIds = [...new Set([...idsOf('skill_puzzles'), ...idsOf(null)])];
 
     // Načítaj z puzzles aj skill_puzzles paralelne
+    // Po dávkach: jedna odpoveď má najviac 1000 riadkov a dlhá adresa dotazu
+    // by zlyhala. Chyba sa neprehltne — radšej hláška než neúplný súbor.
+    async function poDavkach(tabulka, ids, stlpce) {
+      const DAVKA = 200;
+      let vsetky = [];
+      for (let i = 0; i < ids.length; i += DAVKA) {
+        const cast = ids.slice(i, i + DAVKA).join(',');
+        vsetky = vsetky.concat(await sbFetch(`${tabulka}?id=in.(${cast})&select=${stlpce}`) || []);
+      }
+      return vsetky;
+    }
     const [puzRows, skillRows] = await Promise.all([
-      puzIds.length
-        ? sbFetch(`puzzles?id=in.(${puzIds.join(',')})&select=id,title,fen,category,prompt,solution_tree`).catch(() => [])
-        : [],
-      skillIds.length
-        ? sbFetch(`skill_puzzles?id=in.(${skillIds.join(',')})&select=id,title,fen,skill_type,prompt,solutions`).catch(() => [])
-        : []
+      poDavkach('puzzles',       puzIds,   'id,title,fen,category,prompt,solution_tree'),
+      poDavkach('skill_puzzles', skillIds, 'id,title,fen,skill_type,prompt,solutions')
     ]);
 
     // Dve oddelené mapy — žiadne prepisovanie medzi tabuľkami
@@ -1442,11 +1466,28 @@ async function initCharts() {
   }
 }
 
+// Začiatok obdobia grafov: polnoc prvého dňa. „7 dní" je dnešok a šesť dní
+// pred ním. Bez zarovnania na polnoc bol prvý deň v grafe len od hodiny,
+// v ktorej sa graf otvoril, takže jeho čas vychádzal menší.
+function zaciatokGrafov() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - (chartDays - 1));
+  return d;
+}
+
 // ─── Načítanie dát a render ────────────────────────────────────
+let chartPoradie = 0;   // číslo posledného načítania grafov
+
 async function loadChartData() {
-  const start = new Date();
-  start.setDate(start.getDate() - chartDays);
+  // Pri rýchlom prepnutí hráča môže staršia odpoveď prísť neskôr — tá sa zahodí
+  const poradie = ++chartPoradie;
+  const start = zaciatokGrafov();
   const startISO = start.toISOString();
+
+  // Staré údaje preč hneď: inak by export po prepnutí na hráča bez tréningu
+  // uložil čísla predchádzajúceho hráča.
+  zrusGrafy();
 
   hideChartMsg('eloMsg');
   hideChartMsg('skillEloMsg');
@@ -1467,6 +1508,7 @@ async function loadChartData() {
     const eloData = await sbFetchAll(
       `elo_history?${eloFilter}&created_at=gte.${startISO}&select=category,elo_value,created_at&order=created_at.asc,id.asc`
     );
+    if (poradie !== chartPoradie) return;
     if (!eloData || !eloData.length) {
       showChartMsg('eloMsg',      'Žiadne ELO dáta pre toto obdobie. Dáta sa zbierajú od ďalšieho tréningu.');
       showChartMsg('skillEloMsg', 'Žiadne ELO dáta pre toto obdobie. Dáta sa zbierajú od ďalšieho tréningu.');
@@ -1476,8 +1518,11 @@ async function loadChartData() {
       lastEloData = eloData;
       renderEloChart(eloData);
       renderSkillEloChart(eloData);
+      document.getElementById('chartExportBtn').style.display = '';
     }
   } catch(e) {
+    if (poradie !== chartPoradie) return;
+    showChartMsg('skillEloMsg', 'Chyba pri načítaní ELO histórie: ' + e.message);
     showChartMsg('eloMsg', 'Chyba pri načítaní ELO histórie: ' + e.message);
     console.error(e);
   }
@@ -1487,6 +1532,7 @@ async function loadChartData() {
     const timeData = await sbFetchAll(
       `training_log?${timeFilter}&created_at=gte.${startISO}&select=time_spent,created_at&order=created_at.asc,id.asc`
     );
+    if (poradie !== chartPoradie) return;
     if (!timeData || !timeData.length) {
       showChartMsg('timeMsg', 'Žiadne tréningové dáta pre toto obdobie.');
       if (timeChartInst) { timeChartInst.destroy(); timeChartInst = null; }
@@ -1496,6 +1542,7 @@ async function loadChartData() {
       document.getElementById('chartExportBtn').style.display = '';
     }
   } catch(e) {
+    if (poradie !== chartPoradie) return;
     showChartMsg('timeMsg', 'Chyba pri načítaní tréningového času: ' + e.message);
     console.error(e);
   }
@@ -1676,8 +1723,12 @@ function renderTimeChart(data) {
     const day = localDay(row.created_at);
     byDay[day] = (byDay[day] || 0) + Number(row.time_spent || 0);
   });
-  const days   = Object.keys(byDay).sort();
-  const values = days.map(d => Math.round(byDay[d] / 60)); // sekundy → minúty
+  // Všetky dni obdobia, aj bez tréningu — inak sa prestávka v grafe stratí
+  const days = [];
+  for (const d = zaciatokGrafov(), dnes = todayLocal(); localDay(d) <= dnes; d.setDate(d.getDate() + 1)) {
+    days.push(localDay(d));
+  }
+  const values = days.map(d => Math.round((byDay[d] || 0) / 60)); // sekundy → minúty
 
   const ctx = document.getElementById('timeChart').getContext('2d');
   const existingTime = Chart.getChart('timeChart');
@@ -1826,8 +1877,11 @@ function exportChartsXlsx() {
 
   // Názov súboru podľa hráča a periódy
   const end = todayLocal();
-  const start = localDay(Date.now() - chartDays * 86400000);
-  XLSX.writeFile(wb, `Grafy_${start}_${end}.xlsx`);
+  const start = localDay(zaciatokGrafov());
+  const sel   = document.getElementById('chartPlayerSelect');
+  const meno  = (IS_HRAC ? USER_NICK : (sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : ''))
+                  .trim().replace(/[\\/:*?"<>|\s]+/g, '_');
+  XLSX.writeFile(wb, `Grafy_${meno ? meno + '_' : ''}${start}_${end}.xlsx`);
 }
 
 // ─── ELO legenda s prepínaním sérií ───────────────────────────
@@ -1891,13 +1945,18 @@ function hideChartMsg(id) {
   if (!el) return;
   el.style.display = 'none';
 }
-function clearCharts() {
+// Zruší grafy aj údaje pre export
+function zrusGrafy() {
   if (eloChartInst)      { eloChartInst.destroy();      eloChartInst      = null; }
   if (skillEloChartInst) { skillEloChartInst.destroy(); skillEloChartInst = null; }
   if (timeChartInst)     { timeChartInst.destroy();     timeChartInst     = null; }
   lastEloData  = null;
   lastTimeData = null;
   document.getElementById('chartExportBtn').style.display = 'none';
+}
+function clearCharts() {
+  chartPoradie++;          // rozbehnuté načítanie už nemá čo vykresliť
+  zrusGrafy();
   showChartMsg('eloMsg',      'Vyber hráča pre zobrazenie grafu.');
   showChartMsg('skillEloMsg', 'Vyber hráča pre zobrazenie grafu.');
   showChartMsg('timeMsg',     'Vyber hráča pre zobrazenie grafu.');
