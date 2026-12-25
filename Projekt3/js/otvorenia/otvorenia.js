@@ -1,4 +1,4 @@
-// otvorenia.js – Tréning otvorenia, verzia 4.0 · 25. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 4.1 · 25. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
 (window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-25';
 
@@ -2913,7 +2913,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 4.0 · 25. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 4.1 · 25. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -8221,8 +8221,7 @@ function OtvoreniaStart() {
     $('fileInfo').textContent = 'Vlastné otvorenia – vyber súbor PGN.';
     $('notation').innerHTML = '<div class="welcome"><p><b>Trénuj zo svojho súboru PGN.</b></p><p>' + OWN_TEXT + '</p>' +
       '<p><label class="btn primary" for="fileInput">Načítať PGN</label></p>' +
-      '<p class="hint">Preto tu pokrok neprejde na iné zariadenie sám. Zálohu všetkých svojich repertoárov uložíš a obnovíš v okne <b>Knižnica</b>; prenesieš ju ňou aj do iného počítača alebo mobilu. ' +
-      'Prejde sem aj záloha zo samostatného programu trening-otvorenia.html.</p>' +
+      '<p class="hint">Preto tu pokrok neprejde na iné zariadenie sám. Zálohu všetkých svojich repertoárov uložíš a obnovíš v okne <b>Knižnica</b>; prenesieš ich ňou aj do iného počítača alebo mobilu.</p>' +
       '<p class="hint">Na cudzom alebo spoločnom počítači vlastné súbory radšej nenačítavaj – zostali by v ňom.</p></div>';
     $('commentBox').innerHTML = '';
     var note = document.createElement('p');

@@ -19,7 +19,7 @@ function OtvoreniaZoznam(admin) {
   document.body.className = 'web weblist';
   document.body.innerHTML =
     '<header class="top"><a class="btn" href="index.html">&larr; Menu</a><div class="brand">Tréning otvorenia</div></header>' +
-    '<main class="rl"><div class="rl-head"><h1>Repertoáre</h1><a class="btn" href="otvorenia.html?rebricek=1">\uD83C\uDFC6 Rebríček</a>' +
+    '<main class="rl"><div class="rl-head"><h1>Repertoáre</h1><a class="btn" href="otvorenia-start.html">Rýchly štart</a><a class="btn" href="otvorenia.html?rebricek=1">\uD83C\uDFC6 Rebríček</a>' +
     (admin ? '<label class="btn primary">Nahrať PGN<input type="file" id="rlFile" accept=".pgn" multiple hidden></label>' : '') + '</div>' +
     '<div id="rlUp"></div><div id="rlMsg" class="rl-msg" hidden></div><div id="rlList"><p class="hint">Načítavam repertoáre\u2026</p></div>' + own() + '</main>';
   if (admin) $('rlFile').addEventListener('change', function (e) { take([].slice.call(e.target.files)); e.target.value = ''; });
