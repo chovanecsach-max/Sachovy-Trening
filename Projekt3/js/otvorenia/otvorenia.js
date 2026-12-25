@@ -1,4 +1,4 @@
-// otvorenia.js – Tréning otvorenia, verzia 4.1 · 25. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 4.2 · 25. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
 (window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-25';
 
@@ -2913,7 +2913,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 4.1 · 25. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 4.2 · 25. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -2961,7 +2961,7 @@ function OtvoreniaStart() {
     settings: {
       color: 'w', flip: false, notation: 'sk', showComments: true,
       mvFrom: null, mvTo: null, useMdl: true, selected: [], chapter: 1,
-      rewind: true, lineOrder: 'seq', skipShared: true, qCount: 20, pick: 'weak', newPerDay: 10,
+      rewind: true, lineOrder: 'seq', skipShared: true, qCount: 20, pick: 'weak', newLines: 1,
       engineJudge: true, sparStart: 'end', sparLen: 10, sparElo: 1700, sparSurprise: false, sprintSecs: 60,
       anaDepth: 20, anaOn: false, unlock: false, chooseVar: true, blind: false, learnSkip: true, fastSecs: 30, series: 1, moreOpen: false,
       reviewMax: 50, timeBar: true
@@ -4165,7 +4165,7 @@ function OtvoreniaStart() {
     random: 'Náhodné pozície z vybraných kapitol. Pred otázkou sa rýchlo prehrajú posledné ťahy, potom zahráš nasledujúci ťah.',
     sprint: 'Náhodné pozície na čas – čo najviac správnych ťahov za 60 alebo 120 sekúnd. Prvá chyba šprint ukončí.',
     spar: 'Hráš s motorom od konca prípravy – tam, kde ti skončí teória. Po zvolenom počte ťahov motor vyhodnotí, či si pozíciu udržal.',
-    review: 'Pozície, ktoré sú podľa intervalov na rade, a nové ťahy (najviac určený počet denne). Ide sa po líniách: pozície z tej istej línie nasledujú za sebou v súvislosti. Nové ťahy sa najprv ukážu fialovou šípkou a neskôr v tej istej relácii sa na ne program opýta.'
+    review: 'Pozície, ktoré sú dnes na rade, a nové línie. Nová línia nadväzuje na to, čo už vieš: známy začiatok sa prehrá, nové ťahy ukáže fialová šípka a potom si ich zahráš bez šípok.'
   };
 
   function renderSetup() {
@@ -4301,18 +4301,22 @@ function OtvoreniaStart() {
     var st = S.settings, rc = reviewCounts();
     var fp = fullPlan(), s = Progress.summarize(fp.pool.map(function (q) { return q.key; }), pgLoad().recs, Date.now());
     h += '<div class="tp-facts"><div><b>' + rc.due + '</b>na rade dnes</div>' +
-      '<div><b>' + rc.newAvail + '</b>' + plural(rc.newAvail, 'nový ťah', 'nové ťahy', 'nových ťahov') + '</div>' +
+      '<div><b>' + rc.newAvail + '</b>' + plural(rc.newAvail, 'nová línia', 'nové línie', 'nových línií') + (rc.newMoves ? ' (' + rc.newMoves + ' ' + plural(rc.newMoves, 'ťah', 'ťahy', 'ťahov') + ')' : '') + '</div>' +
       '<div><b>' + s.pct + ' %</b>zvládnuté otvorenie</div></div>';
     h += '<p class="tp-note">Hráš za <b>' + (st.color === 'w' ? 'bieleho' : 'čierneho') + '</b>, vo vybraných kapitolách. ' +
-      'Nových ťahov dnes už zaradených: ' + newToday() + ' z ' + st.newPerDay + '.</p>';
-    h += '<div class="row"><label class="lbl">Nové ťahy denne</label><div class="seg" id="optNew">' + [5, 10, 15, 20].map(function (n) {
-      return '<button data-v="' + n + '" class="' + (st.newPerDay === n ? 'on' : '') + '">' + n + '</button>';
+      (st.newLines ? 'Nové línie dnes: ' + newToday() + ' z ' + st.newLines + '.' : 'Nové línie sú vypnuté, Opakovanie len opakuje.') + '</p>';
+    h += '<div class="row"><label class="lbl">Nové línie denne</label><div class="seg" id="optNew">' + [0, 1, 3, 5].map(function (n) {
+      return '<button data-v="' + n + '" class="' + (st.newLines === n ? 'on' : '') + '">' + n + '</button>';
     }).join('') + '</div></div>';
-    var all = rc.due + rc.newAvail, mx = st.reviewMax || 0, now = mx ? Math.min(mx, all) : all;
+    var mx = st.reviewMax || 0, fit = newThatFit(rc.lines, rc.due, mx), all = rc.due + rc.newMoves, now = (mx ? Math.min(mx, rc.due) : rc.due) + newMoves(fit);
+    if (rc.lines.length) h += '<ul class="nl-list" id="newList">' + rc.lines.map(function (x) {
+      var n = x.items.length;
+      return '<li>' + (x.resume ? 'Dokončíš začatú líniu' : 'Nová línia') + ': kapitola ' + x.line.chapter.index + ' · ' + esc(dispText(x.line.chapter.name)) + ' <span class="hint">(' + n + ' ' + plural(n, 'nový ťah', 'nové ťahy', 'nových ťahov') + ')</span></li>';
+    }).join('') + '</ul>';
     h += '<div class="row"><label class="lbl">Pozícií v relácii</label><div class="seg" id="optMax">' + [20, 50, 0].map(function (n) {
       return '<button data-v="' + n + '" class="' + (mx === n ? 'on' : '') + '">' + (n || 'všetko') + '</button>';
     }).join('') + '</div></div>';
-    if (now < all) h += '<p class="tp-note" id="maxNote">V tejto relácii <b>' + now + '</b> z ' + all + ' pozícií – najprv tie, ktoré čakajú najdlhšie. Zvyšok príde v ďalšej relácii.</p>';
+    if (now < all) h += '<p class="tp-note" id="maxNote">V tejto relácii <b>' + now + '</b> z ' + all + ' pozícií – najprv tie, ktoré čakajú najdlhšie. ' + (fit.length < rc.lines.length ? (fit.length ? 'Ďalšie nové línie prídu' : plural(rc.lines.length, 'Nová línia príde', 'Nové línie prídu', 'Nové línie prídu')) + ' v ďalšej relácii.' : 'Zvyšok príde v ďalšej relácii.') + '</p>';
     if (rc.due + rc.newAvail) h += '<button class="btn primary big" id="tStart">Začať</button>';
     else h += '<p class="tp-ok">Na dnes máš hotovo.</p><p class="tp-note">' + esc(nextDueText() || 'Vo vybraných kapitolách nie je nič na opakovanie.') + '</p>';
     h += '<p class="tp-note" style="margin-top:14px">Správne na prvý pokus do ' + fastSecs() + ' s (čas na ťah je vo Viac nastavení vľavo' + (st.timeBar ? ', ukazuje ho pás pod šachovnicou' : '') + ') zvýši úroveň pozície o 1. Chyba alebo nápoveda ju zníži o dve úrovne a pozícia sa ešte v tejto relácii zopakuje. ' +
@@ -4500,18 +4504,18 @@ function OtvoreniaStart() {
       playPath(T.cur + 1, q.i - 1, q.i - 1 - T.cur > 6 ? 220 : 330, function () { T.busy = false; ask(q.i); });
       return;
     }
-    var from = Math.max(-1, q.i - 1 - 4);
+    var from = q.kind === 'learn' ? -1 : Math.max(-1, q.i - 1 - 4);      // nová línia: známy začiatok sa prehrá celý, aby bolo vidno, na čo nadväzuje
     T.cur = from;
     var n = nodeAt(L, from);
     T.fen = n.fen; T.last = n.from ? [n.from, n.to] : null;
     T.qIdx = null; T.expected = null;
     showNote(null);
     renderTrainBoard();
-    setMsg((q.kind === 'learn' ? 'Nový ťah' : 'Otázka ' + (T.qi + 1) + ' z ' + T.queue.length) + ' · kapitola ' + L.chapter.index + ' – sleduj, ako sa pozícia vytvorila.', 'info');
+    setMsg((q.kind === 'learn' ? 'Nová línia' : q.fresh ? 'Nová línia, teraz bez šípok' : 'Otázka ' + (T.qi + 1) + ' z ' + T.queue.length) + ' · kapitola ' + L.chapter.index + ' – sleduj, ako sa pozícia vytvorila.', 'info');
     renderProgress();
     T.busy = true;
     updateTrainButtons();
-    playPath(from + 1, q.i - 1, 380, function () { T.busy = false; ask(q.i); });
+    playPath(from + 1, q.i - 1, Math.max(140, Math.min(380, Math.round(3600 / Math.max(1, q.i - 1 - from)))), function () { T.busy = false; ask(q.i); });
   }
 
   /* --- niekoľko ťahov za sebou v náhodnej pozícii --- */
@@ -4900,7 +4904,7 @@ function OtvoreniaStart() {
       });
     } else if (kind === 'learn') {
       var lx = pgApply(pKey(exp.parent.fen), 'learn', 0);
-      if (lx.isNew) { st.fresh++; if (T.mode === 'review') bumpNewToday(); pgSave(); }
+      if (lx.isNew) { st.fresh++; if (T.mode === 'review' && T.item && T.item.last) newLineStart(T.item.last); pgSave(); }
     }
     updateReviewBadge();
 
@@ -5274,9 +5278,9 @@ function OtvoreniaStart() {
       if (!T.blind && st.slow) h += '<p class="tp-note">' + st.slow + ' ' + plural(st.slow, 'správna odpoveď trvala', 'správne odpovede trvali', 'správnych odpovedí trvalo') +
         ' dlhšie ako ' + fastSecs() + ' s (čas na ťah v nastavení), preto úroveň pozície nestúpla' + (st.slowToday ? ' – ' + st.slowToday + ' ' + plural(st.slowToday, 'pozícia zostala', 'pozície zostali', 'pozícií zostalo') +
         ' na úrovni 0 a ' + (st.slowToday === 1 ? 'je' : 'sú') + ' na rade ešte dnes (červené číslo pri Opakovaní)' : '') + '.</p>';
-      var more = 0;                                         // Opakovanie: čo ešte zostalo na rade (dlhá fronta, pozície na úrovni 0)
-      if (T.mode === 'review') { var rcm = reviewCounts(); more = rcm.due + (T.dueOnly ? 0 : rcm.newAvail); }
-      if (more) h += '<p class="tp-note" id="moreNote">Na rade ' + plural(more, 'zostáva', 'zostávajú', 'zostáva') + ' ešte <b>' + more + '</b> ' + plural(more, 'pozícia', 'pozície', 'pozícií') + '.</p>';
+      var more = 0, rcm = null;                             // Opakovanie: čo ešte zostalo na rade (dlhá fronta, pozície na úrovni 0)
+      if (T.mode === 'review') { rcm = reviewCounts(); if (T.dueOnly) rcm.newAvail = 0; more = rcm.due + rcm.newAvail; }
+      if (more) h += '<p class="tp-note" id="moreNote">Na dnes ešte zostáva: ' + (rcm.due ? '<b>' + rcm.due + '</b> ' + plural(rcm.due, 'pozícia', 'pozície', 'pozícií') + ' na opakovanie' : '') + (rcm.due && rcm.newAvail ? ' a ' : '') + (rcm.newAvail ? newLinesText(rcm) : '') + '.</p>';
       if (errs.length) {
         h += '<div class="sect">Ťahy, ktoré nevyšli (' + errs.length + ') – klikni a uvidíš pozíciu</div><ul class="answers errs">' + errs.map(function (e, k) {
           return '<li class="' + e.kind + '" data-err="' + k + '"><span class="ic">' + (e.kind === 'bad' ? '\u2717' : '\u2248') + '</span>Kap. ' + e.chapter + ' · ' +
@@ -5471,7 +5475,7 @@ function OtvoreniaStart() {
       if (t.closest('#optCount') && t.dataset.v) { S.settings.qCount = +t.dataset.v; save(); renderSetup(); return; }
       if (t.closest('#optPick') && t.dataset.v) { S.settings.pick = t.dataset.v; save(); renderSetup(); return; }
       if (t.closest('#optSeries') && t.dataset.v) { S.settings.series = +t.dataset.v; save(); renderSetup(); return; }
-      if (t.closest('#optNew') && t.dataset.v) { S.settings.newPerDay = +t.dataset.v; save(); updateReviewBadge(); renderSetup(); return; }
+      if (t.closest('#optNew') && t.dataset.v) { S.settings.newLines = +t.dataset.v; save(); updateReviewBadge(); renderSetup(); return; }
       if (t.closest('#optMax') && t.dataset.v != null) { S.settings.reviewMax = +t.dataset.v; save(); renderSetup(); return; }
       if (t.id === 'fMore') { startSession(); return; }
       if (t.id === 'fAgain') { renderSetup(); return; }
@@ -5540,12 +5544,14 @@ function OtvoreniaStart() {
   function pKey(fen) { return Repertoire.posKey(fen); }
   function endOfToday() { var d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  function newToday() {
+  /* nové línie v Opakovaní: meta.nl = { d: deň, n: koľko ich hráč v ten deň začal, o: posledná pozícia začatej línie }
+     Kým pozícia o nie je naučená, línia je nedokončená: pokračuje sa v nej a druhýkrát sa neráta. */
+  function newToday() { var x = pgLoad().meta.nl; return x && x.d === dayKey() ? x.n : 0; }
+  function newLineStart(last) {
     var m = pgLoad().meta;
-    if (m.day !== todayStr()) { m.day = todayStr(); m.newCount = 0; }
-    return m.newCount;
+    if (m.nl && m.nl.o === last) return;
+    m.nl = { d: dayKey(), n: newToday() + 1, o: last };
   }
-  function bumpNewToday() { newToday(); pgLoad().meta.newCount++; }
   function fastSecs() { return S.settings.fastSecs || 15; }              // čas na ťah z nastavenia
   function fastMs() { return fastSecs() * 1000; }
   function pgFresh() { PG.checked = 0; return pgLoad(); }    // pred zápisom vždy podľa aktuálneho stavu úložiska
@@ -5719,21 +5725,73 @@ function OtvoreniaStart() {
       (s.seen ? s.pct + '\u00A0%' : 'nové') + '</span>';
   }
 
+  /* ---------- nové línie pre Opakovanie ---------- */
+  function lineKeys(L) { return L.qk || (L.qk = L.questions.map(function (i) { return pKey(L.nodes[i].parent.fen); })); }
+  /* rozrobené kapitoly: hráč už pozná aspoň jednu pozíciu, ktorá je len v tejto kapitole (spoločný začiatok repertoára sa neráta) */
+  function startedChapters(p, known) {
+    if (!p.solo) {                                           // pozícia → jediná kapitola, v ktorej je; 0 = je vo viacerých
+      p.solo = {};
+      p.lines.forEach(function (L) {
+        var c = L.chapter.index;
+        lineKeys(L).forEach(function (k) { p.solo[k] = p.solo[k] === undefined || p.solo[k] === c ? c : 0; });
+      });
+    }
+    var out = {};
+    Object.keys(p.solo).forEach(function (k) { if (p.solo[k] && known[k]) out[p.solo[k]] = true; });
+    return out;
+  }
+  /* línie, ktoré Opakovanie dnes ešte pridá: nedokončená, potom ďalšia z rozrobenej kapitoly, potom nová kapitola; základ má prednosť */
+  function newLines(p) {
+    var max = S.settings.newLines, out = [], known = {}, recs = pgLoad().recs, open = (pgLoad().meta.nl || {}).o;
+    if (!p || !(max > 0)) return out;
+    Object.keys(recs).forEach(function (k) { known[k] = 1; });
+    var rest = p.lines.map(function (L, order) { return { L: L, order: order }; });
+    function fresh(L) {
+      var ks = lineKeys(L), a = [];
+      L.questions.forEach(function (i, j) { if (!known[ks[j]] && !a.some(function (x) { return x.key === ks[j]; })) a.push({ line: L, i: i, key: ks[j], kind: 'learn' }); });
+      return a;
+    }
+    function take(L, items, resume) {
+      items.forEach(function (it) { it.last = items[items.length - 1].key; known[it.key] = 1; });
+      out.push({ line: L, items: items, resume: resume });
+    }
+    if (open && !known[open]) {
+      var best = null;
+      rest.forEach(function (x) {
+        if (lineKeys(x.L).indexOf(open) < 0) return;
+        var a = fresh(x.L);
+        if (a[a.length - 1].key === open && (!best || a.length < best.a.length)) best = { L: x.L, a: a };
+      });
+      if (best) take(best.L, best.a, true);
+    }
+    for (var left = Math.max(0, max - newToday()); left > 0; left--) {
+      var st = startedChapters(p, known), pick = null, pr = 9;
+      rest = rest.filter(function (x) { return lineKeys(x.L).some(function (k) { return !known[k]; }); });
+      rest.forEach(function (x) {
+        var c = x.L.chapter, r = (isBaseCh(c) ? 0 : 2) + (st[c.index] ? 0 : 1);
+        if (r < pr) { pr = r; pick = x; }
+      });
+      if (!pick) break;
+      take(pick.L, fresh(pick.L), false);
+    }
+    return out;
+  }
+  function newMoves(nl) { return nl.reduce(function (a, x) { return a + x.items.length; }, 0); }
+  function newLinesText(rc) {                                // „1 nová línia (4 ťahy)“
+    return rc.newAvail + ' ' + plural(rc.newAvail, 'nová línia', 'nové línie', 'nových línií') + ' (' + rc.newMoves + ' ' + plural(rc.newMoves, 'ťah', 'ťahy', 'ťahov') + ')';
+  }
+
   /* ---------- počítadlo pri režime Opakovanie ---------- */
   function reviewCounts() {
     var p = selPlan();
-    if (!p) return { due: 0, fresh: 0, newLeft: 0, newAvail: 0 };
-    var recs = pgLoad().recs, eod = endOfToday(), due = 0, fresh = 0;
-    p.pool.forEach(function (q) {
-      var r = recs[q.key];
-      if (!r) fresh++;
-      else if (r.d <= eod) due++;
-    });
-    var left = Math.max(0, S.settings.newPerDay - newToday());
-    return { due: due, fresh: fresh, newLeft: left, newAvail: Math.min(left, fresh) };
+    if (!p) return { due: 0, lines: [], newAvail: 0, newMoves: 0 };
+    var recs = pgLoad().recs, eod = endOfToday(), due = 0;
+    p.pool.forEach(function (q) { var r = recs[q.key]; if (r && r.d <= eod) due++; });
+    var nl = newLines(p);
+    return { due: due, lines: nl, newAvail: nl.length, newMoves: newMoves(nl) };
   }
   function updateReviewBadge() {
-    /* červené číslo = pozície, ktoré sú dnes na rade na opakovanie; svetlé „+N“ = nové ťahy, ktoré tréner ponúkne dnes (denný limit) */
+    /* červené číslo = pozície, ktoré sú dnes na rade na opakovanie; svetlé „+N“ = nové línie, ktoré Opakovanie dnes ešte pridá */
     var b = $('reviewBadge'), nb = $('newBadge');
     updateLibBadge();
     if (!S.data) { b.hidden = true; nb.hidden = true; return; }
@@ -5743,7 +5801,7 @@ function OtvoreniaStart() {
     b.title = 'Na opakovanie dnes: ' + c.due + ' ' + plural(c.due, 'pozícia', 'pozície', 'pozícií');
     nb.hidden = !c.newAvail;
     nb.textContent = '+' + c.newAvail;
-    nb.title = 'Nové ťahy na dnes: ' + c.newAvail + ' (denný limit ' + S.settings.newPerDay + ' – mení sa v režime Opakovanie)';
+    nb.title = 'Na dnes: ' + newLinesText(c) + '. Počet nových línií denne sa mení v režime Opakovanie.';
   }
 
   function nextDueText() {
@@ -5765,43 +5823,49 @@ function OtvoreniaStart() {
 
   /* ---------- zostavenie relácie Opakovanie ---------- */
   /* max = najviac toľko pozícií v jednej relácii (0 = všetky). Pri obmedzení idú najprv línie, ktoré čakajú najdlhšie;
-     zvyšok zostane na rade a príde v ďalšej relácii. Nový ťah sa ráta ako jedna pozícia (ukážka aj otázka). */
+     zvyšok zostane na rade a príde v ďalšej relácii. Nová línia sa nikdy neprereže: príde celá, alebo až nabudúce. */
+  function newThatFit(nl, due, max) {
+    var room = max > 0 ? max - due : Infinity;
+    return nl.filter(function (x) { if (room <= 0) return false; room -= x.items.length; return true; });
+  }
   function buildReviewQueue(max) {
     var p = selPlan(), recs = pgLoad().recs, eod = endOfToday();
-    /* skupiny po líniách: pozície tej istej línie idú za sebou (cont = pokračuj z miesta, kde sme skončili).
-       Najprv línie s pozíciami na rade (od najstaršej), potom línie len s novými ťahmi.
-       Nové ťahy sa otestujú ako samostatná skupina až po ďalšej línii. */
-    var newLeft = T.dueOnly ? 0 : Math.max(0, S.settings.newPerDay - newToday());      // z karty Dnes len to, čo je na rade
-    var groups = [], byLine = {};
+    /* 1. pozície na rade po líniách, od najstaršej (cont = pokračuj z miesta, kde sme skončili) */
+    var groups = [], byLine = {}, due = 0;
     p.pool.forEach(function (q) {
-      var r = recs[q.key], kind = null;
-      if (!r) { if (newLeft > 0) { kind = 'learn'; newLeft--; } }
-      else if (r.d <= eod) kind = 'test';
-      if (!kind) return;
-      var li = p.lines.indexOf(q.line);
-      var g = byLine[li];
-      if (!g) { g = byLine[li] = { items: [], minDue: Infinity, hasDue: false, order: li }; groups.push(g); }
-      g.items.push({ line: q.line, i: q.i, key: q.key, kind: kind });
-      if (kind === 'test') { g.hasDue = true; if (r.d < g.minDue) g.minDue = r.d; }
+      var r = recs[q.key];
+      if (!r || r.d > eod) return;
+      due++;
+      var li = p.lines.indexOf(q.line), g = byLine[li];
+      if (!g) { g = byLine[li] = { items: [], minDue: Infinity, order: li }; groups.push(g); }
+      g.items.push({ line: q.line, i: q.i, key: q.key, kind: 'test' });
+      if (r.d < g.minDue) g.minDue = r.d;
     });
-    groups.sort(function (a, b) {
-      if (a.hasDue !== b.hasDue) return a.hasDue ? -1 : 1;
-      if (a.hasDue && a.minDue !== b.minDue) return a.minDue - b.minDue;
-      return a.order - b.order;
-    });
-    var out = [], pendingB = null, room = max > 0 ? max : Infinity;
-    function pushRun(items) { items.forEach(function (it, k) { it.cont = k > 0; out.push(it); }); }
-    groups.forEach(function (g) {
-      if (room <= 0) return;
+    groups.sort(function (a, b) { return a.minDue - b.minDue || a.order - b.order; });
+    var room = max > 0 ? max : Infinity;
+    groups = groups.filter(function (g) {
+      if (room <= 0) return false;
       g.items.sort(function (a, b) { return a.i - b.i; });
       if (g.items.length > room) g.items = g.items.slice(0, room);
       room -= g.items.length;
-      pushRun(g.items);
-      if (pendingB) { pushRun(pendingB); pendingB = null; }
-      var fresh = g.items.filter(function (it) { return it.kind === 'learn'; });
-      if (fresh.length) pendingB = fresh.map(function (it) { return { line: it.line, i: it.i, key: it.key, kind: 'test', fresh: true }; });
+      return true;
     });
-    if (pendingB) pushRun(pendingB);
+    /* 2. nové línie (z karty Dnes len to, čo je na rade). Celý nový úsek sa po ukážke zahrá bez šípok, vždy až po ďalšej skupine;
+       pred poslednú skupinu opakovania sa preto dá prvá nová línia, ak v tej skupine nie je jej vlastný začiatok. */
+    var nl = T.dueOnly ? [] : newThatFit(newLines(p), due, max);
+    var fr = nl.map(function (x) { return { items: x.items, fresh: true }; });
+    if (fr.length && groups.length) {
+      var own = lineKeys(nl[0].line), tail = groups[groups.length - 1];
+      if (!tail.items.some(function (it) { return own.indexOf(it.key) >= 0; })) { groups.pop(); fr.splice(1, 0, tail); }
+    }
+    var out = [], pending = null;
+    function pushRun(items) { items.forEach(function (it, k) { it.cont = k > 0; out.push(it); }); }
+    groups.concat(fr).forEach(function (g) {
+      pushRun(g.items);
+      if (pending) { pushRun(pending); pending = null; }
+      if (g.fresh) pending = g.items.map(function (it) { return { line: it.line, i: it.i, key: it.key, kind: 'test', fresh: true }; });
+    });
+    if (pending) pushRun(pending);
     return out;
   }
 
@@ -5833,7 +5897,7 @@ function OtvoreniaStart() {
       (S.settings.color === 'w' ? 'bieleho' : 'čierneho') + (trainOpts().useMdl ? ', ťahy od značky \u25C6' : '') + '.</span></div></div>';
     h += levelsBar(s);
     h += '<div class="pg-review"><div>Na opakovanie dnes: <b>' + rc.due + '</b>' +
-      (rc.newAvail ? ' · nových ťahov: <b>' + rc.newAvail + '</b>' : '') +
+      (rc.newAvail ? ' · ' + newLinesText(rc) : '') +
       ' <span class="hint">(vo vybraných kapitolách)</span></div>' +
       ((rc.due + rc.newAvail) ? '<button class="btn primary small" id="pgReview">Začať opakovanie</button>' : '<span class="hint">' + esc(nextDueText() || 'Dnes je hotovo.') + '</span>') + '</div>';
 
@@ -7826,6 +7890,7 @@ function OtvoreniaStart() {
       syExam(m, sm);
       if (sm.pts) { var pt = m.pts || (m.pts = { d: {}, b: {} }); syMaxInto(pt.d, sm.pts.d); syMaxInto(pt.b, sm.pts.b); }
       if (sm.sprint) syMaxInto(m.sprint || (m.sprint = {}), sm.sprint);
+      if (sm.nl && m.nl && (sm.nl.d > m.nl.d || (sm.nl.d === m.nl.d && sm.nl.n > m.nl.n))) m.nl = sm.nl;       // nové línie: platí zariadenie, kde ich dnes začal viac
       if (sm.day && sm.day === m.day) m.newCount = Math.max(m.newCount || 0, sm.newCount || 0);
       else if (sm.day && sm.day === todayStr()) { m.day = sm.day; m.newCount = sm.newCount || 0; }
     }
@@ -8052,9 +8117,11 @@ function OtvoreniaStart() {
     /* poradie na učenie: základ, potom vybrané kapitoly, nakoniec nevybrané; rozrobená kapitola má prednosť */
     var rest = all.filter(function (c) { return c.td.seen < c.td.n && !lk[c.index]; }), isB = function (c) { return isBaseCh(c); }, sel = function (c) { return isSelected(c.index); };
     var pools = x.base && !x.baseDone ? [rest.filter(isB)] : [rest.filter(sel), rest];
+    var fp = fullPlan(), st = fp ? startedChapters(fp, recs) : {};
+    x.started = st;
     pools.forEach(function (p) {
       if (x.next || !p.length) return;
-      x.next = p.filter(function (c) { return c.td.seen > 0 && c.td.seen * 2 >= c.td.n; })[0] || p[0];
+      x.next = p.filter(function (c) { return st[c.index]; })[0] || p.filter(function (c) { return c.td.seen > 0 && c.td.seen * 2 >= c.td.n; })[0] || p[0];
     });
     x.left = rest.length;
     return x;
@@ -8082,7 +8149,7 @@ function OtvoreniaStart() {
       x.unsel.length ? '<button class="btn" data-td="all">Pridať všetky</button>' : ''));
 
     if (x.next) {
-      var c = x.next, part = c.td.seen * 2 >= c.td.n, nw = c.td.n - c.td.seen;      // pár spoločných ťahov z inej kapitoly ešte nie je rozrobená kapitola
+      var c = x.next, part = c.td.seen > 0 && (!!x.started[c.index] || c.td.seen * 2 >= c.td.n), nw = c.td.n - c.td.seen;      // pár spoločných ťahov z inej kapitoly ešte nie je rozrobená kapitola
       rows.push(tdRow('', !x.any ? 'Nauč sa prvú kapitolu' : part ? 'Dokonči rozrobenú kapitolu' : 'Nauč sa ďalšiu kapitolu',
         nm(c) + ' (' + nw + ' ' + plural(nw, 'nový ťah', 'nové ťahy', 'nových ťahov') + ')' +
         (!x.any && x.base ? '. Začíname základom: ' + x.base.n + ' ' + plural(x.base.n, 'najdôležitejšia kapitola', 'najdôležitejšie kapitoly', 'najdôležitejších kapitol') + ', ostatné pridáš neskôr.' : ''),
