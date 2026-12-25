@@ -130,10 +130,10 @@ table.map td.last { text-align: center; padding: 6px 8px; border-radius: 5px; wh
 
   <div class="map-legend" id="mapLegend" style="display:none;">
     <span><span class="box" style="background:#fff;border:1px dashed #cbd5e1;"></span>netrénoval</span>
-    <span><span class="box" style="background:#fee2e2;border:1px solid #fca5a5;"></span>pod tretinou cieľa</span>
-    <span><span class="box" style="background:#fed7aa;border:1px solid #fdba74;"></span>pod dvomi tretinami</span>
-    <span><span class="box" style="background:#fef08a;border:1px solid #fde047;"></span>tesne pod cieľom</span>
-    <span><span class="box" style="background:#bbf7d0;border:1px solid #86efac;"></span>cieľ splnený</span>
+    <span><span class="box" style="background:#fee2e2;border:1px solid #fca5a5;"></span><span id="legA">pod tretinou cieľa</span></span>
+    <span><span class="box" style="background:#fed7aa;border:1px solid #fdba74;"></span><span id="legB">pod dvomi tretinami</span></span>
+    <span><span class="box" style="background:#fef08a;border:1px solid #fde047;"></span><span id="legC">tesne pod cieľom</span></span>
+    <span><span class="box" style="background:#bbf7d0;border:1px solid #86efac;"></span><span id="legD">cieľ splnený</span></span>
     <span style="color:#94a3b8;">v bunke: čas · počet úloh · dni s cieľom · využitie limitu (K = klasický tréning, Z = zručnosti)</span>
   </div>
 
@@ -163,7 +163,7 @@ table.map td.last { text-align: center; padding: 6px 8px; border-radius: 5px; wh
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 // Vypíše sa v konzole, alebo na mobile po pridaní ?verzia do adresy.
 // Mechanika je v player.js pri funkcii verzie().
-(window.VERZIE = window.VERZIE || {})['casova-mapa.html'] = '2026-11-15b';
+(window.VERZIE = window.VERZIE || {})['casova-mapa.html'] = '2026-12-25';
 
 const USER_ROLE        = sessionStorage.getItem('user_role') || '';
 const USER_ID          = sessionStorage.getItem('user_id') || '';
@@ -287,6 +287,17 @@ function farba(podiel, ziadnaAktivita) {
   return { bg: '#fee2e2', fg: '#7f1d1d', border: '1px solid #fca5a5' };
 }
 
+// Popis farieb sa mení s režimom — v rámci skupiny sa neporovnáva s cieľom,
+// ale s hráčom, ktorý má v danom období najviac času.
+function popisFarieb() {
+  const t = scaleMode === 'group'
+    ? ['pod tretinou najlepšieho', 'pod dvomi tretinami', 'nad dvomi tretinami', 'najviac v skupine']
+    : ['cieľ v menej než tretine dní', 'v menej než dvoch tretinách', 'vo väčšine dní', 'cieľ splnený každý deň'];
+  ['legA', 'legB', 'legC', 'legD'].forEach((id, i) => {
+    document.getElementById(id).textContent = t[i];
+  });
+}
+
 // Poradie kategórií v rozpise. Zručnosti sa nerozpisujú po jednotlivých
 // typoch — na to je slabinová mapa; tu ide o rozdelenie tréningového ČASU.
 const KAT_PORADIE = ['Taktika', 'Stratégia', 'Koncovka', 'Mix', 'Zručnosti'];
@@ -344,7 +355,9 @@ let rozpisObdobie = '30';
 function rozpisHtml(st, id) {
   const c = st[rozpisObdobie];
   const kat = c && c.kat ? c.kat : {};
-  const mena = KAT_PORADIE.filter(k => kat[k] && kat[k].uloh > 0);
+  // Neznáma kategória ide na koniec — inak by jej čas v rozpise chýbal
+  const mena = [...KAT_PORADIE, ...Object.keys(kat).filter(k => !KAT_PORADIE.includes(k))]
+    .filter(k => kat[k] && kat[k].uloh > 0);
   const popis = (OBDOBIA.find(o => o.key === rozpisObdobie) || {}).label || rozpisObdobie;
   const prepinac = '<div class="rozpis-seg">'
     + OBDOBIA.map(o => `<button type="button" class="${o.key === rozpisObdobie ? 'akt' : ''}"
@@ -459,7 +472,12 @@ function render(players) {
             <td colspan="${OBDOBIA.length + 2}" class="rozpis-cell">
               ${rozpisHtml(stats[p.id], p.id)}</td></tr>`;
   });
+  // Rozpisy, ktoré mal tréner otvorené, ostanú otvorené aj po prekreslení
+  const otvorene = [...document.querySelectorAll('tr.rozpis-row')]
+    .filter(r => r.style.display !== 'none').map(r => r.id.replace('roz', ''));
   document.getElementById('mapBody').innerHTML = b;
+  otvorene.forEach(prepniRozpis);
+  popisFarieb();
   document.getElementById('mapTable').style.display = '';
   document.getElementById('mapLegend').style.display = '';
   document.getElementById('actionCard').style.display = '';
@@ -472,9 +490,11 @@ function render(players) {
   fl.innerHTML = `Za posledných 7 dní skupina odtrénovala <strong>${fmtCas(t7)}</strong>`
     + ` na <strong>${u7}</strong> úlohách`
     + (players.length ? ` · priemer na hráča <strong>${fmtCas(t7 / players.length)}</strong>` : '')
-    + (netrenovali.length ? ` · <strong>netrénovali:</strong> ${netrenovali.map(p =>
-        escapeHtml(`${p.surname || ''} ${p.name || ''}`.trim())).join(', ')}` : '');
-  fl.style.display = '';
+    // Pri veľkej skupine len počet — stovky mien by odsunuli mapu mimo obrazovky
+    + (netrenovali.length > 15 ? ` · <strong>netrénovalo:</strong> ${netrenovali.length} z ${players.length} hráčov`
+      : netrenovali.length ? ` · <strong>netrénovali:</strong> ${netrenovali.map(p =>
+        escapeHtml(`${p.surname || ''} ${p.name || ''}`.trim() || '(bez mena)')).join(', ')}` : '');
+  fl.style.display = 'block';   // v štýle má display:none, prázdna hodnota by ho nechala skrytý
 
   document.getElementById('warnLine').innerHTML =
     `<div class="warn-line">Čas je súčet toho, čo hráč strávil nad úlohami — vrátane úloh,
@@ -494,7 +514,8 @@ function render(players) {
     sel.value = '7';
   }
 
-  window._stats = stats;   // pre showBelow
+  // Otvorený zoznam „pod cieľom" sa prepočíta spolu s mapou
+  if (document.getElementById('belowResult').style.display !== 'none') showBelow();
   setStatus('');
 }
 
@@ -545,22 +566,37 @@ async function fetchPlayers(trenerFilter) {
   return (rows || []).filter(p => !STAFF_ROLES.includes(p.profile?.role));
 }
 
+// Poradové číslo posledného načítania. Pri rýchlom prepnutí skupiny alebo
+// cieľa sa vykreslí len posledná voľba, neskorá staršia odpoveď sa zahodí.
+let poradieNacitania = 0;
+
 async function loadMap() {
+  const moje = ++poradieNacitania;
   setStatus('Načítavam...');
-  document.getElementById('mapTable').style.display = 'none';
-  document.getElementById('belowResult').style.display = 'none';
+  // Skry všetko z predošlej skupiny — aj súhrn nad mapou
+  ['mapTable', 'belowResult', 'focusLine', 'mapLegend', 'actionCard'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById('warnLine').innerHTML = '';
+  document.getElementById('mapBody').innerHTML = '';
+  mapPlayers = [];
+  mapStats = window._stats = null;
   try {
     const filter  = document.getElementById('trenerSelect').value;
     const players = await fetchPlayers(filter);
+    if (moje !== poradieNacitania) return;
     if (!players.length) { setStatus('Táto skupina nemá žiadnych hráčov.', 'error'); return; }
 
     // Berie sa SÚČET training_log (v databáze), nie players.total_time. Ten sa
     // totiž počíta len za prvý pokus o úlohu (aby opakovanie neskresľovalo
     // pokrok), kým tu ide o skutočne odrobený čas vrátane opakovaní.
-    mapStats   = await nacitajStats(players);
+    const stats = await nacitajStats(players);
+    if (moje !== poradieNacitania) return;
+    mapStats   = stats;
     mapPlayers = players;
     render(mapPlayers);
   } catch (e) {
+    if (moje !== poradieNacitania) return;
     console.error(e);
     setStatus('Chyba pri načítaní: ' + e.message, 'error');
   }
@@ -585,17 +621,21 @@ async function init() {
 
   // Zmena cieľa mení „dni so splneným cieľom" — tie počíta databáza, preto
   // jeden malý dopyt. Pri rýchlom klikaní na šípky sa vykreslí len posledný.
-  let poradieCiela = 0;
   document.getElementById('dennyCiel').addEventListener('change', async () => {
+    // Neplatná hodnota (prázdne, 0) sa v políčku prepíše na tú, s ktorou sa ráta
+    document.getElementById('dennyCiel').value = dennyCiel();
     localStorage.setItem(CIEL_KEY, String(dennyCiel()));
-    if (!mapPlayers.length) return;
-    const moje = ++poradieCiela;
+    // Skupina sa práve načítava → načítaj ju odznova už s novým cieľom
+    if (!mapPlayers.length) { loadMap(); return; }
+    const moje = ++poradieNacitania;
+    const hraci = mapPlayers;
     try {
-      const stats = await nacitajStats(mapPlayers);
-      if (moje !== poradieCiela) return;
+      const stats = await nacitajStats(hraci);
+      if (moje !== poradieNacitania) return;
       mapStats = stats;
-      render(mapPlayers);
+      render(hraci);
     } catch (e) {
+      if (moje !== poradieNacitania) return;
       console.error(e);
       setStatus('Chyba pri prepočte: ' + e.message, 'error');
     }
@@ -608,6 +648,11 @@ async function init() {
       scaleMode = btn.dataset.scale;
       if (mapStats) render(mapPlayers);
     });
+  });
+
+  // Zmena obdobia prepočíta otvorený zoznam „pod cieľom"
+  document.getElementById('thrPeriod').addEventListener('change', () => {
+    if (document.getElementById('belowResult').style.display !== 'none') showBelow();
   });
 
   // Výber skupiny sa zobrazí každému, kto má prístup k viac než jednej
