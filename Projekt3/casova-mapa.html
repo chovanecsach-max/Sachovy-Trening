@@ -134,7 +134,7 @@ table.map td.last { text-align: center; padding: 6px 8px; border-radius: 5px; wh
     <span><span class="box" style="background:#fed7aa;border:1px solid #fdba74;"></span><span id="legB">pod dvomi tretinami</span></span>
     <span><span class="box" style="background:#fef08a;border:1px solid #fde047;"></span><span id="legC">tesne pod cieľom</span></span>
     <span><span class="box" style="background:#bbf7d0;border:1px solid #86efac;"></span><span id="legD">cieľ splnený</span></span>
-    <span style="color:#94a3b8;">v bunke: čas · počet úloh · dni s cieľom · využitie limitu (K = klasický tréning, Z = zručnosti)</span>
+    <span style="color:#94a3b8;">v bunke: čas spolu · počet úloh · iné = ostatné tréningy · dni s cieľom · využitie limitu (K = klasický tréning, Z = zručnosti)</span>
   </div>
 
   <div class="action-card" id="actionCard" style="display:none;">
@@ -163,7 +163,7 @@ table.map td.last { text-align: center; padding: 6px 8px; border-radius: 5px; wh
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 // Vypíše sa v konzole, alebo na mobile po pridaní ?verzia do adresy.
 // Mechanika je v player.js pri funkcii verzie().
-(window.VERZIE = window.VERZIE || {})['casova-mapa.html'] = '2026-12-25';
+(window.VERZIE = window.VERZIE || {})['casova-mapa.html'] = '2026-12-25b';
 
 const USER_ROLE        = sessionStorage.getItem('user_role') || '';
 const USER_ID          = sessionStorage.getItem('user_id') || '';
@@ -246,7 +246,7 @@ function fmtDatum(d) {
 
 // Obdobie bez tréningu — rovnaký tvar, aký vracia databáza
 function prazdneObdobie() {
-  return { cas: 0, uloh: 0, dniAktivne: 0, dniCiel: 0,
+  return { cas: 0, casU: null, uloh: 0, dniAktivne: 0, dniCiel: 0,
            vyuzitieK: 0, vyuzitieKn: 0, vyuzitieZ: 0, vyuzitieZn: 0,
            prvySucet: 0, prvyPocet: 0, kat: {} };
 }
@@ -300,7 +300,15 @@ function popisFarieb() {
 
 // Poradie kategórií v rozpise. Zručnosti sa nerozpisujú po jednotlivých
 // typoch — na to je slabinová mapa; tu ide o rozdelenie tréningového ČASU.
-const KAT_PORADIE = ['Taktika', 'Stratégia', 'Koncovka', 'Mix', 'Zručnosti'];
+const KAT_PORADIE = ['Taktika', 'Stratégia', 'Koncovka', 'Mix', 'Zručnosti',
+                     'Matovanie', 'Základné koncovky', 'Vizualizácia', 'Otvorenia', 'Knihy'];
+// Čo znamená počet pri tréningoch, ktoré nemajú úlohy. Otvorenia a knihy počet
+// nemajú — meria sa pri nich len čas.
+const KAT_JEDNOTKA = { 'Matovanie': 'pozícií', 'Základné koncovky': 'pozícií', 'Vizualizácia': 'šprintov' };
+
+// Čas strávený len nad úlohami (klasický tréning a zručnosti). Priemer na úlohu
+// sa musí rátať z neho, nie z celkového času, v ktorom sú aj ostatné tréningy.
+function casUloh(c) { return c.casU == null ? c.cas : c.casU; }
 
 function bunka(c, o, maxVSkupine) {
   const ciel = dennyCiel();
@@ -308,13 +316,13 @@ function bunka(c, o, maxVSkupine) {
     ? (maxVSkupine > 0 ? c.cas / maxVSkupine : 0)
     : (o.dni > 0 ? c.dniCiel / o.dni : 0);
 
-  const f = farba(podiel, c.uloh === 0);
-  if (!c.uloh) {
+  const f = farba(podiel, !c.dniAktivne);
+  if (!c.dniAktivne) {
     return `<td class="cell" style="background:${f.bg};color:${f.fg};border:${f.border};"
             title="V tomto období netrénoval">–</td>`;
   }
 
-  const priemerNaUlohu = Math.round(c.cas / c.uloh);
+  const ine = Math.max(0, c.cas - casUloh(c));
   // Využitie limitu hovorí o pripravenosti na ťažšie úlohy: kto rieši správne
   // na 30 % času, má rezervu; kto na 90 %, je na hranici a pri prvom zaváhaní
   // spadne. Čas do prvej odpovede hovorí o rozvahe.
@@ -322,7 +330,9 @@ function bunka(c, o, maxVSkupine) {
   const vyuzZ = c.vyuzitieZn ? Math.round(c.vyuzitieZ / c.vyuzitieZn * 100) : null;
   const prvy = c.prvyPocet ? (c.prvySucet / c.prvyPocet / 1000) : null;
 
-  const tip = `${fmtCas(c.cas)} · ${c.uloh} úloh · priemer ${fmtCas(priemerNaUlohu)} na úlohu`
+  const tip = `${fmtCas(c.cas)} spolu`
+            + (c.uloh ? ` · ${c.uloh} úloh za ${fmtCas(casUloh(c))}, priemer ${fmtCas(casUloh(c) / c.uloh)} na úlohu` : '')
+            + (ine > 0 ? ` · ostatné tréningy ${fmtCas(ine)}` : '')
             + ` · aktívnych dní ${c.dniAktivne}`
             + ` · dní so splneným cieľom ${c.dniCiel} z ${o.dni} (cieľ ${ciel} min)`
             + (vyuzK != null ? ` · využitie limitu klasický ${vyuzK} %` : '')
@@ -334,7 +344,8 @@ function bunka(c, o, maxVSkupine) {
 
   return `<td class="cell" style="background:${f.bg};color:${f.fg};border:${f.border};" title="${tip}">
             <div class="n">${fmtCas(c.cas)}</div>
-            <div class="u">${c.uloh} úloh</div>
+            ${c.uloh ? `<div class="u">${c.uloh} úloh</div>` : ''}
+            ${ine > 0 ? `<div class="u">iné: ${fmtCas(ine)}</div>` : ''}
             <div class="d">${c.dniCiel}/${o.dni} dní</div>
             ${(vyuzK != null || vyuzZ != null) ? `<div class="v">${
                 [vyuzK != null ? 'K ' + vyuzK + ' %' : null,
@@ -357,7 +368,7 @@ function rozpisHtml(st, id) {
   const kat = c && c.kat ? c.kat : {};
   // Neznáma kategória ide na koniec — inak by jej čas v rozpise chýbal
   const mena = [...KAT_PORADIE, ...Object.keys(kat).filter(k => !KAT_PORADIE.includes(k))]
-    .filter(k => kat[k] && kat[k].uloh > 0);
+    .filter(k => kat[k] && (kat[k].uloh > 0 || kat[k].cas > 0));
   const popis = (OBDOBIA.find(o => o.key === rozpisObdobie) || {}).label || rozpisObdobie;
   const prepinac = '<div class="rozpis-seg">'
     + OBDOBIA.map(o => `<button type="button" class="${o.key === rozpisObdobie ? 'akt' : ''}"
@@ -373,7 +384,7 @@ function rozpisHtml(st, id) {
   return '<div class="rozpis-nadpis">Rozpis podľa kategórií</div>'
     + prepinac
     + '<table class="rozpis-tab"><tr>'
-    + '<th>Kategória</th><th>Čas</th><th>Podiel</th><th>Úloh</th><th>Využitie limitu</th></tr>'
+    + '<th>Kategória</th><th>Čas</th><th>Podiel</th><th>Počet</th><th>Využitie limitu</th></tr>'
     + mena.map(k => {
         const v = kat[k];
         // Z koľkých úloh percento vychádza. Kým sa nazbierajú dáta, môže stáť
@@ -386,7 +397,7 @@ function rozpisHtml(st, id) {
           <td class="k">${k}</td>
           <td>${fmtCas(v.cas)}</td>
           <td><span class="pruh"><span style="width:${podiel}%"></span></span> ${podiel} %</td>
-          <td>${v.uloh}</td>
+          <td>${v.uloh > 0 ? `${v.uloh} ${KAT_JEDNOTKA[k] || 'úloh'}` : '—'}</td>
           <td>${vyuz != null
                 ? `${vyuz} %<span class="zpoctu">z ${v.vPocet}</span>`
                 : '—'}</td></tr>`;
@@ -485,10 +496,10 @@ function render(players) {
   // Zhrnutie za skupinu — za posledných 7 dní
   const t7 = players.reduce((s, p) => s + stats[p.id]['7'].cas, 0);
   const u7 = players.reduce((s, p) => s + stats[p.id]['7'].uloh, 0);
-  const netrenovali = players.filter(p => stats[p.id]['7'].uloh === 0);
+  const netrenovali = players.filter(p => !stats[p.id]['7'].dniAktivne);
   const fl = document.getElementById('focusLine');
   fl.innerHTML = `Za posledných 7 dní skupina odtrénovala <strong>${fmtCas(t7)}</strong>`
-    + ` na <strong>${u7}</strong> úlohách`
+    + ` · <strong>${u7}</strong> úloh`
     + (players.length ? ` · priemer na hráča <strong>${fmtCas(t7 / players.length)}</strong>` : '')
     // Pri veľkej skupine len počet — stovky mien by odsunuli mapu mimo obrazovky
     + (netrenovali.length > 15 ? ` · <strong>netrénovalo:</strong> ${netrenovali.length} z ${players.length} hráčov`
@@ -497,9 +508,10 @@ function render(players) {
   fl.style.display = 'block';   // v štýle má display:none, prázdna hodnota by ho nechala skrytý
 
   document.getElementById('warnLine').innerHTML =
-    `<div class="warn-line">Čas je súčet toho, čo hráč strávil nad úlohami — vrátane úloh,
-     ktoré nestihol. Preto sa vždy pozeraj aj na počet úloh vedľa neho: samotný čas sa dá
-     nazbierať aj tak, že úloha zostane otvorená. Tretí riadok hovorí, v koľkých dňoch
+    `<div class="warn-line">Čas je súčet klasického tréningu, zručností, matovania, základných
+     koncoviek, vizualizácie, otvorení a kníh. Otvorenia, knihy a vizualizácia bez šprintu
+     sa merajú až od 25. 12. 2026. Rátajú sa aj úlohy, ktoré hráč nestihol, preto sa vždy pozeraj aj na počet úloh vedľa neho: samotný čas sa dá
+     nazbierať aj tak, že úloha zostane otvorená. Riadok s dňami hovorí, v koľkých dňoch
      hráč naozaj splnil denný cieľ ${ciel} min — pravidelnosť je pri tréningu cennejšia
      než jednorazový objem.</div>`;
 
@@ -546,7 +558,7 @@ function showBelow() {
   el.innerHTML = `<div class="below-head">Nesplnili denný cieľ ${ciel} min každý deň
                   za obdobie „${o.label}" (${pod.length} z ${mapPlayers.length})</div>`
     + '<ul class="below-list">' + pod.map(x => {
-        const f = farba(o.dni ? x.c.dniCiel / o.dni : 0, x.c.uloh === 0);
+        const f = farba(o.dni ? x.c.dniCiel / o.dni : 0, !x.c.dniAktivne);
         return `<li><span class="val" style="background:${f.bg};color:${f.fg};">`
              + `${x.c.dniCiel}/${o.dni} dní</span>${escapeHtml(x.meno)}`
              + `<span style="color:#64748b;"> · ${fmtCas(x.c.cas)} · ${x.c.uloh} úloh</span></li>`;

@@ -322,11 +322,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
+<script src="js/cas-treningu.js" data-druh="vizualizacia"></script>
 <script src="js/vizualizacia-pristup.js"></script>
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['vizualizacia.html'] = '2026-10-07';
+(window.VERZIE = window.VERZIE || {})['vizualizacia.html'] = '2026-12-25';
 
 /* =========================================================
    NASTAVENIA – dajú sa ľahko meniť
@@ -685,6 +686,8 @@ async function ulozVysledok(v) {
 const $ = id => document.getElementById(id);
 let mode = 'trening';
 let state = null;
+// Čas pre Časovú mapu (js/cas-treningu.js): len voľný tréning, šprinty majú vlastný zápis
+window.CAS_TRENINGU_PLATI = () => !!state && state.mode === 'trening' && !state.over;
 let screen = 'start';
 let toastTimer = null;
 
