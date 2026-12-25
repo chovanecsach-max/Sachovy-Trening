@@ -751,11 +751,13 @@ async function initPage() {
       document.getElementById('koncPrehladSubBtn').style.display = 'flex';
     }
   });
-  // Tréning otvorenia — zatiaľ sa pripravuje, vidí ho len admin
-  if (role === 'admin') {
+  // Tréning otvorenia — kto ho vidí, určuje riadok 'otvorenia' v tabuľke nastavenia (a vybraní testeri hier)
+  TechPristup.ma('otvorenia', role).then(ok => {
+    if (!ok) return;
     document.getElementById('btnOtv').style.display = 'flex';
-    document.getElementById('otvPrehladSubBtn').style.display = 'flex';
-  }
+    if (['admin', 'hlavny_trener', 'trener'].includes(role))
+      document.getElementById('otvPrehladSubBtn').style.display = 'flex';
+  });
   if (role === 'admin') {
     document.getElementById('adminSubBtn').style.display = 'flex';
     document.getElementById('koncovkySubBtn').style.display = 'flex';

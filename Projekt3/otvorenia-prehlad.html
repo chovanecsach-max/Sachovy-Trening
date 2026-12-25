@@ -186,7 +186,7 @@ tr.nezacata td { color: #94a3b8; }
 <script src="js/auth.js"></script>
 <script src="js/player.js"></script>
 <script src="js/technika-pristup.js"></script>
-<script src="js/otvorenia/otvorenia.js?v=3.8"></script>
+<script src="js/otvorenia/otvorenia.js?v=3.9"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
 (window.VERZIE = window.VERZIE || {})['otvorenia-prehlad.html'] = '2026-12-24';
@@ -429,7 +429,7 @@ async function init() {
   if (uroven !== 'vsetci') {
     $('pozorPristup').textContent = uroven === 'personal'
       ? '⚠️ Tréning otvorenia zatiaľ vidia len tréneri a vybraní testeri. Hráči ho v menu nemajú.'
-      : '⚠️ Tréning otvorenia zatiaľ vidí len admin. V tabuľke preto vidíš zatiaľ len seba.';
+      : '⚠️ Tréning otvorenia zatiaľ vidí len admin a vybraní testeri. Ostatní hráči ho v menu nemajú.';
     $('pozorPristup').hidden = false;
   }
   if (!await naplnVyberSkupin($('fSkupina'))) $('groupField').hidden = true;
