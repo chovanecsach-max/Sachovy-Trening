@@ -1,6 +1,6 @@
 // repertoare.js – zoznam repertoárov na stránke otvorenia.html (sachovytrening.eu)
 // Hráč: výber repertoára a jeho pokrok. Admin: navyše nahrávanie PGN, názvy, poradie a zverejnenie.
-(window.VERZIE = window.VERZIE || {})['repertoare.js'] = '2026-12-25';
+(window.VERZIE = window.VERZIE || {})['repertoare.js'] = '2026-12-26';
 
 function OtvoreniaZoznam(admin) {
   'use strict';

@@ -1,6 +1,6 @@
-// otvorenia.js – Tréning otvorenia, verzia 4.2 · 25. 12. 2026 (sachovytrening.eu)
+// otvorenia.js – Tréning otvorenia, verzia 4.3 · 26. 12. 2026 (sachovytrening.eu)
 // Zostavené z tých istých zdrojov ako samostatný súbor trening-otvorenia.html – neupravuj ručne.
-(window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-25';
+(window.VERZIE = window.VERZIE || {})['otvorenia.js'] = '2026-12-26';
 
 /* chess.js 0.10.3 – (c) Jeff Hlywa, licencia BSD-2 */
 /*
@@ -2913,7 +2913,7 @@ function OtvoreniaStart() {
 (function () {
   'use strict';
 
-  var APP_VERSION = 'verzia 4.2 · 25. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
+  var APP_VERSION = 'verzia 4.3 · 26. 12. 2026';                        // dopĺňa sa pri zostavení súboru (číslo verzie · dátum)
 
   /* ---------- neočakávaná chyba: krátke hlásenie s textom, ktorý sa dá poslať ďalej ---------- */
   var crashShown = false;
@@ -4162,9 +4162,9 @@ function OtvoreniaStart() {
     learn: 'Program ukáže každý tvoj ťah fialovou šípkou a ty ho zahráš na šachovnici. Súperove ťahy hrá program. Zobrazujú sa poznámky aj šípky a krúžky autora z PGN. Body sa nepočítajú.',
     exam: 'Skúška jednej kapitoly: všetky tvoje ťahy za sebou, bez nápovedy a bez druhého pokusu. Zvládnutá je len bez jedinej chyby.',
     line: 'Program hrá súperove ťahy podľa PGN, ty hráš svoje ťahy bez nápovedy – línie idú jedna po druhej až do konca.',
-    random: 'Náhodné pozície z vybraných kapitol. Pred otázkou sa rýchlo prehrajú posledné ťahy, potom zahráš nasledujúci ťah.',
-    sprint: 'Náhodné pozície na čas – čo najviac správnych ťahov za 60 alebo 120 sekúnd. Prvá chyba šprint ukončí.',
-    spar: 'Hráš s motorom od konca prípravy – tam, kde ti skončí teória. Po zvolenom počte ťahov motor vyhodnotí, či si pozíciu udržal.',
+    random: 'Náhodné pozície, ktoré si už prebral. Pred otázkou sa rýchlo prehrajú posledné ťahy, potom zahráš nasledujúci ťah.',
+    sprint: 'Pozície, ktoré si už prebral, na čas – čo najviac správnych ťahov za 60 alebo 120 sekúnd. Prvá chyba šprint ukončí.',
+    spar: 'Hráš s motorom od konca variantu, ktorý si už prebral – tam, kde ti skončí teória. Po zvolenom počte ťahov motor vyhodnotí, či si pozíciu udržal.',
     review: 'Pozície, ktoré sú dnes na rade, a nové línie. Nová línia nadväzuje na to, čo už vieš: známy začiatok sa prehrá, nové ťahy ukáže fialová šípka a potom si ich zahráš bez šípok.'
   };
 
@@ -4199,8 +4199,9 @@ function OtvoreniaStart() {
     /* Celý variant so spoločnými začiatkami len prehranými: počty zodpovedajú tomu, na čo sa program naozaj opýta */
     var shLine = T.mode === 'line' && st.skipShared && p.lines.length ? planShared(p.lines, null) : null;
     var nLines = shLine ? shLine.lines.length : p.lines.length;
-    var nQ = T.mode === 'random' ? p.pool.length : (shLine ? shLine.asked : p.questionCount);
-    h += '<div class="tp-facts"><div><b>' + nCh + '</b> ' + plural(nCh, 'kapitola', 'kapitoly', 'kapitol') + '</div>' +
+    var kPool = T.mode === 'random' ? knownPool(p) : null, nQ = shLine ? shLine.asked : p.questionCount;
+    if (kPool) h += '<div class="tp-facts">' + knownFacts(kPool.length, p.pool.length) + '</div>';
+    else h += '<div class="tp-facts"><div><b>' + nCh + '</b> ' + plural(nCh, 'kapitola', 'kapitoly', 'kapitol') + '</div>' +
       '<div><b>' + nLines + '</b> ' + plural(nLines, 'línia', 'línie', 'línií') + '</div>' +
       '<div><b>' + (shLine && st.lineOrder === 'rnd' ? 'asi ' : '') + nQ + '</b> ' +
       plural(nQ, 'tvoj ťah', 'tvoje ťahy', 'tvojich ťahov') + '</div></div>';
@@ -4238,7 +4239,7 @@ function OtvoreniaStart() {
       }
     }
     var punN = -1;                                         // počet pozícií pre Potrestaj chybu; -1 = iný výber
-    if (T.mode === 'random') {
+    if (kPool && kPool.length) {
       var opts = [10, 20, 50, 0];
       h += '<div class="row"><label class="lbl">Počet otázok</label><div class="seg" id="optCount">' + opts.map(function (n) {
         return '<button data-v="' + n + '" class="' + (st.qCount === n ? 'on' : '') + '">' + (n ? n : 'všetky') + '</button>';
@@ -4250,16 +4251,14 @@ function OtvoreniaStart() {
       if (st.pick === 'punish') {
         punN = punishPool(p).length;
         h += '<p class="tp-note" id="punNote">' + (punN
-          ? 'Súper práve urobil chybu a ty ju potrestáš. Vo vybraných kapitolách ' + plural(punN, 'je', 'sú', 'je') + ' <b>' + punN + '</b> ' + plural(punN, 'taká pozícia', 'také pozície', 'takých pozícií') +
-            ' – po ťahu súpera so značkou ?, ?? alebo ?!. Ťahy, ktoré ešte nevieš, prídu skôr.'
-          : 'Vo vybraných kapitolách a rozsahu ťahov nie je žiadny ťah súpera so značkou ?, ?? alebo ?!, na ktorý máš v repertoári odpoveď. Vyber viac kapitol alebo iný výber pozícií.') + '</p>';
+          ? 'Súper práve urobil chybu a ty ju potrestáš. Vo vybraných kapitolách ' + plural(punN, 'je', 'sú', 'je') + ' <b>' + punN + '</b> ' + plural(punN, 'taká prebratá pozícia', 'také prebraté pozície', 'takých prebratých pozícií') +
+            ' – po ťahu súpera so značkou ?, ?? alebo ?!.'
+          : 'Medzi prebratými pozíciami vo vybraných kapitolách nie je žiadna po ťahu súpera so značkou ?, ?? alebo ?!. Vyber viac kapitol alebo iný výber pozícií.') + '</p>';
       }
-      if (st.pick === 'weak' && p.pool.length) {
-        var wr = pgLoad().recs, wn = Date.now(), seenN = 0, weakN = 0;
-        p.pool.forEach(function (q) { var r = wr[pKey(q.line.nodes[q.i].parent.fen)]; if (r) seenN++; if (Progress.isWeak(r, wn)) weakN++; });
-        h += '<p class="tp-note" id="weakNote">' + (!seenN ? 'Zatiaľ tu nemáš pokrok, preto je výber rovnomerný. Slabé miesta sa ukážu po prvých odpovediach.'
-          : 'Slabé miesta: <b>' + weakN + '</b> z ' + p.pool.length + ' pozícií (nízka úroveň alebo časté chyby). ' +
-            (st.qCount && st.qCount < p.pool.length ? 'Prídu častejšie, ostatné však tiež.' : 'Pýtajú sa všetky pozície, slabé miesta prídu skôr.')) + '</p>';
+      if (st.pick === 'weak') {
+        var wr = pgLoad().recs, wn = Date.now(), weakN = kPool.filter(function (q) { return Progress.isWeak(wr[q.key], wn); }).length;
+        h += '<p class="tp-note" id="weakNote">Slabé miesta: <b>' + weakN + '</b> z ' + kPool.length + ' pozícií (nízka úroveň alebo časté chyby). ' +
+          (st.qCount && st.qCount < kPool.length ? 'Prídu častejšie, ostatné však tiež.' : 'Pýtajú sa všetky prebraté pozície, slabé miesta prídu skôr.') + '</p>';
       }
       var sl = st.series || 1;
       h += '<div class="row"><label class="lbl">Ťahov za sebou</label><div class="seg" id="optSeries">' + [1, 2, 3].map(function (n) {
@@ -4268,7 +4267,7 @@ function OtvoreniaStart() {
       if (sl > 1) h += '<p class="tp-note">V každej pozícii zahráš až ' + sl + ' ťahy za sebou: súper odpovie podľa repertoára a pokračuješ v tej istej línii. ' +
         'Až potom príde ďalšia pozícia. Počet otázok je počet pozícií; keď sa línia skončí skôr, nová pozícia príde hneď.</p>';
     }
-    if (blindModeOk()) {
+    if (blindModeOk() && !(kPool && !kPool.length)) {
       h += '<label class="check"><input type="checkbox" id="optBlind"' + (st.blind ? ' checked' : '') + '> <span>Naslepo – šachovnica bez figúrok <span class="hint">(pre silnejších hráčov)</span></span></label>';
       if (st.blind) {
         h += '<p class="tp-note">Figúrky nevidíš. Posledný ťah je napísaný nad šachovnicou' + (T.mode === 'random' ? ', celý zápis vpravo' : '') +
@@ -4278,12 +4277,14 @@ function OtvoreniaStart() {
     }
     if (!p.lines.length) {
       h += '<p class="tp-warn">Vo vybranom rozsahu nie je žiadny tvoj ťah na otázku. Skontroluj farbu, vybrané kapitoly a rozsah ťahov vľavo.</p>';
+    } else if (kPool && !kPool.length) {
+      h += learnFirst('Vo vybraných kapitolách ešte nemáš nič prebraté. Najprv sa nauč aspoň jednu líniu, potom ťa z nej program vyskúša.');
     } else {
       h += '<button class="btn primary big" id="tStart"' + (punN === 0 ? ' disabled' : '') + '>Začať</button>';
     }
     h += '<p class="tp-note" style="margin-top:14px">Bodovanie: správny ťah na prvý pokus 3 body, na druhý pokus 1 bod, s nápovedou 0. Každých 10 správnych za sebou je bonus 5 bodov. Ťah mimo PGN posúdi motor: ak je najviac o 0,4 slabší ako ťah z prípravy, pokus sa nepočíta, inak je to chyba.</p>';
     $('trainPanel').innerHTML = h;
-    setMsg('Nastav kapitoly a rozsah vľavo a klikni na Začať.', 'info');
+    setMsg(kPool && !kPool.length ? 'Najprv sa nauč aspoň jednu líniu.' : 'Nastav kapitoly a rozsah vľavo a klikni na Začať.', 'info');
     $('trainNote').hidden = true;
     if (p.lines.length) {
       var L0 = ls ? ls.lines[0] : p.lines[0], n0 = nodeAt(L0, L0.startIdx);
@@ -4357,7 +4358,7 @@ function OtvoreniaStart() {
       var n = S.settings.qCount;
       T.series = T.mode === 'random' && !customQueue ? (S.settings.series || 1) : 1;   // pri precvičovaní chýb vždy po jednom ťahu
       if (!customQueue) T.punish = T.mode === 'random' && S.settings.pick === 'punish';      // pri precvičovaní chýb zostáva z predošlej relácie
-      var pool = T.punish && !customQueue ? punishPool(p) : p.pool;
+      var pool = customQueue ? [] : T.punish ? punishPool(p) : T.mode === 'random' ? knownPool(p) : p.pool;
       T.queue = customQueue || (T.series > 1 ? seriesQueue(pool, n, T.series) : randomOrder(pool).slice(0, n ? n : pool.length));
       if (!T.queue.length) { stopSession(); renderSetup(); return; }
       T.qi = -1;
@@ -4524,7 +4525,7 @@ function OtvoreniaStart() {
     var qs = line.questions, k = qs.indexOf(i);
     if (k < 0 || k + 1 >= qs.length || qs[k + 1] !== i + 2) return -1;
     var key = rKey(line.nodes[qs[k + 1]].parent.fen);
-    return T.plan.index[key] && !done[key] ? qs[k + 1] : -1;
+    return T.plan.index[key] && !done[key] && isKnown(key) ? qs[k + 1] : -1;
   }
   function seriesNextIdx() {
     if (T.mode !== 'random' || (T.series || 1) <= 1 || T.seriesK >= T.series) return -1;
@@ -4555,10 +4556,10 @@ function OtvoreniaStart() {
   /* tvoje ťahy hneď po chybe súpera, každá pozícia raz; prechádzajú sa línie, lebo do tej istej pozície sa dá prísť aj bez chyby */
   function punishPool(p) {
     var seen = {}, out = [];
-    p.lines.forEach(function (L) {
+    linesKnownFirst(p).forEach(function (L) {
       L.questions.forEach(function (i) {
         var prev = L.nodes[i].parent, key = rKey(prev.fen);
-        if (seen[key] || !mistakeOf(prev)) return;
+        if (seen[key] || !mistakeOf(prev) || !isKnown(pKey(prev.fen))) return;
         seen[key] = 1;
         out.push({ line: L, i: i, key: key });
       });
@@ -4591,7 +4592,7 @@ function OtvoreniaStart() {
       var miss = len - keys(q).length, qs = q.line.questions, k = qs.indexOf(q.i), r = q;
       while (!T.punish && miss > 0 && k > 0 && qs[k - 1] === qs[k] - 2) {
         var key = rKey(q.line.nodes[qs[k - 1]].parent.fen);
-        if (covered[key] || !T.plan.index[key]) break;
+        if (covered[key] || !T.plan.index[key] || !isKnown(key)) break;
         k--; miss--;
         r = { line: q.line, i: qs[k], key: key };
       }
@@ -5481,6 +5482,7 @@ function OtvoreniaStart() {
       if (t.id === 'fAgain') { renderSetup(); return; }
       if (t.id === 'fView') { setMode('view'); return; }
       if (t.id === 'fLine') { var only = T.only; setMode('line'); if (only) { T.only = only; renderSetup(); } return; }
+      if (t.id === 'tGoLearn') { var one = T.only; setMode('learn'); if (one) { T.only = one; renderSetup(); } return; }
       if (t.id === 'tOnlyOff') { T.only = null; renderSetup(); return; }
       if (t.id === 'fErr') {
         var q = T.finishErrs.map(function (x) { return { line: x.line, i: x.i, key: rKey(x.node.parent.fen) }; });
@@ -5723,6 +5725,27 @@ function OtvoreniaStart() {
     var s = Progress.summarize(keys, pgLoad().recs, Date.now());
     return '<span class="pbadge ' + s.cls + '" title="Zvládnuté: ' + s.mastered + ' z ' + s.total + ' tvojich ťahov v tejto vetve">' +
       (s.seen ? s.pct + '\u00A0%' : 'nové') + '</span>';
+  }
+
+  /* ---------- prebraté pozície: Náhodná pozícia, Šprint a Sparing sa pýtajú len z nich ---------- */
+  function isKnown(k) { return !!pgLoad().recs[k]; }
+  /* línie v poradí: najprv celé prebraté (pozícia sa potom ukáže v línii, ktorú hráč pozná), potom ostatné */
+  function knownLines(p) { return p.lines.filter(function (L) { return lineKeys(L).every(isKnown); }); }
+  function linesKnownFirst(p) { var a = knownLines(p); return a.concat(p.lines.filter(function (L) { return a.indexOf(L) < 0; })); }
+  function knownPool(p) {
+    var seen = {}, out = [], ok = {};
+    p.pool.forEach(function (q) { if (isKnown(q.key)) ok[q.key] = 1; });
+    linesKnownFirst(p).forEach(function (L) {
+      var ks = lineKeys(L);
+      L.questions.forEach(function (i, j) { if (ok[ks[j]] && !seen[ks[j]]) { seen[ks[j]] = 1; out.push({ line: L, i: i, key: ks[j] }); } });
+    });
+    return out;
+  }
+  function knownFacts(n, all) {
+    return '<div><b>' + n + '</b>' + plural(n, 'prebratá pozícia', 'prebraté pozície', 'prebratých pozícií') + ' z ' + all + '</div>';
+  }
+  function learnFirst(txt) {
+    return '<p class="tp-note" id="learnFirst">' + txt + '</p><button class="btn primary big" id="tGoLearn">Prejsť do Učenia</button>';
   }
 
   /* ---------- nové línie pre Opakovanie ---------- */
@@ -6107,8 +6130,8 @@ function OtvoreniaStart() {
 
   /* ---------- úvodná obrazovka sparingu ---------- */
   function renderSparSetup(h) {
-    var st = S.settings, p = T.plan, eng = Engine.state();
-    h += '<div class="tp-facts"><div><b>' + p.lines.length + '</b>' + plural(p.lines.length, 'línia', 'línie', 'línií') + '</div>' +
+    var st = S.settings, p = T.plan, eng = Engine.state(), rnd = st.sparStart === 'rnd', kl = knownLines(p).length, kn = knownPool(p).length, none = !(rnd ? kn : kl);
+    h += '<div class="tp-facts">' + (rnd ? knownFacts(kn, p.pool.length) : '<div><b>' + kl + '</b>' + plural(kl, 'prebratá línia', 'prebraté línie', 'prebratých línií') + ' z ' + p.lines.length + '</div>') +
       '<div><b>' + (st.sparElo || 'plná') + '</b>sila motora</div>' +
       '<div><b>' + st.sparLen + '</b>tvojich ťahov</div></div>';
     h += '<div class="row"><label class="lbl">Štart</label><div class="seg" id="optSpStart">' +
@@ -6124,11 +6147,12 @@ function OtvoreniaStart() {
       (st.sparStart !== 'rnd' ? ' disabled' : '') + '> <span>Súper môže opustiť prípravu <span class="hint">(len pri štarte z náhodnej pozície – raz za partiu zahrá iný dobrý ťah ako v PGN)</span></span></label>';
     if (eng === 'failed') h += '<p class="tp-warn">Motor sa v tomto prehliadači nepodarilo spustiť, sparing nie je možný.</p>';
     else if (!p.lines.length) h += '<p class="tp-warn">Vo vybranom rozsahu nie je žiadna línia. Skontroluj farbu, kapitoly a rozsah ťahov vľavo.</p>';
+    else if (none) h += learnFirst('Vo vybraných kapitolách ešte nemáš prebratú ' + (rnd ? 'žiadnu pozíciu' : 'žiadnu celú líniu') + '. Najprv sa ju nauč, potom si ju zahráš proti motoru.');
     else h += '<button class="btn primary big" id="tStart"' + (eng !== 'ready' ? ' disabled' : '') + '>' + (eng === 'ready' ? 'Začať' : 'Motor sa načítava\u2026') + '</button>';
     h += '<p class="tp-note" style="margin-top:14px">Úspech: na konci nestratíš viac ako 1,0 pešiaka oproti východiskovej pozícii. ' +
       'Obe pozície hodnotí motor v plnej sile. Po partii si ju môžeš prejsť ťah po ťahu a skúšať iné ťahy – na výsledok to nemá vplyv.</p>';
     $('trainPanel').innerHTML = h;
-    setMsg('Program vyberie náhodnú líniu z vybraných kapitol. Klikni na Začať.', 'info');
+    setMsg(none ? 'Najprv sa nauč aspoň jednu líniu.' : 'Program vyberie náhodn' + (rnd ? 'ú pozíciu' : 'ú líniu') + ' z tých, ktoré si už prebral. Klikni na Začať.', 'info');
     $('trainNote').hidden = true;
     drawBoard(PGNParser.DEFAULT_FEN, null, [], []);
     $('boardTitle').textContent = MODE_NAMES.spar;
@@ -6140,6 +6164,8 @@ function OtvoreniaStart() {
   function sparStart(same) {
     var p = T.plan, st = S.settings, prev = T.sp;
     if (!p || !p.lines.length) return;
+    var kp = knownPool(p), kl = knownLines(p);
+    if (!(same && prev) && !(st.sparStart === 'rnd' ? kp : kl).length) return;
     Engine.stopAll();
     T.ana = null;
     anaSetPosition(null, false);
@@ -6148,11 +6174,11 @@ function OtvoreniaStart() {
     T.expected = null; T.item = null; T.learnQ = false; T.revealed = false; T.hint = false;
     var line, startIdx, bookIdx;
     if (same && prev) { line = prev.line; startIdx = prev.startIdx; bookIdx = prev.bookIdx0; }
-    else if (st.sparStart === 'rnd' && p.pool.length) {
-      var q = p.pool[Math.floor(Math.random() * p.pool.length)];
+    else if (st.sparStart === 'rnd') {
+      var q = kp[Math.floor(Math.random() * kp.length)];
       line = q.line; startIdx = q.i - 1; bookIdx = q.i;
     } else {
-      line = p.lines[Math.floor(Math.random() * p.lines.length)];
+      line = kl[Math.floor(Math.random() * kl.length)];
       var last = line.nodes.length - 1;
       if (st.mvTo && validRange()) while (last > 0 && line.nodes[last].moveNumber > st.mvTo) last--;
       startIdx = last; bookIdx = -1;
@@ -6648,19 +6674,21 @@ function OtvoreniaStart() {
   /* ---------- šprint ---------- */
   function sprintRecord(secs) { var sp = pgLoad().meta.sprint || {}; return sp['s' + secs] || 0; }
 
+  var SPR_MIN = 15;                                         // menej pozícií by sa v šprinte opakovalo dookola a rekord by nič nehovoril
   function renderSprintSetup(h) {
-    var st = S.settings, p = T.plan;
-    h += '<div class="tp-facts"><div><b>' + p.pool.length + '</b>' + plural(p.pool.length, 'pozícia', 'pozície', 'pozícií') + '</div>' +
+    var st = S.settings, p = T.plan, kn = knownPool(p).length, need = Math.min(SPR_MIN, p.pool.length);
+    h += '<div class="tp-facts">' + knownFacts(kn, p.pool.length) +
       '<div><b>' + sprintRecord(60) + '</b>rekord 60 s</div><div><b>' + sprintRecord(120) + '</b>rekord 120 s</div></div>';
     h += '<div class="row"><label class="lbl">Čas</label><div class="seg" id="optSprTime">' + [60, 120].map(function (n) {
       return '<button data-v="' + n + '" class="' + (st.sprintSecs === n ? 'on' : '') + '">' + n + ' s</button>';
     }).join('') + '</div></div>';
-    if (p.pool.length) h += '<button class="btn primary big" id="tStart">Začať</button>';
+    if (p.pool.length && kn < need) h += learnFirst('Na šprint potrebuješ vo vybraných kapitolách aspoň ' + need + ' prebratých pozícií, zatiaľ máš ' + kn + '. Nauč sa ďalšiu líniu alebo vyber viac kapitol.');
+    else if (p.pool.length) h += '<button class="btn primary big" id="tStart">Začať</button>';
     else h += '<p class="tp-warn">Vo vybranom rozsahu nie je žiadny tvoj ťah. Skontroluj farbu, kapitoly a rozsah ťahov vľavo.</p>';
     h += '<p class="tp-note" style="margin-top:14px">Pozície idú rýchlo za sebou bez prehrávania cesty. Prvý ťah, ktorý nie je z prípravy, šprint ukončí – presnosť je dôležitejšia než rýchlosť. ' +
       'Ťah z podvariantu alebo ťah, ktorý motor uzná ako rovnako dobrý, sa nepočíta ako chyba. Rekord je počet správnych ťahov.</p>';
     $('trainPanel').innerHTML = h;
-    setMsg('Vyber čas a klikni na Začať.', 'info');
+    setMsg(p.pool.length && kn < need ? 'Na šprint máš zatiaľ málo prebratých pozícií.' : 'Vyber čas a klikni na Začať.', 'info');
     $('trainNote').hidden = true;
     drawBoard(PGNParser.DEFAULT_FEN, null, [], []);
     $('boardTitle').textContent = MODE_NAMES.sprint;
@@ -6670,14 +6698,15 @@ function OtvoreniaStart() {
 
   function sprintStart() {
     var p = T.plan;
-    if (!p || !p.pool.length) return;
+    var kp = p ? knownPool(p) : [];
+    if (!kp.length || kp.length < Math.min(SPR_MIN, p.pool.length)) return;
     T.active = true; T.awaitNext = null;
     T.stats = { points: 0, bonus: 0, asked: 0, firstOk: 0, streak: 0, best: 0, up: 0, down: 0, fresh: 0 };
     T.log = [];
     document.body.classList.add('session');
     $('trainNote').hidden = true;
     var secs = S.settings.sprintSecs;
-    SPR = { secs: secs, count: 0, queue: shuffle(p.pool.slice()), qi: -1, endAt: Date.now() + secs * 1000, done: false, timer: null };
+    SPR = { secs: secs, count: 0, queue: shuffle(kp), qi: -1, endAt: Date.now() + secs * 1000, done: false, timer: null };
     SPR.timer = setInterval(sprintTick, 100);
     sprintNext();
   }
@@ -7931,6 +7960,7 @@ function OtvoreniaStart() {
     }
     updateStreakChip();
     if (!T.active) refreshProgressViews(); else updateReviewBadge();
+    if (!T.active && T.mode !== 'view' && ($('tStart') || $('tGoLearn'))) renderSetup();      // úvod režimu ukazuje počty podľa pokroku
   }
 
   /* ---------- čítanie zo servera ---------- */
