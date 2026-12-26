@@ -576,9 +576,11 @@ function zacniKrok(){
 function volbaKlik(i, btn){
   if (stav.zamok) return;
   var k=krokAkt();
-  if (i===k.spravna){
+  // k.uznane – indexy ďalších možností, ktoré sa uznajú bez chyby (napr. keď je v pozícii hlavné jedno aj druhé)
+  var uzn = !!k.uznane && k.uznane.indexOf(i)>=0;
+  if (i===k.spravna || uzn){
     vycistiSpravu(); $('volby').innerHTML='';
-    pridaj('<span class="ok">Správne.</span> '+esc(bezAno(k.spravne)));
+    pridaj('<span class="ok">'+(uzn ? 'Aj to sa uznáva.' : 'Správne.')+'</span> '+esc(bezAno(k.spravne)));
     stav.zamok=true; tlacidla({dalej:true}); ukaz(); return;
   }
   if (btn) btn.disabled=true;
@@ -905,7 +907,7 @@ uvod();
 <script src="js/knihy.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['kniha-test.html'] = '2026-12-25';
+(window.VERZIE = window.VERZIE || {})['kniha-test.html'] = '2026-12-26';
 // Prihlásenie, prístup, načítanie obsahu a postupu — pozri js/knihy.js.
 // Pri otvorení zo súboru (file://) sa prihlásenie preskočí.
 Knihy.spustiStranku('test');
