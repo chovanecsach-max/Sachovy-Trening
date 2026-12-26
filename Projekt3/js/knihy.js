@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-25';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-25b';
 
 const Knihy = (function () {
   'use strict';
@@ -67,6 +67,24 @@ const Knihy = (function () {
       ['Kontrola',   'Čo je na mojom ťahu zlé?']
     ],
     typy: { hrozba: 1, ciel: 3, figura: 4, tah: 5, ukazka: 4 }
+  };
+
+  // Karta krokov K0 – K7 – 5. diel (úroveň 2000 – 2300). Osem krokov; texty krokov sa menia len tu.
+  const KARTA_K0_K7 = {
+    nazov: 'Kroky K0 – K7',
+    od: 0,
+    predpona: 'K',
+    kroky: [
+      ['Bezpečnosť a kritickosť', 'Hrozí mi niečo? Je to kritický moment?'],
+      ['Súperov plán',            'Čo by zahral, keby bol na ťahu?'],
+      ['Statika a dynamika',      'Čo je hlavné? Trvalé, alebo dočasné?'],
+      ['Kam smerujem',            'Cieľ a fáza. Ktorá figúra nemá cieľ?'],
+      ['Druhá slabina',           'Jednu súper ubráni. Kde vytvorím druhú?'],
+      ['Obeť ako nástroj',        'Čo za čo? Čo zostane po obrane?'],
+      ['Výpočet',                 'Aké mám ešte ťahy? Počítam do konca.'],
+      ['Praktické rozhodnutie',   'Komu výmena uľaví? Kto má ťažšiu hru?']
+    ],
+    typy: { hrozba: 1, ciel: 3, figura: 3, volba: 2, tah: 6, ukazka: 3 }
   };
 
   // ── Knihy ───────────────────────────────────────────────────────────────
@@ -187,6 +205,26 @@ const Knihy = (function () {
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 4', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 4',
               text: 'Zvládol si mikroplány 4. dielu.' }
+    },
+    // 5. diel (2000 – 2300 Elo, záverečný): kapitoly pribúdajú postupne, test sa pripravuje.
+    //  vlastnyPristup: riadi sa len riadkom 'knihy:cesta-stratega-5' – kým ho niet, diel vidia len admin a testeri.
+    //  karta: kroky K0 – K7 (KARTA_K0_K7 vyššie).
+    'cesta-stratega-5': {
+      nazov: 'Cesta stratéga',
+      diel: '5. diel',
+      popis: 'Stratégia pre hráčov 2000 – 2300 Elo',
+      ikona: '🧭',
+      priecinok: 'js/knihy/cesta-stratega-5/',
+      verzia: '2026-12-25b',
+      vlastnyPristup: true,
+      uvod: { subor: 'uvod.js', popis: 'Kritický moment a rozhodnutie' },
+      karta: KARTA_K0_K7,
+      kapitoly: [
+        { cislo: 1,  nazov: 'Kritický moment – hodnotenie pred a po', subor: 'k01.js' }
+      ],
+      ulohVKapitole: 5,
+      test: { nazov: 'Test zo stratégie 5', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 5',
+              text: 'Zvládol si záverečný diel Cesty stratéga.', pripravuje: true }
     }
   };
   const PRVA = Object.keys(KNIHY)[0];
