@@ -132,7 +132,7 @@ figcaption { font-size: 13px; color: #64748b; margin-top: 6px; }
 
 <div class="main">
   <h1>Tréning otvorenia: dokumentácia</h1>
-  <p class="podnadpis">Všetky funkcie na jednom mieste. Ak začínaš, prečítaj si najprv <a href="otvorenia-start.html">Rýchly štart</a>. Aktualizované 25. 12. 2026.</p>
+  <p class="podnadpis">Všetky funkcie na jednom mieste. Ak začínaš, prečítaj si najprv <a href="otvorenia-start.html">Rýchly štart</a>. Aktualizované 26. 12. 2026.</p>
 
   <div class="taby">
     <button class="akt" data-s="hrac">Pre hráča</button>
@@ -251,7 +251,7 @@ figcaption { font-size: 13px; color: #64748b; margin-top: 6px; }
     <tr><td><b>Opakovanie</b></td><td>čo je dnes na rade a nová línia</td><td>áno</td><td>áno</td></tr>
     <tr><td><b>Celý variant</b></td><td>varianty bez šípok až do konca</td><td>áno</td><td>áno</td></tr>
     <tr><td><b>Skúška</b></td><td>jedna kapitola bez chyby</td><td>áno</td><td>áno</td></tr>
-    <tr><td><b>Náhodná pozícia</b></td><td>otázky z rôznych miest</td><td>áno</td><td>áno</td></tr>
+    <tr><td><b>Náhodná pozícia</b></td><td>otázky z prebratých pozícií</td><td>áno</td><td>áno</td></tr>
     <tr><td><b>Šprint</b></td><td>čo najviac ťahov za daný čas</td><td>nie, len rekord</td><td>áno</td></tr>
     <tr><td><b>Sparing</b></td><td>partia proti motoru</td><td>nie</td><td>nie</td></tr>
   </table></div>
@@ -295,18 +295,19 @@ figcaption { font-size: 13px; color: #64748b; margin-top: 6px; }
   <p>Každá pozícia kapitoly príde raz. Skúška je zvládnutá, keď sú všetky ťahy správne na prvý pokus. Získaš druhú hviezdičku. Keď sa nepodarí, môžeš ju hneď skúsiť znova alebo si najprv precvičiť chyby.</p>
 
   <h3>Náhodná pozícia</h3>
+  <p>Program sa pýta len na pozície, ktoré si už <b>prebral</b>, teda si sa ich učil alebo si ich už hral. Keď ešte nemáš prebraté nič, pošle ťa do Učenia. Ak otvorenie poznáš odinakiaľ, prejdi si ho najprv v Celom variante; tým sa pozície zapíšu ako prebraté.</p>
   <ul>
     <li><b>Slabé miesta</b>: častejšie prídu pozície, ktoré ti nejdú.</li>
-    <li><b>Rovnomerne</b>: každá pozícia má rovnakú šancu. Hodí sa ako test celého repertoára.</li>
+    <li><b>Rovnomerne</b>: každá pozícia má rovnakú šancu. Hodí sa ako test všetkého, čo si prebral.</li>
     <li><b>Potrestaj chybu</b>: len pozície, v ktorých súper práve urobil chybu.</li>
     <li>Zvolíš si počet otázok aj to, či hráš 1, 2 alebo 3 ťahy za sebou.</li>
   </ul>
 
   <h3>Šprint</h3>
-  <p>Máš 60 alebo 120 sekúnd. Prvý nesprávny ťah šprint ukončí. Rekord sa pamätá pre každý čas zvlášť.</p>
+  <p>Máš 60 alebo 120 sekúnd a hráš pozície, ktoré si už prebral. Treba ich mať aspoň 15. Prvý nesprávny ťah šprint ukončí. Rekord sa pamätá pre každý čas zvlášť.</p>
 
   <h3>Sparing</h3>
-  <p>Partia proti motoru od konca prípravy alebo z náhodnej pozície. Zvolíš si silu motora (1400, 1700, 2000, 2300 alebo plnú) a dĺžku 10, 15 alebo 20 ťahov. Uspel si, keď tvoja pozícia na konci nie je horšia o viac ako jedného pešiaka oproti začiatku. Partiu si potom môžeš prejsť s analýzou.</p>
+  <p>Partia proti motoru od konca variantu, ktorý si už celý prebral, alebo z náhodnej prebratej pozície. Zvolíš si silu motora (1400, 1700, 2000, 2300 alebo plnú) a dĺžku 10, 15 alebo 20 ťahov. Uspel si, keď tvoja pozícia na konci nie je horšia o viac ako jedného pešiaka oproti začiatku. Partiu si potom môžeš prejsť s analýzou.</p>
 
   <h3 id="naslepo">Naslepo</h3>
   <p>Voľba <b>Naslepo</b> je v Celom variante a v Náhodnej pozícii. Figúrky nevidíš, posledný ťah je napísaný nad šachovnicou. Klikni na pole, z ktorého ťaháš, a potom na cieľové pole. Tlačidlo <b>Ukáž pozíciu</b> figúrky zobrazí, ťah je potom bez bodov. Úrovne pozícií sa naslepo nemenia.</p>
@@ -522,7 +523,7 @@ figcaption { font-size: 13px; color: #64748b; margin-top: 6px; }
 
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['otvorenia-dokumentacia.html'] = '2026-12-25b';
+(window.VERZIE = window.VERZIE || {})['otvorenia-dokumentacia.html'] = '2026-12-26a';
 
 // Prepínanie sekcií. Adresa s #trener alebo s názvom kapitoly (napríklad #rebricek) otvorí správnu časť.
 function prepni(s) {
