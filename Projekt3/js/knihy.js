@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-26f';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-27';
 
 const Knihy = (function () {
   'use strict';
@@ -215,7 +215,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov 2000 – 2300 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-5/',
-      verzia: '2026-12-26f',
+      verzia: '2026-12-27',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Kritický moment a rozhodnutie' },
       karta: KARTA_K0_K7,
