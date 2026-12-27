@@ -43,7 +43,7 @@
 //             vyzadujPlatnost, hlasPritomnost).
 // ============================================================================
 
-(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-27';
+(window.VERZIE = window.VERZIE || {})['knihy.js'] = '2026-12-27c';
 
 const Knihy = (function () {
   'use strict';
@@ -215,7 +215,7 @@ const Knihy = (function () {
       popis: 'Stratégia pre hráčov 2000 – 2300 Elo',
       ikona: '🧭',
       priecinok: 'js/knihy/cesta-stratega-5/',
-      verzia: '2026-12-27',
+      verzia: '2026-12-27c',
       vlastnyPristup: true,
       uvod: { subor: 'uvod.js', popis: 'Kritický moment a rozhodnutie' },
       karta: KARTA_K0_K7,
@@ -226,7 +226,8 @@ const Knihy = (function () {
         { cislo: 4,  nazov: 'Profylaktické myslenie – súperov plán skôr než môj', subor: 'k04.js' },
         { cislo: 5,  nazov: 'Materiál za aktivitu – obeť za iniciatívu a kráľa', subor: 'k05.js' },
         { cislo: 6,  nazov: 'Materiál za štruktúru a pole – pozičná obeť kvality', subor: 'k06.js' },
-        { cislo: 7,  nazov: 'Štruktúra za aktivitu – horšia štruktúra za hru figúr', subor: 'k07.js' }
+        { cislo: 7,  nazov: 'Štruktúra za aktivitu – horšia štruktúra za hru figúr', subor: 'k07.js' },
+        { cislo: 8,  nazov: 'Rôznofarební strelci', subor: 'k08.js' }
       ],
       ulohVKapitole: 5,
       test: { nazov: 'Test zo stratégie 5', subor: 'test.js', cislo: 12, uloh: 30, hranica: 24, odznak: 'Stratég 5',
