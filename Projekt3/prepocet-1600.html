@@ -1,0 +1,2657 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tréning prepočtu do 1600 – Šachový tréning</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1117">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<style>
+:root{--navy:#1F4E79;--blue:#2E75B6;--pale:#EAF2FA;--line:#C9D6E3;--ink:#1d2733;--mute:#5a6878;--ok:#2f7d3b;--okb:#E6F3E4;--mid:#9a6a00;--midb:#FFF4D6;--bad:#b3372a;--badb:#FBE9E6;--l:#F0E0C4;--d:#B58863}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F7FA;color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header b{font-size:18px}header span{opacity:.85;font-size:14px}header button{margin-left:auto}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:24px;color:var(--navy);margin:4px 0 8px}h2{font-size:19px;color:var(--navy);margin:0 0 6px}h3{font-size:16px;color:var(--blue);margin:14px 0 4px}
+p{margin:6px 0}
+button{font:inherit;border:1px solid var(--blue);background:#fff;color:var(--navy);border-radius:6px;padding:8px 14px;cursor:pointer}
+button:hover{background:var(--pale)}button:focus-visible{outline:3px solid #f0a020;outline-offset:1px}
+button.p{background:var(--blue);color:#fff;font-weight:bold}button.p:hover{background:var(--navy)}
+button:disabled{opacity:.45;cursor:default}
+button.sel{background:var(--navy);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.play{display:grid;grid-template-columns:minmax(280px,540px) minmax(0,1fr);gap:20px;align-items:start}
+.bw{position:relative;user-select:none;touch-action:manipulation}
+.bd{display:grid;grid-template-columns:repeat(8,1fr);border:2px solid var(--navy);aspect-ratio:1;position:relative}
+.sq{position:relative;border:0;border-radius:0;padding:0;margin:0;aspect-ratio:1;min-width:0;background:var(--l)}
+.sq:hover{background:var(--l);box-shadow:inset 0 0 0 3px rgba(46,117,182,.45)}
+.sq.k,.sq.k:hover{background:var(--d)}
+.sq svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sq i{position:absolute;font:bold 11px Arial;opacity:.65;pointer-events:none;color:#3c2a16;z-index:1}
+.sq .r{left:3px;top:2px}.sq .f{right:3px;bottom:1px}
+.sq.from{box-shadow:inset 0 0 0 4px #f0a020}.sq.mk{box-shadow:inset 0 0 0 5px var(--blue)}
+.sq.gd{box-shadow:inset 0 0 0 5px var(--ok)}.sq.bd2{box-shadow:inset 0 0 0 5px var(--bad)}.sq.ask{box-shadow:inset 0 0 0 5px #7b2fa0}
+.sq.lm::before{content:"";position:absolute;inset:0;background:rgba(240,180,40,.38)}
+.cap{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
+.steps{display:flex;gap:4px;margin-bottom:12px}
+.steps div{flex:1;font-size:12px;text-align:center;padding:5px 2px;border-radius:5px;background:#e3eaf1;color:var(--mute);min-width:0;overflow-wrap:anywhere}
+.steps .on{background:var(--navy);color:#fff;font-weight:bold}.steps .s2{background:#cfe8cc;color:#1f5a29}.steps .s1{background:#ffe7a8;color:#6b4a00}.steps .s0{background:#f3c9c3;color:#7a1f15}
+.fb{border-left:5px solid;border-radius:4px;padding:9px 12px;margin:10px 0}
+.fb.ok{background:var(--okb);border-color:var(--ok)}.fb.mid{background:var(--midb);border-color:#d79a00}.fb.bad{background:var(--badb);border-color:var(--bad)}.fb.inf{background:var(--pale);border-color:var(--blue)}
+.mv{display:inline-flex;gap:6px;align-items:center;background:var(--pale);border:1px solid var(--line);border-radius:5px;padding:5px 10px;font-weight:bold;color:var(--navy)}
+.mv.e{color:var(--mute);font-weight:normal;border-style:dashed;background:#fff}
+.mv button{padding:0 6px;border:0;background:none;font-weight:bold;color:var(--bad)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}
+.tile{padding:12px 8px;text-align:center;border-color:var(--line)}.tile b{display:block;font-size:22px}.tile small{color:var(--mute)}
+.tile.done{border-color:var(--ok);background:var(--okb)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}th{color:var(--navy)}
+.bar{height:12px;background:#e3eaf1;border-radius:6px;overflow:hidden;min-width:70px}.bar div{height:100%;background:var(--blue)}
+.note{font-size:14px;color:var(--mute)}.les{background:#FFF4D6;border:1px solid #d79a00;border-radius:6px;padding:10px 12px;margin-top:12px}
+ol.c{padding-left:22px;margin:6px 0}ol.c li{margin:3px 0}
+.ln{font-weight:bold;color:var(--navy)}
+@media(max-width:820px){.play{grid-template-columns:1fr}.steps div{font-size:10.5px}main{padding:12px 10px 30px}header button{margin-left:0}}
+.amv,.pv{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}.amv button,.pv button{padding:2px 6px;border-color:transparent;font-size:15px}.amv button{font-weight:bold}.amv button.sel{background:var(--navy);color:#fff}
+.eng{border:1px solid var(--line);border-radius:6px;padding:4px 12px 8px;margin:10px 0;min-height:230px}.el{display:grid;grid-template-columns:64px 1fr;gap:8px;border-top:1px solid var(--line);padding:6px 0}.ev{font-size:17px;color:var(--navy)}.pv{margin:2px 0}.pv button{padding:1px 4px}select{font:inherit;padding:4px}
+input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--blue);border-radius:6px;min-width:230px;color:var(--ink)}input[type=text]:focus-visible{outline:3px solid #f0a020;outline-offset:1px}.et td{vertical-align:top}.et td:nth-child(2){text-align:right;padding-right:14px}
+header a{margin-left:auto;color:#fff;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:7px 12px}header a:hover{background:rgba(255,255,255,.12)}header a+button{margin-left:0}
+@media(max-width:820px){header a{margin-left:0}}
+</style>
+</head>
+<body>
+<header><b>Tréning prepočtu</b><span>Úroveň 2 – do 1600 · Vynútené ťahy až do konca</span><a id="webMenu" href="index.html" title="Späť do hlavného menu">&larr; Menu</a><button id="home">Hlavná stránka</button></header>
+<main id="app"><div class="card"><p>Načítavam pozície…</p></div></main>
+<script>var ChessLib={};(function(exports){"use strict";
+/**
+ * @license
+ * Copyright (c) 2025, Jeff Hlywa (jhlywa@gmail.com)
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ */
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.Chess = exports.validateFen = exports.SQUARES = exports.Move = exports.DEFAULT_POSITION = exports.KING = exports.QUEEN = exports.ROOK = exports.BISHOP = exports.KNIGHT = exports.PAWN = exports.BLACK = exports.WHITE = void 0;
+exports.WHITE = 'w';
+exports.BLACK = 'b';
+exports.PAWN = 'p';
+exports.KNIGHT = 'n';
+exports.BISHOP = 'b';
+exports.ROOK = 'r';
+exports.QUEEN = 'q';
+exports.KING = 'k';
+exports.DEFAULT_POSITION = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+class Move {
+    color;
+    from;
+    to;
+    piece;
+    captured;
+    promotion;
+    /**
+     * @deprecated This field is deprecated and will be removed in version 2.0.0.
+     * Please use move descriptor functions instead: `isCapture`, `isPromotion`,
+     * `isEnPassant`, `isKingsideCastle`, `isQueensideCastle`, `isCastle`, and
+     * `isBigPawn`
+     */
+    flags;
+    san;
+    lan;
+    before;
+    after;
+    constructor(chess, internal) {
+        const { color, piece, from, to, flags, captured, promotion } = internal;
+        const fromAlgebraic = algebraic(from);
+        const toAlgebraic = algebraic(to);
+        this.color = color;
+        this.piece = piece;
+        this.from = fromAlgebraic;
+        this.to = toAlgebraic;
+        /*
+         * HACK: The chess['_method']() calls below invoke private methods in the
+         * Chess class to generate SAN and FEN. It's a bit of a hack, but makes the
+         * code cleaner elsewhere.
+         */
+        this.san = chess['_moveToSan'](internal, chess['_moves']({ legal: true }));
+        this.lan = fromAlgebraic + toAlgebraic;
+        this.before = chess.fen();
+        // Generate the FEN for the 'after' key
+        chess['_makeMove'](internal);
+        this.after = chess.fen();
+        chess['_undoMove']();
+        // Build the text representation of the move flags
+        this.flags = '';
+        for (const flag in BITS) {
+            if (BITS[flag] & flags) {
+                this.flags += FLAGS[flag];
+            }
+        }
+        if (captured) {
+            this.captured = captured;
+        }
+        if (promotion) {
+            this.promotion = promotion;
+            this.lan += promotion;
+        }
+    }
+    isCapture() {
+        return this.flags.indexOf(FLAGS['CAPTURE']) > -1;
+    }
+    isPromotion() {
+        return this.flags.indexOf(FLAGS['PROMOTION']) > -1;
+    }
+    isEnPassant() {
+        return this.flags.indexOf(FLAGS['EP_CAPTURE']) > -1;
+    }
+    isKingsideCastle() {
+        return this.flags.indexOf(FLAGS['KSIDE_CASTLE']) > -1;
+    }
+    isQueensideCastle() {
+        return this.flags.indexOf(FLAGS['QSIDE_CASTLE']) > -1;
+    }
+    isBigPawn() {
+        return this.flags.indexOf(FLAGS['BIG_PAWN']) > -1;
+    }
+}
+exports.Move = Move;
+const EMPTY = -1;
+const FLAGS = {
+    NORMAL: 'n',
+    CAPTURE: 'c',
+    BIG_PAWN: 'b',
+    EP_CAPTURE: 'e',
+    PROMOTION: 'p',
+    KSIDE_CASTLE: 'k',
+    QSIDE_CASTLE: 'q',
+};
+// prettier-ignore
+exports.SQUARES = [
+    'a8', 'b8', 'c8', 'd8', 'e8', 'f8', 'g8', 'h8',
+    'a7', 'b7', 'c7', 'd7', 'e7', 'f7', 'g7', 'h7',
+    'a6', 'b6', 'c6', 'd6', 'e6', 'f6', 'g6', 'h6',
+    'a5', 'b5', 'c5', 'd5', 'e5', 'f5', 'g5', 'h5',
+    'a4', 'b4', 'c4', 'd4', 'e4', 'f4', 'g4', 'h4',
+    'a3', 'b3', 'c3', 'd3', 'e3', 'f3', 'g3', 'h3',
+    'a2', 'b2', 'c2', 'd2', 'e2', 'f2', 'g2', 'h2',
+    'a1', 'b1', 'c1', 'd1', 'e1', 'f1', 'g1', 'h1'
+];
+const BITS = {
+    NORMAL: 1,
+    CAPTURE: 2,
+    BIG_PAWN: 4,
+    EP_CAPTURE: 8,
+    PROMOTION: 16,
+    KSIDE_CASTLE: 32,
+    QSIDE_CASTLE: 64,
+};
+/*
+ * NOTES ABOUT 0x88 MOVE GENERATION ALGORITHM
+ * ----------------------------------------------------------------------------
+ * From https://github.com/jhlywa/chess.js/issues/230
+ *
+ * A lot of people are confused when they first see the internal representation
+ * of chess.js. It uses the 0x88 Move Generation Algorithm which internally
+ * stores the board as an 8x16 array. This is purely for efficiency but has a
+ * couple of interesting benefits:
+ *
+ * 1. 0x88 offers a very inexpensive "off the board" check. Bitwise AND (&) any
+ *    square with 0x88, if the result is non-zero then the square is off the
+ *    board. For example, assuming a knight square A8 (0 in 0x88 notation),
+ *    there are 8 possible directions in which the knight can move. These
+ *    directions are relative to the 8x16 board and are stored in the
+ *    PIECE_OFFSETS map. One possible move is A8 - 18 (up one square, and two
+ *    squares to the left - which is off the board). 0 - 18 = -18 & 0x88 = 0x88
+ *    (because of two-complement representation of -18). The non-zero result
+ *    means the square is off the board and the move is illegal. Take the
+ *    opposite move (from A8 to C7), 0 + 18 = 18 & 0x88 = 0. A result of zero
+ *    means the square is on the board.
+ *
+ * 2. The relative distance (or difference) between two squares on a 8x16 board
+ *    is unique and can be used to inexpensively determine if a piece on a
+ *    square can attack any other arbitrary square. For example, let's see if a
+ *    pawn on E7 can attack E2. The difference between E7 (20) - E2 (100) is
+ *    -80. We add 119 to make the ATTACKS array index non-negative (because the
+ *    worst case difference is A8 - H1 = -119). The ATTACKS array contains a
+ *    bitmask of pieces that can attack from that distance and direction.
+ *    ATTACKS[-80 + 119=39] gives us 24 or 0b11000 in binary. Look at the
+ *    PIECE_MASKS map to determine the mask for a given piece type. In our pawn
+ *    example, we would check to see if 24 & 0x1 is non-zero, which it is
+ *    not. So, naturally, a pawn on E7 can't attack a piece on E2. However, a
+ *    rook can since 24 & 0x8 is non-zero. The only thing left to check is that
+ *    there are no blocking pieces between E7 and E2. That's where the RAYS
+ *    array comes in. It provides an offset (in this case 16) to add to E7 (20)
+ *    to check for blocking pieces. E7 (20) + 16 = E6 (36) + 16 = E5 (52) etc.
+ */
+// prettier-ignore
+// eslint-disable-next-line
+const Ox88 = {
+    a8: 0, b8: 1, c8: 2, d8: 3, e8: 4, f8: 5, g8: 6, h8: 7,
+    a7: 16, b7: 17, c7: 18, d7: 19, e7: 20, f7: 21, g7: 22, h7: 23,
+    a6: 32, b6: 33, c6: 34, d6: 35, e6: 36, f6: 37, g6: 38, h6: 39,
+    a5: 48, b5: 49, c5: 50, d5: 51, e5: 52, f5: 53, g5: 54, h5: 55,
+    a4: 64, b4: 65, c4: 66, d4: 67, e4: 68, f4: 69, g4: 70, h4: 71,
+    a3: 80, b3: 81, c3: 82, d3: 83, e3: 84, f3: 85, g3: 86, h3: 87,
+    a2: 96, b2: 97, c2: 98, d2: 99, e2: 100, f2: 101, g2: 102, h2: 103,
+    a1: 112, b1: 113, c1: 114, d1: 115, e1: 116, f1: 117, g1: 118, h1: 119
+};
+const PAWN_OFFSETS = {
+    b: [16, 32, 17, 15],
+    w: [-16, -32, -17, -15],
+};
+const PIECE_OFFSETS = {
+    n: [-18, -33, -31, -14, 18, 33, 31, 14],
+    b: [-17, -15, 17, 15],
+    r: [-16, 1, 16, -1],
+    q: [-17, -16, -15, 1, 17, 16, 15, -1],
+    k: [-17, -16, -15, 1, 17, 16, 15, -1],
+};
+// prettier-ignore
+const ATTACKS = [
+    20, 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 20, 0,
+    0, 20, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 20, 0, 0,
+    0, 0, 20, 0, 0, 0, 0, 24, 0, 0, 0, 0, 20, 0, 0, 0,
+    0, 0, 0, 20, 0, 0, 0, 24, 0, 0, 0, 20, 0, 0, 0, 0,
+    0, 0, 0, 0, 20, 0, 0, 24, 0, 0, 20, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 20, 2, 24, 2, 20, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 2, 53, 56, 53, 2, 0, 0, 0, 0, 0, 0,
+    24, 24, 24, 24, 24, 24, 56, 0, 56, 24, 24, 24, 24, 24, 24, 0,
+    0, 0, 0, 0, 0, 2, 53, 56, 53, 2, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 20, 2, 24, 2, 20, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 20, 0, 0, 24, 0, 0, 20, 0, 0, 0, 0, 0,
+    0, 0, 0, 20, 0, 0, 0, 24, 0, 0, 0, 20, 0, 0, 0, 0,
+    0, 0, 20, 0, 0, 0, 0, 24, 0, 0, 0, 0, 20, 0, 0, 0,
+    0, 20, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 20, 0, 0,
+    20, 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 20
+];
+// prettier-ignore
+const RAYS = [
+    17, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 15, 0,
+    0, 17, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 15, 0, 0,
+    0, 0, 17, 0, 0, 0, 0, 16, 0, 0, 0, 0, 15, 0, 0, 0,
+    0, 0, 0, 17, 0, 0, 0, 16, 0, 0, 0, 15, 0, 0, 0, 0,
+    0, 0, 0, 0, 17, 0, 0, 16, 0, 0, 15, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 17, 0, 16, 0, 15, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 17, 16, 15, 0, 0, 0, 0, 0, 0, 0,
+    1, 1, 1, 1, 1, 1, 1, 0, -1, -1, -1, -1, -1, -1, -1, 0,
+    0, 0, 0, 0, 0, 0, -15, -16, -17, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, -15, 0, -16, 0, -17, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, -15, 0, 0, -16, 0, 0, -17, 0, 0, 0, 0, 0,
+    0, 0, 0, -15, 0, 0, 0, -16, 0, 0, 0, -17, 0, 0, 0, 0,
+    0, 0, -15, 0, 0, 0, 0, -16, 0, 0, 0, 0, -17, 0, 0, 0,
+    0, -15, 0, 0, 0, 0, 0, -16, 0, 0, 0, 0, 0, -17, 0, 0,
+    -15, 0, 0, 0, 0, 0, 0, -16, 0, 0, 0, 0, 0, 0, -17
+];
+const PIECE_MASKS = { p: 0x1, n: 0x2, b: 0x4, r: 0x8, q: 0x10, k: 0x20 };
+const SYMBOLS = 'pnbrqkPNBRQK';
+const PROMOTIONS = [exports.KNIGHT, exports.BISHOP, exports.ROOK, exports.QUEEN];
+const RANK_1 = 7;
+const RANK_2 = 6;
+/*
+ * const RANK_3 = 5
+ * const RANK_4 = 4
+ * const RANK_5 = 3
+ * const RANK_6 = 2
+ */
+const RANK_7 = 1;
+const RANK_8 = 0;
+const SIDES = {
+    [exports.KING]: BITS.KSIDE_CASTLE,
+    [exports.QUEEN]: BITS.QSIDE_CASTLE,
+};
+const ROOKS = {
+    w: [
+        { square: Ox88.a1, flag: BITS.QSIDE_CASTLE },
+        { square: Ox88.h1, flag: BITS.KSIDE_CASTLE },
+    ],
+    b: [
+        { square: Ox88.a8, flag: BITS.QSIDE_CASTLE },
+        { square: Ox88.h8, flag: BITS.KSIDE_CASTLE },
+    ],
+};
+const SECOND_RANK = { b: RANK_7, w: RANK_2 };
+const TERMINATION_MARKERS = ['1-0', '0-1', '1/2-1/2', '*'];
+// Extracts the zero-based rank of an 0x88 square.
+function rank(square) {
+    return square >> 4;
+}
+// Extracts the zero-based file of an 0x88 square.
+function file(square) {
+    return square & 0xf;
+}
+function isDigit(c) {
+    return '0123456789'.indexOf(c) !== -1;
+}
+// Converts a 0x88 square to algebraic notation.
+function algebraic(square) {
+    const f = file(square);
+    const r = rank(square);
+    return ('abcdefgh'.substring(f, f + 1) +
+        '87654321'.substring(r, r + 1));
+}
+function swapColor(color) {
+    return color === exports.WHITE ? exports.BLACK : exports.WHITE;
+}
+function validateFen(fen) {
+    // 1st criterion: 6 space-seperated fields?
+    const tokens = fen.split(/\s+/);
+    if (tokens.length !== 6) {
+        return {
+            ok: false,
+            error: 'Invalid FEN: must contain six space-delimited fields',
+        };
+    }
+    // 2nd criterion: move number field is a integer value > 0?
+    const moveNumber = parseInt(tokens[5], 10);
+    if (isNaN(moveNumber) || moveNumber <= 0) {
+        return {
+            ok: false,
+            error: 'Invalid FEN: move number must be a positive integer',
+        };
+    }
+    // 3rd criterion: half move counter is an integer >= 0?
+    const halfMoves = parseInt(tokens[4], 10);
+    if (isNaN(halfMoves) || halfMoves < 0) {
+        return {
+            ok: false,
+            error: 'Invalid FEN: half move counter number must be a non-negative integer',
+        };
+    }
+    // 4th criterion: 4th field is a valid e.p.-string?
+    if (!/^(-|[abcdefgh][36])$/.test(tokens[3])) {
+        return { ok: false, error: 'Invalid FEN: en-passant square is invalid' };
+    }
+    // 5th criterion: 3th field is a valid castle-string?
+    if (/[^kKqQ-]/.test(tokens[2])) {
+        return { ok: false, error: 'Invalid FEN: castling availability is invalid' };
+    }
+    // 6th criterion: 2nd field is "w" (white) or "b" (black)?
+    if (!/^(w|b)$/.test(tokens[1])) {
+        return { ok: false, error: 'Invalid FEN: side-to-move is invalid' };
+    }
+    // 7th criterion: 1st field contains 8 rows?
+    const rows = tokens[0].split('/');
+    if (rows.length !== 8) {
+        return {
+            ok: false,
+            error: "Invalid FEN: piece data does not contain 8 '/'-delimited rows",
+        };
+    }
+    // 8th criterion: every row is valid?
+    for (let i = 0; i < rows.length; i++) {
+        // check for right sum of fields AND not two numbers in succession
+        let sumFields = 0;
+        let previousWasNumber = false;
+        for (let k = 0; k < rows[i].length; k++) {
+            if (isDigit(rows[i][k])) {
+                if (previousWasNumber) {
+                    return {
+                        ok: false,
+                        error: 'Invalid FEN: piece data is invalid (consecutive number)',
+                    };
+                }
+                sumFields += parseInt(rows[i][k], 10);
+                previousWasNumber = true;
+            }
+            else {
+                if (!/^[prnbqkPRNBQK]$/.test(rows[i][k])) {
+                    return {
+                        ok: false,
+                        error: 'Invalid FEN: piece data is invalid (invalid piece)',
+                    };
+                }
+                sumFields += 1;
+                previousWasNumber = false;
+            }
+        }
+        if (sumFields !== 8) {
+            return {
+                ok: false,
+                error: 'Invalid FEN: piece data is invalid (too many squares in rank)',
+            };
+        }
+    }
+    // 9th criterion: is en-passant square legal?
+    if ((tokens[3][1] == '3' && tokens[1] == 'w') ||
+        (tokens[3][1] == '6' && tokens[1] == 'b')) {
+        return { ok: false, error: 'Invalid FEN: illegal en-passant square' };
+    }
+    // 10th criterion: does chess position contain exact two kings?
+    const kings = [
+        { color: 'white', regex: /K/g },
+        { color: 'black', regex: /k/g },
+    ];
+    for (const { color, regex } of kings) {
+        if (!regex.test(tokens[0])) {
+            return { ok: false, error: `Invalid FEN: missing ${color} king` };
+        }
+        if ((tokens[0].match(regex) || []).length > 1) {
+            return { ok: false, error: `Invalid FEN: too many ${color} kings` };
+        }
+    }
+    // 11th criterion: are any pawns on the first or eighth rows?
+    if (Array.from(rows[0] + rows[7]).some((char) => char.toUpperCase() === 'P')) {
+        return {
+            ok: false,
+            error: 'Invalid FEN: some pawns are on the edge rows',
+        };
+    }
+    return { ok: true };
+}
+exports.validateFen = validateFen;
+// this function is used to uniquely identify ambiguous moves
+function getDisambiguator(move, moves) {
+    const from = move.from;
+    const to = move.to;
+    const piece = move.piece;
+    let ambiguities = 0;
+    let sameRank = 0;
+    let sameFile = 0;
+    for (let i = 0, len = moves.length; i < len; i++) {
+        const ambigFrom = moves[i].from;
+        const ambigTo = moves[i].to;
+        const ambigPiece = moves[i].piece;
+        /*
+         * if a move of the same piece type ends on the same to square, we'll need
+         * to add a disambiguator to the algebraic notation
+         */
+        if (piece === ambigPiece && from !== ambigFrom && to === ambigTo) {
+            ambiguities++;
+            if (rank(from) === rank(ambigFrom)) {
+                sameRank++;
+            }
+            if (file(from) === file(ambigFrom)) {
+                sameFile++;
+            }
+        }
+    }
+    if (ambiguities > 0) {
+        if (sameRank > 0 && sameFile > 0) {
+            /*
+             * if there exists a similar moving piece on the same rank and file as
+             * the move in question, use the square as the disambiguator
+             */
+            return algebraic(from);
+        }
+        else if (sameFile > 0) {
+            /*
+             * if the moving piece rests on the same file, use the rank symbol as the
+             * disambiguator
+             */
+            return algebraic(from).charAt(1);
+        }
+        else {
+            // else use the file symbol
+            return algebraic(from).charAt(0);
+        }
+    }
+    return '';
+}
+function addMove(moves, color, from, to, piece, captured = undefined, flags = BITS.NORMAL) {
+    const r = rank(to);
+    if (piece === exports.PAWN && (r === RANK_1 || r === RANK_8)) {
+        for (let i = 0; i < PROMOTIONS.length; i++) {
+            const promotion = PROMOTIONS[i];
+            moves.push({
+                color,
+                from,
+                to,
+                piece,
+                captured,
+                promotion,
+                flags: flags | BITS.PROMOTION,
+            });
+        }
+    }
+    else {
+        moves.push({
+            color,
+            from,
+            to,
+            piece,
+            captured,
+            flags,
+        });
+    }
+}
+function inferPieceType(san) {
+    let pieceType = san.charAt(0);
+    if (pieceType >= 'a' && pieceType <= 'h') {
+        const matches = san.match(/[a-h]\d.*[a-h]\d/);
+        if (matches) {
+            return undefined;
+        }
+        return exports.PAWN;
+    }
+    pieceType = pieceType.toLowerCase();
+    if (pieceType === 'o') {
+        return exports.KING;
+    }
+    return pieceType;
+}
+// parses all of the decorators out of a SAN string
+function strippedSan(move) {
+    return move.replace(/=/, '').replace(/[+#]?[?!]*$/, '');
+}
+function trimFen(fen) {
+    /*
+     * remove last two fields in FEN string as they're not needed when checking
+     * for repetition
+     */
+    return fen.split(' ').slice(0, 4).join(' ');
+}
+class Chess {
+    _board = new Array(128);
+    _turn = exports.WHITE;
+    _header = {};
+    _kings = { w: EMPTY, b: EMPTY };
+    _epSquare = -1;
+    _halfMoves = 0;
+    _moveNumber = 0;
+    _history = [];
+    _comments = {};
+    _castling = { w: 0, b: 0 };
+    // tracks number of times a position has been seen for repetition checking
+    _positionCount = {};
+    constructor(fen = exports.DEFAULT_POSITION) {
+        this.load(fen);
+    }
+    clear({ preserveHeaders = false } = {}) {
+        this._board = new Array(128);
+        this._kings = { w: EMPTY, b: EMPTY };
+        this._turn = exports.WHITE;
+        this._castling = { w: 0, b: 0 };
+        this._epSquare = EMPTY;
+        this._halfMoves = 0;
+        this._moveNumber = 1;
+        this._history = [];
+        this._comments = {};
+        this._header = preserveHeaders ? this._header : {};
+        this._positionCount = {};
+        /*
+         * Delete the SetUp and FEN headers (if preserved), the board is empty and
+         * these headers don't make sense in this state. They'll get added later
+         * via .load() or .put()
+         */
+        delete this._header['SetUp'];
+        delete this._header['FEN'];
+    }
+    load(fen, { skipValidation = false, preserveHeaders = false } = {}) {
+        let tokens = fen.split(/\s+/);
+        // append commonly omitted fen tokens
+        if (tokens.length >= 2 && tokens.length < 6) {
+            const adjustments = ['-', '-', '0', '1'];
+            fen = tokens.concat(adjustments.slice(-(6 - tokens.length))).join(' ');
+        }
+        tokens = fen.split(/\s+/);
+        if (!skipValidation) {
+            const { ok, error } = validateFen(fen);
+            if (!ok) {
+                throw new Error(error);
+            }
+        }
+        const position = tokens[0];
+        let square = 0;
+        this.clear({ preserveHeaders });
+        for (let i = 0; i < position.length; i++) {
+            const piece = position.charAt(i);
+            if (piece === '/') {
+                square += 8;
+            }
+            else if (isDigit(piece)) {
+                square += parseInt(piece, 10);
+            }
+            else {
+                const color = piece < 'a' ? exports.WHITE : exports.BLACK;
+                this._put({ type: piece.toLowerCase(), color }, algebraic(square));
+                square++;
+            }
+        }
+        this._turn = tokens[1];
+        if (tokens[2].indexOf('K') > -1) {
+            this._castling.w |= BITS.KSIDE_CASTLE;
+        }
+        if (tokens[2].indexOf('Q') > -1) {
+            this._castling.w |= BITS.QSIDE_CASTLE;
+        }
+        if (tokens[2].indexOf('k') > -1) {
+            this._castling.b |= BITS.KSIDE_CASTLE;
+        }
+        if (tokens[2].indexOf('q') > -1) {
+            this._castling.b |= BITS.QSIDE_CASTLE;
+        }
+        this._epSquare = tokens[3] === '-' ? EMPTY : Ox88[tokens[3]];
+        this._halfMoves = parseInt(tokens[4], 10);
+        this._moveNumber = parseInt(tokens[5], 10);
+        this._updateSetup(fen);
+        this._incPositionCount(fen);
+    }
+    fen() {
+        let empty = 0;
+        let fen = '';
+        for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+            if (this._board[i]) {
+                if (empty > 0) {
+                    fen += empty;
+                    empty = 0;
+                }
+                const { color, type: piece } = this._board[i];
+                fen += color === exports.WHITE ? piece.toUpperCase() : piece.toLowerCase();
+            }
+            else {
+                empty++;
+            }
+            if ((i + 1) & 0x88) {
+                if (empty > 0) {
+                    fen += empty;
+                }
+                if (i !== Ox88.h1) {
+                    fen += '/';
+                }
+                empty = 0;
+                i += 8;
+            }
+        }
+        let castling = '';
+        if (this._castling[exports.WHITE] & BITS.KSIDE_CASTLE) {
+            castling += 'K';
+        }
+        if (this._castling[exports.WHITE] & BITS.QSIDE_CASTLE) {
+            castling += 'Q';
+        }
+        if (this._castling[exports.BLACK] & BITS.KSIDE_CASTLE) {
+            castling += 'k';
+        }
+        if (this._castling[exports.BLACK] & BITS.QSIDE_CASTLE) {
+            castling += 'q';
+        }
+        // do we have an empty castling flag?
+        castling = castling || '-';
+        let epSquare = '-';
+        /*
+         * only print the ep square if en passant is a valid move (pawn is present
+         * and ep capture is not pinned)
+         */
+        if (this._epSquare !== EMPTY) {
+            const bigPawnSquare = this._epSquare + (this._turn === exports.WHITE ? 16 : -16);
+            const squares = [bigPawnSquare + 1, bigPawnSquare - 1];
+            for (const square of squares) {
+                // is the square off the board?
+                if (square & 0x88) {
+                    continue;
+                }
+                const color = this._turn;
+                // is there a pawn that can capture the epSquare?
+                if (this._board[square]?.color === color &&
+                    this._board[square]?.type === exports.PAWN) {
+                    // if the pawn makes an ep capture, does it leave it's king in check?
+                    this._makeMove({
+                        color,
+                        from: square,
+                        to: this._epSquare,
+                        piece: exports.PAWN,
+                        captured: exports.PAWN,
+                        flags: BITS.EP_CAPTURE,
+                    });
+                    const isLegal = !this._isKingAttacked(color);
+                    this._undoMove();
+                    // if ep is legal, break and set the ep square in the FEN output
+                    if (isLegal) {
+                        epSquare = algebraic(this._epSquare);
+                        break;
+                    }
+                }
+            }
+        }
+        return [
+            fen,
+            this._turn,
+            castling,
+            epSquare,
+            this._halfMoves,
+            this._moveNumber,
+        ].join(' ');
+    }
+    /*
+     * Called when the initial board setup is changed with put() or remove().
+     * modifies the SetUp and FEN properties of the header object. If the FEN
+     * is equal to the default position, the SetUp and FEN are deleted the setup
+     * is only updated if history.length is zero, ie moves haven't been made.
+     */
+    _updateSetup(fen) {
+        if (this._history.length > 0)
+            return;
+        if (fen !== exports.DEFAULT_POSITION) {
+            this._header['SetUp'] = '1';
+            this._header['FEN'] = fen;
+        }
+        else {
+            delete this._header['SetUp'];
+            delete this._header['FEN'];
+        }
+    }
+    reset() {
+        this.load(exports.DEFAULT_POSITION);
+    }
+    get(square) {
+        return this._board[Ox88[square]];
+    }
+    put({ type, color }, square) {
+        if (this._put({ type, color }, square)) {
+            this._updateCastlingRights();
+            this._updateEnPassantSquare();
+            this._updateSetup(this.fen());
+            return true;
+        }
+        return false;
+    }
+    _put({ type, color }, square) {
+        // check for piece
+        if (SYMBOLS.indexOf(type.toLowerCase()) === -1) {
+            return false;
+        }
+        // check for valid square
+        if (!(square in Ox88)) {
+            return false;
+        }
+        const sq = Ox88[square];
+        // don't let the user place more than one king
+        if (type == exports.KING &&
+            !(this._kings[color] == EMPTY || this._kings[color] == sq)) {
+            return false;
+        }
+        const currentPieceOnSquare = this._board[sq];
+        // if one of the kings will be replaced by the piece from args, set the `_kings` respective entry to `EMPTY`
+        if (currentPieceOnSquare && currentPieceOnSquare.type === exports.KING) {
+            this._kings[currentPieceOnSquare.color] = EMPTY;
+        }
+        this._board[sq] = { type: type, color: color };
+        if (type === exports.KING) {
+            this._kings[color] = sq;
+        }
+        return true;
+    }
+    remove(square) {
+        const piece = this.get(square);
+        delete this._board[Ox88[square]];
+        if (piece && piece.type === exports.KING) {
+            this._kings[piece.color] = EMPTY;
+        }
+        this._updateCastlingRights();
+        this._updateEnPassantSquare();
+        this._updateSetup(this.fen());
+        return piece;
+    }
+    _updateCastlingRights() {
+        const whiteKingInPlace = this._board[Ox88.e1]?.type === exports.KING &&
+            this._board[Ox88.e1]?.color === exports.WHITE;
+        const blackKingInPlace = this._board[Ox88.e8]?.type === exports.KING &&
+            this._board[Ox88.e8]?.color === exports.BLACK;
+        if (!whiteKingInPlace ||
+            this._board[Ox88.a1]?.type !== exports.ROOK ||
+            this._board[Ox88.a1]?.color !== exports.WHITE) {
+            this._castling.w &= ~BITS.QSIDE_CASTLE;
+        }
+        if (!whiteKingInPlace ||
+            this._board[Ox88.h1]?.type !== exports.ROOK ||
+            this._board[Ox88.h1]?.color !== exports.WHITE) {
+            this._castling.w &= ~BITS.KSIDE_CASTLE;
+        }
+        if (!blackKingInPlace ||
+            this._board[Ox88.a8]?.type !== exports.ROOK ||
+            this._board[Ox88.a8]?.color !== exports.BLACK) {
+            this._castling.b &= ~BITS.QSIDE_CASTLE;
+        }
+        if (!blackKingInPlace ||
+            this._board[Ox88.h8]?.type !== exports.ROOK ||
+            this._board[Ox88.h8]?.color !== exports.BLACK) {
+            this._castling.b &= ~BITS.KSIDE_CASTLE;
+        }
+    }
+    _updateEnPassantSquare() {
+        if (this._epSquare === EMPTY) {
+            return;
+        }
+        const startSquare = this._epSquare + (this._turn === exports.WHITE ? -16 : 16);
+        const currentSquare = this._epSquare + (this._turn === exports.WHITE ? 16 : -16);
+        const attackers = [currentSquare + 1, currentSquare - 1];
+        if (this._board[startSquare] !== null ||
+            this._board[this._epSquare] !== null ||
+            this._board[currentSquare]?.color !== swapColor(this._turn) ||
+            this._board[currentSquare]?.type !== exports.PAWN) {
+            this._epSquare = EMPTY;
+            return;
+        }
+        const canCapture = (square) => !(square & 0x88) &&
+            this._board[square]?.color === this._turn &&
+            this._board[square]?.type === exports.PAWN;
+        if (!attackers.some(canCapture)) {
+            this._epSquare = EMPTY;
+        }
+    }
+    _attacked(color, square, verbose) {
+        const attackers = [];
+        for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+            // did we run off the end of the board
+            if (i & 0x88) {
+                i += 7;
+                continue;
+            }
+            // if empty square or wrong color
+            if (this._board[i] === undefined || this._board[i].color !== color) {
+                continue;
+            }
+            const piece = this._board[i];
+            const difference = i - square;
+            // skip - to/from square are the same
+            if (difference === 0) {
+                continue;
+            }
+            const index = difference + 119;
+            if (ATTACKS[index] & PIECE_MASKS[piece.type]) {
+                if (piece.type === exports.PAWN) {
+                    if ((difference > 0 && piece.color === exports.WHITE) ||
+                        (difference <= 0 && piece.color === exports.BLACK)) {
+                        if (!verbose) {
+                            return true;
+                        }
+                        else {
+                            attackers.push(algebraic(i));
+                        }
+                    }
+                    continue;
+                }
+                // if the piece is a knight or a king
+                if (piece.type === 'n' || piece.type === 'k') {
+                    if (!verbose) {
+                        return true;
+                    }
+                    else {
+                        attackers.push(algebraic(i));
+                        continue;
+                    }
+                }
+                const offset = RAYS[index];
+                let j = i + offset;
+                let blocked = false;
+                while (j !== square) {
+                    if (this._board[j] != null) {
+                        blocked = true;
+                        break;
+                    }
+                    j += offset;
+                }
+                if (!blocked) {
+                    if (!verbose) {
+                        return true;
+                    }
+                    else {
+                        attackers.push(algebraic(i));
+                        continue;
+                    }
+                }
+            }
+        }
+        if (verbose) {
+            return attackers;
+        }
+        else {
+            return false;
+        }
+    }
+    attackers(square, attackedBy) {
+        if (!attackedBy) {
+            return this._attacked(this._turn, Ox88[square], true);
+        }
+        else {
+            return this._attacked(attackedBy, Ox88[square], true);
+        }
+    }
+    _isKingAttacked(color) {
+        const square = this._kings[color];
+        return square === -1 ? false : this._attacked(swapColor(color), square);
+    }
+    isAttacked(square, attackedBy) {
+        return this._attacked(attackedBy, Ox88[square]);
+    }
+    isCheck() {
+        return this._isKingAttacked(this._turn);
+    }
+    inCheck() {
+        return this.isCheck();
+    }
+    isCheckmate() {
+        return this.isCheck() && this._moves().length === 0;
+    }
+    isStalemate() {
+        return !this.isCheck() && this._moves().length === 0;
+    }
+    isInsufficientMaterial() {
+        /*
+         * k.b. vs k.b. (of opposite colors) with mate in 1:
+         * 8/8/8/8/1b6/8/B1k5/K7 b - - 0 1
+         *
+         * k.b. vs k.n. with mate in 1:
+         * 8/8/8/8/1n6/8/B7/K1k5 b - - 2 1
+         */
+        const pieces = {
+            b: 0,
+            n: 0,
+            r: 0,
+            q: 0,
+            k: 0,
+            p: 0,
+        };
+        const bishops = [];
+        let numPieces = 0;
+        let squareColor = 0;
+        for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+            squareColor = (squareColor + 1) % 2;
+            if (i & 0x88) {
+                i += 7;
+                continue;
+            }
+            const piece = this._board[i];
+            if (piece) {
+                pieces[piece.type] = piece.type in pieces ? pieces[piece.type] + 1 : 1;
+                if (piece.type === exports.BISHOP) {
+                    bishops.push(squareColor);
+                }
+                numPieces++;
+            }
+        }
+        // k vs. k
+        if (numPieces === 2) {
+            return true;
+        }
+        else if (
+        // k vs. kn .... or .... k vs. kb
+        numPieces === 3 &&
+            (pieces[exports.BISHOP] === 1 || pieces[exports.KNIGHT] === 1)) {
+            return true;
+        }
+        else if (numPieces === pieces[exports.BISHOP] + 2) {
+            // kb vs. kb where any number of bishops are all on the same color
+            let sum = 0;
+            const len = bishops.length;
+            for (let i = 0; i < len; i++) {
+                sum += bishops[i];
+            }
+            if (sum === 0 || sum === len) {
+                return true;
+            }
+        }
+        return false;
+    }
+    isThreefoldRepetition() {
+        return this._getPositionCount(this.fen()) >= 3;
+    }
+    isDrawByFiftyMoves() {
+        return this._halfMoves >= 100; // 50 moves per side = 100 half moves
+    }
+    isDraw() {
+        return (this.isDrawByFiftyMoves() ||
+            this.isStalemate() ||
+            this.isInsufficientMaterial() ||
+            this.isThreefoldRepetition());
+    }
+    isGameOver() {
+        return this.isCheckmate() || this.isStalemate() || this.isDraw();
+    }
+    moves({ verbose = false, square = undefined, piece = undefined, } = {}) {
+        const moves = this._moves({ square, piece });
+        if (verbose) {
+            return moves.map((move) => new Move(this, move));
+        }
+        else {
+            return moves.map((move) => this._moveToSan(move, moves));
+        }
+    }
+    _moves({ legal = true, piece = undefined, square = undefined, } = {}) {
+        const forSquare = square ? square.toLowerCase() : undefined;
+        const forPiece = piece?.toLowerCase();
+        const moves = [];
+        const us = this._turn;
+        const them = swapColor(us);
+        let firstSquare = Ox88.a8;
+        let lastSquare = Ox88.h1;
+        let singleSquare = false;
+        // are we generating moves for a single square?
+        if (forSquare) {
+            // illegal square, return empty moves
+            if (!(forSquare in Ox88)) {
+                return [];
+            }
+            else {
+                firstSquare = lastSquare = Ox88[forSquare];
+                singleSquare = true;
+            }
+        }
+        for (let from = firstSquare; from <= lastSquare; from++) {
+            // did we run off the end of the board
+            if (from & 0x88) {
+                from += 7;
+                continue;
+            }
+            // empty square or opponent, skip
+            if (!this._board[from] || this._board[from].color === them) {
+                continue;
+            }
+            const { type } = this._board[from];
+            let to;
+            if (type === exports.PAWN) {
+                if (forPiece && forPiece !== type)
+                    continue;
+                // single square, non-capturing
+                to = from + PAWN_OFFSETS[us][0];
+                if (!this._board[to]) {
+                    addMove(moves, us, from, to, exports.PAWN);
+                    // double square
+                    to = from + PAWN_OFFSETS[us][1];
+                    if (SECOND_RANK[us] === rank(from) && !this._board[to]) {
+                        addMove(moves, us, from, to, exports.PAWN, undefined, BITS.BIG_PAWN);
+                    }
+                }
+                // pawn captures
+                for (let j = 2; j < 4; j++) {
+                    to = from + PAWN_OFFSETS[us][j];
+                    if (to & 0x88)
+                        continue;
+                    if (this._board[to]?.color === them) {
+                        addMove(moves, us, from, to, exports.PAWN, this._board[to].type, BITS.CAPTURE);
+                    }
+                    else if (to === this._epSquare) {
+                        addMove(moves, us, from, to, exports.PAWN, exports.PAWN, BITS.EP_CAPTURE);
+                    }
+                }
+            }
+            else {
+                if (forPiece && forPiece !== type)
+                    continue;
+                for (let j = 0, len = PIECE_OFFSETS[type].length; j < len; j++) {
+                    const offset = PIECE_OFFSETS[type][j];
+                    to = from;
+                    while (true) {
+                        to += offset;
+                        if (to & 0x88)
+                            break;
+                        if (!this._board[to]) {
+                            addMove(moves, us, from, to, type);
+                        }
+                        else {
+                            // own color, stop loop
+                            if (this._board[to].color === us)
+                                break;
+                            addMove(moves, us, from, to, type, this._board[to].type, BITS.CAPTURE);
+                            break;
+                        }
+                        /* break, if knight or king */
+                        if (type === exports.KNIGHT || type === exports.KING)
+                            break;
+                    }
+                }
+            }
+        }
+        /*
+         * check for castling if we're:
+         *   a) generating all moves, or
+         *   b) doing single square move generation on the king's square
+         */
+        if (forPiece === undefined || forPiece === exports.KING) {
+            if (!singleSquare || lastSquare === this._kings[us]) {
+                // king-side castling
+                if (this._castling[us] & BITS.KSIDE_CASTLE) {
+                    const castlingFrom = this._kings[us];
+                    const castlingTo = castlingFrom + 2;
+                    if (!this._board[castlingFrom + 1] &&
+                        !this._board[castlingTo] &&
+                        !this._attacked(them, this._kings[us]) &&
+                        !this._attacked(them, castlingFrom + 1) &&
+                        !this._attacked(them, castlingTo)) {
+                        addMove(moves, us, this._kings[us], castlingTo, exports.KING, undefined, BITS.KSIDE_CASTLE);
+                    }
+                }
+                // queen-side castling
+                if (this._castling[us] & BITS.QSIDE_CASTLE) {
+                    const castlingFrom = this._kings[us];
+                    const castlingTo = castlingFrom - 2;
+                    if (!this._board[castlingFrom - 1] &&
+                        !this._board[castlingFrom - 2] &&
+                        !this._board[castlingFrom - 3] &&
+                        !this._attacked(them, this._kings[us]) &&
+                        !this._attacked(them, castlingFrom - 1) &&
+                        !this._attacked(them, castlingTo)) {
+                        addMove(moves, us, this._kings[us], castlingTo, exports.KING, undefined, BITS.QSIDE_CASTLE);
+                    }
+                }
+            }
+        }
+        /*
+         * return all pseudo-legal moves (this includes moves that allow the king
+         * to be captured)
+         */
+        if (!legal || this._kings[us] === -1) {
+            return moves;
+        }
+        // filter out illegal moves
+        const legalMoves = [];
+        for (let i = 0, len = moves.length; i < len; i++) {
+            this._makeMove(moves[i]);
+            if (!this._isKingAttacked(us)) {
+                legalMoves.push(moves[i]);
+            }
+            this._undoMove();
+        }
+        return legalMoves;
+    }
+    move(move, { strict = false } = {}) {
+        /*
+         * The move function can be called with in the following parameters:
+         *
+         * .move('Nxb7')       <- argument is a case-sensitive SAN string
+         *
+         * .move({ from: 'h7', <- argument is a move object
+         *         to :'h8',
+         *         promotion: 'q' })
+         *
+         *
+         * An optional strict argument may be supplied to tell chess.js to
+         * strictly follow the SAN specification.
+         */
+        let moveObj = null;
+        if (typeof move === 'string') {
+            moveObj = this._moveFromSan(move, strict);
+        }
+        else if (typeof move === 'object') {
+            const moves = this._moves();
+            // convert the pretty move object to an ugly move object
+            for (let i = 0, len = moves.length; i < len; i++) {
+                if (move.from === algebraic(moves[i].from) &&
+                    move.to === algebraic(moves[i].to) &&
+                    (!('promotion' in moves[i]) || move.promotion === moves[i].promotion)) {
+                    moveObj = moves[i];
+                    break;
+                }
+            }
+        }
+        // failed to find move
+        if (!moveObj) {
+            if (typeof move === 'string') {
+                throw new Error(`Invalid move: ${move}`);
+            }
+            else {
+                throw new Error(`Invalid move: ${JSON.stringify(move)}`);
+            }
+        }
+        /*
+         * need to make a copy of move because we can't generate SAN after the move
+         * is made
+         */
+        const prettyMove = new Move(this, moveObj);
+        this._makeMove(moveObj);
+        this._incPositionCount(prettyMove.after);
+        return prettyMove;
+    }
+    _push(move) {
+        this._history.push({
+            move,
+            kings: { b: this._kings.b, w: this._kings.w },
+            turn: this._turn,
+            castling: { b: this._castling.b, w: this._castling.w },
+            epSquare: this._epSquare,
+            halfMoves: this._halfMoves,
+            moveNumber: this._moveNumber,
+        });
+    }
+    _makeMove(move) {
+        const us = this._turn;
+        const them = swapColor(us);
+        this._push(move);
+        this._board[move.to] = this._board[move.from];
+        delete this._board[move.from];
+        // if ep capture, remove the captured pawn
+        if (move.flags & BITS.EP_CAPTURE) {
+            if (this._turn === exports.BLACK) {
+                delete this._board[move.to - 16];
+            }
+            else {
+                delete this._board[move.to + 16];
+            }
+        }
+        // if pawn promotion, replace with new piece
+        if (move.promotion) {
+            this._board[move.to] = { type: move.promotion, color: us };
+        }
+        // if we moved the king
+        if (this._board[move.to].type === exports.KING) {
+            this._kings[us] = move.to;
+            // if we castled, move the rook next to the king
+            if (move.flags & BITS.KSIDE_CASTLE) {
+                const castlingTo = move.to - 1;
+                const castlingFrom = move.to + 1;
+                this._board[castlingTo] = this._board[castlingFrom];
+                delete this._board[castlingFrom];
+            }
+            else if (move.flags & BITS.QSIDE_CASTLE) {
+                const castlingTo = move.to + 1;
+                const castlingFrom = move.to - 2;
+                this._board[castlingTo] = this._board[castlingFrom];
+                delete this._board[castlingFrom];
+            }
+            // turn off castling
+            this._castling[us] = 0;
+        }
+        // turn off castling if we move a rook
+        if (this._castling[us]) {
+            for (let i = 0, len = ROOKS[us].length; i < len; i++) {
+                if (move.from === ROOKS[us][i].square &&
+                    this._castling[us] & ROOKS[us][i].flag) {
+                    this._castling[us] ^= ROOKS[us][i].flag;
+                    break;
+                }
+            }
+        }
+        // turn off castling if we capture a rook
+        if (this._castling[them]) {
+            for (let i = 0, len = ROOKS[them].length; i < len; i++) {
+                if (move.to === ROOKS[them][i].square &&
+                    this._castling[them] & ROOKS[them][i].flag) {
+                    this._castling[them] ^= ROOKS[them][i].flag;
+                    break;
+                }
+            }
+        }
+        // if big pawn move, update the en passant square
+        if (move.flags & BITS.BIG_PAWN) {
+            if (us === exports.BLACK) {
+                this._epSquare = move.to - 16;
+            }
+            else {
+                this._epSquare = move.to + 16;
+            }
+        }
+        else {
+            this._epSquare = EMPTY;
+        }
+        // reset the 50 move counter if a pawn is moved or a piece is captured
+        if (move.piece === exports.PAWN) {
+            this._halfMoves = 0;
+        }
+        else if (move.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+            this._halfMoves = 0;
+        }
+        else {
+            this._halfMoves++;
+        }
+        if (us === exports.BLACK) {
+            this._moveNumber++;
+        }
+        this._turn = them;
+    }
+    undo() {
+        const move = this._undoMove();
+        if (move) {
+            const prettyMove = new Move(this, move);
+            this._decPositionCount(prettyMove.after);
+            return prettyMove;
+        }
+        return null;
+    }
+    _undoMove() {
+        const old = this._history.pop();
+        if (old === undefined) {
+            return null;
+        }
+        const move = old.move;
+        this._kings = old.kings;
+        this._turn = old.turn;
+        this._castling = old.castling;
+        this._epSquare = old.epSquare;
+        this._halfMoves = old.halfMoves;
+        this._moveNumber = old.moveNumber;
+        const us = this._turn;
+        const them = swapColor(us);
+        this._board[move.from] = this._board[move.to];
+        this._board[move.from].type = move.piece; // to undo any promotions
+        delete this._board[move.to];
+        if (move.captured) {
+            if (move.flags & BITS.EP_CAPTURE) {
+                // en passant capture
+                let index;
+                if (us === exports.BLACK) {
+                    index = move.to - 16;
+                }
+                else {
+                    index = move.to + 16;
+                }
+                this._board[index] = { type: exports.PAWN, color: them };
+            }
+            else {
+                // regular capture
+                this._board[move.to] = { type: move.captured, color: them };
+            }
+        }
+        if (move.flags & (BITS.KSIDE_CASTLE | BITS.QSIDE_CASTLE)) {
+            let castlingTo, castlingFrom;
+            if (move.flags & BITS.KSIDE_CASTLE) {
+                castlingTo = move.to + 1;
+                castlingFrom = move.to - 1;
+            }
+            else {
+                castlingTo = move.to - 2;
+                castlingFrom = move.to + 1;
+            }
+            this._board[castlingTo] = this._board[castlingFrom];
+            delete this._board[castlingFrom];
+        }
+        return move;
+    }
+    pgn({ newline = '\n', maxWidth = 0, } = {}) {
+        /*
+         * using the specification from http://www.chessclub.com/help/PGN-spec
+         * example for html usage: .pgn({ max_width: 72, newline_char: "<br />" })
+         */
+        const result = [];
+        let headerExists = false;
+        /* add the PGN header information */
+        for (const i in this._header) {
+            /*
+             * TODO: order of enumerated properties in header object is not
+             * guaranteed, see ECMA-262 spec (section 12.6.4)
+             */
+            result.push('[' + i + ' "' + this._header[i] + '"]' + newline);
+            headerExists = true;
+        }
+        if (headerExists && this._history.length) {
+            result.push(newline);
+        }
+        const appendComment = (moveString) => {
+            const comment = this._comments[this.fen()];
+            if (typeof comment !== 'undefined') {
+                const delimiter = moveString.length > 0 ? ' ' : '';
+                moveString = `${moveString}${delimiter}{${comment}}`;
+            }
+            return moveString;
+        };
+        // pop all of history onto reversed_history
+        const reversedHistory = [];
+        while (this._history.length > 0) {
+            reversedHistory.push(this._undoMove());
+        }
+        const moves = [];
+        let moveString = '';
+        // special case of a commented starting position with no moves
+        if (reversedHistory.length === 0) {
+            moves.push(appendComment(''));
+        }
+        // build the list of moves.  a move_string looks like: "3. e3 e6"
+        while (reversedHistory.length > 0) {
+            moveString = appendComment(moveString);
+            const move = reversedHistory.pop();
+            // make TypeScript stop complaining about move being undefined
+            if (!move) {
+                break;
+            }
+            // if the position started with black to move, start PGN with #. ...
+            if (!this._history.length && move.color === 'b') {
+                const prefix = `${this._moveNumber}. ...`;
+                // is there a comment preceding the first move?
+                moveString = moveString ? `${moveString} ${prefix}` : prefix;
+            }
+            else if (move.color === 'w') {
+                // store the previous generated move_string if we have one
+                if (moveString.length) {
+                    moves.push(moveString);
+                }
+                moveString = this._moveNumber + '.';
+            }
+            moveString =
+                moveString + ' ' + this._moveToSan(move, this._moves({ legal: true }));
+            this._makeMove(move);
+        }
+        // are there any other leftover moves?
+        if (moveString.length) {
+            moves.push(appendComment(moveString));
+        }
+        // is there a result?
+        if (typeof this._header.Result !== 'undefined') {
+            moves.push(this._header.Result);
+        }
+        /*
+         * history should be back to what it was before we started generating PGN,
+         * so join together moves
+         */
+        if (maxWidth === 0) {
+            return result.join('') + moves.join(' ');
+        }
+        // TODO (jah): huh?
+        const strip = function () {
+            if (result.length > 0 && result[result.length - 1] === ' ') {
+                result.pop();
+                return true;
+            }
+            return false;
+        };
+        // NB: this does not preserve comment whitespace.
+        const wrapComment = function (width, move) {
+            for (const token of move.split(' ')) {
+                if (!token) {
+                    continue;
+                }
+                if (width + token.length > maxWidth) {
+                    while (strip()) {
+                        width--;
+                    }
+                    result.push(newline);
+                    width = 0;
+                }
+                result.push(token);
+                width += token.length;
+                result.push(' ');
+                width++;
+            }
+            if (strip()) {
+                width--;
+            }
+            return width;
+        };
+        // wrap the PGN output at max_width
+        let currentWidth = 0;
+        for (let i = 0; i < moves.length; i++) {
+            if (currentWidth + moves[i].length > maxWidth) {
+                if (moves[i].includes('{')) {
+                    currentWidth = wrapComment(currentWidth, moves[i]);
+                    continue;
+                }
+            }
+            // if the current move will push past max_width
+            if (currentWidth + moves[i].length > maxWidth && i !== 0) {
+                // don't end the line with whitespace
+                if (result[result.length - 1] === ' ') {
+                    result.pop();
+                }
+                result.push(newline);
+                currentWidth = 0;
+            }
+            else if (i !== 0) {
+                result.push(' ');
+                currentWidth++;
+            }
+            result.push(moves[i]);
+            currentWidth += moves[i].length;
+        }
+        return result.join('');
+    }
+    /*
+     * @deprecated Use `setHeader` and `getHeaders` instead.
+     */
+    header(...args) {
+        for (let i = 0; i < args.length; i += 2) {
+            if (typeof args[i] === 'string' && typeof args[i + 1] === 'string') {
+                this._header[args[i]] = args[i + 1];
+            }
+        }
+        return this._header;
+    }
+    setHeader(key, value) {
+        this._header[key] = value;
+        return this._header;
+    }
+    removeHeader(key) {
+        if (key in this._header) {
+            delete this._header[key];
+            return true;
+        }
+        return false;
+    }
+    getHeaders() {
+        return this._header;
+    }
+    loadPgn(pgn, { strict = false, newlineChar = '\r?\n', } = {}) {
+        function mask(str) {
+            return str.replace(/\\/g, '\\');
+        }
+        function parsePgnHeader(header) {
+            const headerObj = {};
+            const headers = header.split(new RegExp(mask(newlineChar)));
+            let key = '';
+            let value = '';
+            for (let i = 0; i < headers.length; i++) {
+                const regex = /^\s*\[\s*([A-Za-z]+)\s*"(.*)"\s*\]\s*$/;
+                key = headers[i].replace(regex, '$1');
+                value = headers[i].replace(regex, '$2');
+                if (key.trim().length > 0) {
+                    headerObj[key] = value;
+                }
+            }
+            return headerObj;
+        }
+        // strip whitespace from head/tail of PGN block
+        pgn = pgn.trim();
+        /*
+         * RegExp to split header. Takes advantage of the fact that header and movetext
+         * will always have a blank line between them (ie, two newline_char's). Handles
+         * case where movetext is empty by matching newlineChar until end of string is
+         * matched - effectively trimming from the end extra newlineChar.
+         *
+         * With default newline_char, will equal:
+         * /^(\[((?:\r?\n)|.)*\])((?:\s*\r?\n){2}|(?:\s*\r?\n)*$)/
+         */
+        const headerRegex = new RegExp('^(\\[((?:' +
+            mask(newlineChar) +
+            ')|.)*\\])' +
+            '((?:\\s*' +
+            mask(newlineChar) +
+            '){2}|(?:\\s*' +
+            mask(newlineChar) +
+            ')*$)');
+        // If no header given, begin with moves.
+        const headerRegexResults = headerRegex.exec(pgn);
+        const headerString = headerRegexResults
+            ? headerRegexResults.length >= 2
+                ? headerRegexResults[1]
+                : ''
+            : '';
+        // Put the board in the starting position
+        this.reset();
+        // parse PGN header
+        const headers = parsePgnHeader(headerString);
+        let fen = '';
+        for (const key in headers) {
+            // check to see user is including fen (possibly with wrong tag case)
+            if (key.toLowerCase() === 'fen') {
+                fen = headers[key];
+            }
+            this.header(key, headers[key]);
+        }
+        /*
+         * the permissive parser should attempt to load a fen tag, even if it's the
+         * wrong case and doesn't include a corresponding [SetUp "1"] tag
+         */
+        if (!strict) {
+            if (fen) {
+                this.load(fen, { preserveHeaders: true });
+            }
+        }
+        else {
+            /*
+             * strict parser - load the starting position indicated by [Setup '1']
+             * and [FEN position]
+             */
+            if (headers['SetUp'] === '1') {
+                if (!('FEN' in headers)) {
+                    throw new Error('Invalid PGN: FEN tag must be supplied with SetUp tag');
+                }
+                // don't clear the headers when loading
+                this.load(headers['FEN'], { preserveHeaders: true });
+            }
+        }
+        /*
+         * NB: the regexes below that delete move numbers, recursive annotations,
+         * and numeric annotation glyphs may also match text in comments. To
+         * prevent this, we transform comments by hex-encoding them in place and
+         * decoding them again after the other tokens have been deleted.
+         *
+         * While the spec states that PGN files should be ASCII encoded, we use
+         * {en,de}codeURIComponent here to support arbitrary UTF8 as a convenience
+         * for modern users
+         */
+        function toHex(s) {
+            return Array.from(s)
+                .map(function (c) {
+                /*
+                 * encodeURI doesn't transform most ASCII characters, so we handle
+                 * these ourselves
+                 */
+                return c.charCodeAt(0) < 128
+                    ? c.charCodeAt(0).toString(16)
+                    : encodeURIComponent(c).replace(/%/g, '').toLowerCase();
+            })
+                .join('');
+        }
+        function fromHex(s) {
+            return s.length == 0
+                ? ''
+                : decodeURIComponent('%' + (s.match(/.{1,2}/g) || []).join('%'));
+        }
+        const encodeComment = function (s) {
+            s = s.replace(new RegExp(mask(newlineChar), 'g'), ' ');
+            return `{${toHex(s.slice(1, s.length - 1))}}`;
+        };
+        const decodeComment = function (s) {
+            if (s.startsWith('{') && s.endsWith('}')) {
+                return fromHex(s.slice(1, s.length - 1));
+            }
+        };
+        // delete header to get the moves
+        let ms = pgn
+            .replace(headerString, '')
+            .replace(
+        // encode comments so they don't get deleted below
+        new RegExp(`({[^}]*})+?|;([^${mask(newlineChar)}]*)`, 'g'), function (_match, bracket, semicolon) {
+            return bracket !== undefined
+                ? encodeComment(bracket)
+                : ' ' + encodeComment(`{${semicolon.slice(1)}}`);
+        })
+            .replace(new RegExp(mask(newlineChar), 'g'), ' ');
+        // delete recursive annotation variations
+        const ravRegex = /(\([^()]+\))+?/g;
+        while (ravRegex.test(ms)) {
+            ms = ms.replace(ravRegex, '');
+        }
+        // delete move numbers
+        ms = ms.replace(/\d+\.(\.\.)?/g, '');
+        // delete ... indicating black to move
+        ms = ms.replace(/\.\.\./g, '');
+        /* delete numeric annotation glyphs */
+        ms = ms.replace(/\$\d+/g, '');
+        // trim and get array of moves
+        let moves = ms.trim().split(new RegExp(/\s+/));
+        // delete empty entries
+        moves = moves.filter((move) => move !== '');
+        let result = '';
+        for (let halfMove = 0; halfMove < moves.length; halfMove++) {
+            const comment = decodeComment(moves[halfMove]);
+            if (comment !== undefined) {
+                this._comments[this.fen()] = comment;
+                continue;
+            }
+            const move = this._moveFromSan(moves[halfMove], strict);
+            // invalid move
+            if (move == null) {
+                // was the move an end of game marker
+                if (TERMINATION_MARKERS.indexOf(moves[halfMove]) > -1) {
+                    result = moves[halfMove];
+                }
+                else {
+                    throw new Error(`Invalid move in PGN: ${moves[halfMove]}`);
+                }
+            }
+            else {
+                // reset the end of game marker if making a valid move
+                result = '';
+                this._makeMove(move);
+                this._incPositionCount(this.fen());
+            }
+        }
+        /*
+         * Per section 8.2.6 of the PGN spec, the Result tag pair must match match
+         * the termination marker. Only do this when headers are present, but the
+         * result tag is missing
+         */
+        if (result && Object.keys(this._header).length && !this._header['Result']) {
+            this.header('Result', result);
+        }
+    }
+    /*
+     * Convert a move from 0x88 coordinates to Standard Algebraic Notation
+     * (SAN)
+     *
+     * @param {boolean} strict Use the strict SAN parser. It will throw errors
+     * on overly disambiguated moves (see below):
+     *
+     * r1bqkbnr/ppp2ppp/2n5/1B1pP3/4P3/8/PPPP2PP/RNBQK1NR b KQkq - 2 4
+     * 4. ... Nge7 is overly disambiguated because the knight on c6 is pinned
+     * 4. ... Ne7 is technically the valid SAN
+     */
+    _moveToSan(move, moves) {
+        let output = '';
+        if (move.flags & BITS.KSIDE_CASTLE) {
+            output = 'O-O';
+        }
+        else if (move.flags & BITS.QSIDE_CASTLE) {
+            output = 'O-O-O';
+        }
+        else {
+            if (move.piece !== exports.PAWN) {
+                const disambiguator = getDisambiguator(move, moves);
+                output += move.piece.toUpperCase() + disambiguator;
+            }
+            if (move.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+                if (move.piece === exports.PAWN) {
+                    output += algebraic(move.from)[0];
+                }
+                output += 'x';
+            }
+            output += algebraic(move.to);
+            if (move.promotion) {
+                output += '=' + move.promotion.toUpperCase();
+            }
+        }
+        this._makeMove(move);
+        if (this.isCheck()) {
+            if (this.isCheckmate()) {
+                output += '#';
+            }
+            else {
+                output += '+';
+            }
+        }
+        this._undoMove();
+        return output;
+    }
+    // convert a move from Standard Algebraic Notation (SAN) to 0x88 coordinates
+    _moveFromSan(move, strict = false) {
+        // strip off any move decorations: e.g Nf3+?! becomes Nf3
+        const cleanMove = strippedSan(move);
+        let pieceType = inferPieceType(cleanMove);
+        let moves = this._moves({ legal: true, piece: pieceType });
+        // strict parser
+        for (let i = 0, len = moves.length; i < len; i++) {
+            if (cleanMove === strippedSan(this._moveToSan(moves[i], moves))) {
+                return moves[i];
+            }
+        }
+        // the strict parser failed
+        if (strict) {
+            return null;
+        }
+        let piece = undefined;
+        let matches = undefined;
+        let from = undefined;
+        let to = undefined;
+        let promotion = undefined;
+        /*
+         * The default permissive (non-strict) parser allows the user to parse
+         * non-standard chess notations. This parser is only run after the strict
+         * Standard Algebraic Notation (SAN) parser has failed.
+         *
+         * When running the permissive parser, we'll run a regex to grab the piece, the
+         * to/from square, and an optional promotion piece. This regex will
+         * parse common non-standard notation like: Pe2-e4, Rc1c4, Qf3xf7,
+         * f7f8q, b1c3
+         *
+         * NOTE: Some positions and moves may be ambiguous when using the permissive
+         * parser. For example, in this position: 6k1/8/8/B7/8/8/8/BN4K1 w - - 0 1,
+         * the move b1c3 may be interpreted as Nc3 or B1c3 (a disambiguated bishop
+         * move). In these cases, the permissive parser will default to the most
+         * basic interpretation (which is b1c3 parsing to Nc3).
+         */
+        let overlyDisambiguated = false;
+        matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h][1-8])x?-?([a-h][1-8])([qrbnQRBN])?/);
+        if (matches) {
+            piece = matches[1];
+            from = matches[2];
+            to = matches[3];
+            promotion = matches[4];
+            if (from.length == 1) {
+                overlyDisambiguated = true;
+            }
+        }
+        else {
+            /*
+             * The [a-h]?[1-8]? portion of the regex below handles moves that may be
+             * overly disambiguated (e.g. Nge7 is unnecessary and non-standard when
+             * there is one legal knight move to e7). In this case, the value of
+             * 'from' variable will be a rank or file, not a square.
+             */
+            matches = cleanMove.match(/([pnbrqkPNBRQK])?([a-h]?[1-8]?)x?-?([a-h][1-8])([qrbnQRBN])?/);
+            if (matches) {
+                piece = matches[1];
+                from = matches[2];
+                to = matches[3];
+                promotion = matches[4];
+                if (from.length == 1) {
+                    overlyDisambiguated = true;
+                }
+            }
+        }
+        pieceType = inferPieceType(cleanMove);
+        moves = this._moves({
+            legal: true,
+            piece: piece ? piece : pieceType,
+        });
+        if (!to) {
+            return null;
+        }
+        for (let i = 0, len = moves.length; i < len; i++) {
+            if (!from) {
+                // if there is no from square, it could be just 'x' missing from a capture
+                if (cleanMove ===
+                    strippedSan(this._moveToSan(moves[i], moves)).replace('x', '')) {
+                    return moves[i];
+                }
+                // hand-compare move properties with the results from our permissive regex
+            }
+            else if ((!piece || piece.toLowerCase() == moves[i].piece) &&
+                Ox88[from] == moves[i].from &&
+                Ox88[to] == moves[i].to &&
+                (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
+                return moves[i];
+            }
+            else if (overlyDisambiguated) {
+                /*
+                 * SPECIAL CASE: we parsed a move string that may have an unneeded
+                 * rank/file disambiguator (e.g. Nge7).  The 'from' variable will
+                 */
+                const square = algebraic(moves[i].from);
+                if ((!piece || piece.toLowerCase() == moves[i].piece) &&
+                    Ox88[to] == moves[i].to &&
+                    (from == square[0] || from == square[1]) &&
+                    (!promotion || promotion.toLowerCase() == moves[i].promotion)) {
+                    return moves[i];
+                }
+            }
+        }
+        return null;
+    }
+    ascii() {
+        let s = '   +------------------------+\n';
+        for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+            // display the rank
+            if (file(i) === 0) {
+                s += ' ' + '87654321'[rank(i)] + ' |';
+            }
+            if (this._board[i]) {
+                const piece = this._board[i].type;
+                const color = this._board[i].color;
+                const symbol = color === exports.WHITE ? piece.toUpperCase() : piece.toLowerCase();
+                s += ' ' + symbol + ' ';
+            }
+            else {
+                s += ' . ';
+            }
+            if ((i + 1) & 0x88) {
+                s += '|\n';
+                i += 8;
+            }
+        }
+        s += '   +------------------------+\n';
+        s += '     a  b  c  d  e  f  g  h';
+        return s;
+    }
+    perft(depth) {
+        const moves = this._moves({ legal: false });
+        let nodes = 0;
+        const color = this._turn;
+        for (let i = 0, len = moves.length; i < len; i++) {
+            this._makeMove(moves[i]);
+            if (!this._isKingAttacked(color)) {
+                if (depth - 1 > 0) {
+                    nodes += this.perft(depth - 1);
+                }
+                else {
+                    nodes++;
+                }
+            }
+            this._undoMove();
+        }
+        return nodes;
+    }
+    turn() {
+        return this._turn;
+    }
+    board() {
+        const output = [];
+        let row = [];
+        for (let i = Ox88.a8; i <= Ox88.h1; i++) {
+            if (this._board[i] == null) {
+                row.push(null);
+            }
+            else {
+                row.push({
+                    square: algebraic(i),
+                    type: this._board[i].type,
+                    color: this._board[i].color,
+                });
+            }
+            if ((i + 1) & 0x88) {
+                output.push(row);
+                row = [];
+                i += 8;
+            }
+        }
+        return output;
+    }
+    squareColor(square) {
+        if (square in Ox88) {
+            const sq = Ox88[square];
+            return (rank(sq) + file(sq)) % 2 === 0 ? 'light' : 'dark';
+        }
+        return null;
+    }
+    history({ verbose = false } = {}) {
+        const reversedHistory = [];
+        const moveHistory = [];
+        while (this._history.length > 0) {
+            reversedHistory.push(this._undoMove());
+        }
+        while (true) {
+            const move = reversedHistory.pop();
+            if (!move) {
+                break;
+            }
+            if (verbose) {
+                moveHistory.push(new Move(this, move));
+            }
+            else {
+                moveHistory.push(this._moveToSan(move, this._moves()));
+            }
+            this._makeMove(move);
+        }
+        return moveHistory;
+    }
+    /*
+     * Keeps track of position occurrence counts for the purpose of repetition
+     * checking. All three methods (`_inc`, `_dec`, and `_get`) trim the
+     * irrelevent information from the fen, initialising new positions, and
+     * removing old positions from the record if their counts are reduced to 0.
+     */
+    _getPositionCount(fen) {
+        const trimmedFen = trimFen(fen);
+        return this._positionCount[trimmedFen] || 0;
+    }
+    _incPositionCount(fen) {
+        const trimmedFen = trimFen(fen);
+        if (this._positionCount[trimmedFen] === undefined) {
+            this._positionCount[trimmedFen] = 0;
+        }
+        this._positionCount[trimmedFen] += 1;
+    }
+    _decPositionCount(fen) {
+        const trimmedFen = trimFen(fen);
+        if (this._positionCount[trimmedFen] === 1) {
+            delete this._positionCount[trimmedFen];
+        }
+        else {
+            this._positionCount[trimmedFen] -= 1;
+        }
+    }
+    _pruneComments() {
+        const reversedHistory = [];
+        const currentComments = {};
+        const copyComment = (fen) => {
+            if (fen in this._comments) {
+                currentComments[fen] = this._comments[fen];
+            }
+        };
+        while (this._history.length > 0) {
+            reversedHistory.push(this._undoMove());
+        }
+        copyComment(this.fen());
+        while (true) {
+            const move = reversedHistory.pop();
+            if (!move) {
+                break;
+            }
+            this._makeMove(move);
+            copyComment(this.fen());
+        }
+        this._comments = currentComments;
+    }
+    getComment() {
+        return this._comments[this.fen()];
+    }
+    setComment(comment) {
+        this._comments[this.fen()] = comment.replace('{', '[').replace('}', ']');
+    }
+    /**
+     * @deprecated Renamed to `removeComment` for consistency
+     */
+    deleteComment() {
+        return this.removeComment();
+    }
+    removeComment() {
+        const comment = this._comments[this.fen()];
+        delete this._comments[this.fen()];
+        return comment;
+    }
+    getComments() {
+        this._pruneComments();
+        return Object.keys(this._comments).map((fen) => {
+            return { fen: fen, comment: this._comments[fen] };
+        });
+    }
+    /**
+     * @deprecated Renamed to `removeComments` for consistency
+     */
+    deleteComments() {
+        return this.removeComments();
+    }
+    removeComments() {
+        this._pruneComments();
+        return Object.keys(this._comments).map((fen) => {
+            const comment = this._comments[fen];
+            delete this._comments[fen];
+            return { fen: fen, comment: comment };
+        });
+    }
+    setCastlingRights(color, rights) {
+        for (const side of [exports.KING, exports.QUEEN]) {
+            if (rights[side] !== undefined) {
+                if (rights[side]) {
+                    this._castling[color] |= SIDES[side];
+                }
+                else {
+                    this._castling[color] &= ~SIDES[side];
+                }
+            }
+        }
+        this._updateCastlingRights();
+        const result = this.getCastlingRights(color);
+        return ((rights[exports.KING] === undefined || rights[exports.KING] === result[exports.KING]) &&
+            (rights[exports.QUEEN] === undefined || rights[exports.QUEEN] === result[exports.QUEEN]));
+    }
+    getCastlingRights(color) {
+        return {
+            [exports.KING]: (this._castling[color] & SIDES[exports.KING]) !== 0,
+            [exports.QUEEN]: (this._castling[color] & SIDES[exports.QUEEN]) !== 0,
+        };
+    }
+    moveNumber() {
+        return this._moveNumber;
+    }
+}
+exports.Chess = Chess;
+})(ChessLib);</script>
+<!-- Stockfish 19 lite (stockfish.js, licencia GPLv3): https://github.com/nmrugg/stockfish.js -->
+<script type="text/plain" id="program">
+"use strict";
+const Chess=ChessLib.Chess,DATA=window.PREPOCET.data,WARM=[{"fen":"1r4k1/1b1q2p1/p3rBQp/3n4/2p1p3/6P1/P4PBP/2RR2K1 w - - 2 28","pv":["g2e4","e6f6","g6h7","g8f7","c1c4","b8d8","h2h4","d7e6"]},{"fen":"5rk1/Q3b1pp/2p1Pp2/2p2P2/3pN3/3q2P1/5P1P/R5K1 b - - 4 26","pv":["d3e4","a7e7","e4f5","a1a7","f5b1","g1g2","b1e4","f2f3"]},{"fen":"r1q3k1/pp4r1/1nn3Q1/4p3/4N3/2P5/PP3PPP/R2R2K1 w - - 1 28","pv":["e4f6","g8f8","g6h6","c8e6","d1d3","b6d5","d3d5","f8f7"]},{"fen":"3k1b1r/1b1n1R2/p3p1Bp/1pq1p3/6P1/2Q5/PPP4P/1K1R4 b - - 2 24","pv":["b7d5","c3a5","c5c7","a5a6","f8e7","g6f5","c7c6","a6a5"]},{"fen":"2r3k1/5ppp/qpN1p3/p7/nP6/P4QP1/4PP1P/3r1RK1 w - - 0 25","pv":["f1d1","a6b7","b4b5","b7c7","g1h1","h7h6","h1g2","a4c5"]},{"fen":"8/1p3pk1/3R3p/6p1/P7/6P1/1r5P/6K1 b - - 0 8","pv":["b7b6","h2h3","h6h5","d6d5","g7f6","h3h4","g5h4","g3h4"]},{"fen":"r5kN/5rp1/7n/4P3/ppB4R/8/PPP5/2K5 b - - 5 36","pv":["g8h8","c4f7","h8h7","f7c4","a8b8","c4d3","h7g8","a2a3"]},{"fen":"3rr3/p4pk1/7p/5B2/1b3P2/P1p4R/6PP/5R1K b - - 0 32","pv":["b4a5","h3d3","g7f6","d3d8","e8d8","f5h7","d8d4","f1c1"]},{"fen":"r4r2/1b3pk1/pp1q2p1/3pN1Q1/P2P3P/2N5/1P3PP1/R5K1 w - - 1 23","pv":["h4h5","a8e8","a4a5","b6a5","c3e2","f8h8","e2f4","d6f6"]},{"fen":"6k1/pp3p1p/6p1/1P6/4P3/P2r4/5qPP/2Q1R2K b - - 2 31","pv":["d3d2","c1c8","g8g7","c8c3","f2d4","c3d4","d2d4","g2g3"]},{"fen":"3rr3/p4pk1/3b3p/8/1p1nBP2/2p3NR/PP4PP/5R1K w - - 0 29","pv":["b2c3","b4c3","g3f5","d4f5","e4f5","d6b4","f5d3","d8d4"]},{"fen":"q4bk1/5p1p/6p1/N3p3/PP1Pn3/2r3P1/1Q3PNP/5RK1 b - - 0 11","pv":["e5d4","a5b3","d4d3","a4a5","f8g7","h2h4","c3c2","b2a3"]},{"fen":"8/1p6/2p1p1kp/P1KnP1p1/3P2P1/8/8/5B2 b - - 2 51","pv":["g6f7","c5d6","h6h5","g4h5","g5g4","h5h6","g4g3","f1g2"]},{"fen":"r3r1k1/p4pp1/1p5p/8/7n/2N4q/PP2B1RP/3Q1K1R w - - 4 25","pv":["h1g1","a8d8","d1a4","h4g2","g1g2","h3e3","a4g4","g7g6"]},{"fen":"8/5KbB/p7/1pp1kb2/8/1P6/1P5P/8 w - - 0 38","pv":["h7f5","g7h6","f5c8","a6a5","c8d7","b5b4","f7e7","h6g5"]},{"fen":"8/2p5/5pp1/8/4RPk1/1P6/2r2P1K/8 b - - 0 48","pv":["c2f2","h2h1","f2f4","e4e6","c7c5","h1g2","g4g5","e6c6"]},{"fen":"1k6/pp3p2/6p1/P2P2p1/1R4P1/2PNPKnr/7r/4R3 b - - 1 33","pv":["g3f1","f3e4","f1d2","e4e5","d2f3","e5d6","f3e1","d3c5"]},{"fen":"8/4k3/6p1/2p2p1p/2rppP1P/p5P1/P1BK4/1R6 w - - 0 12","pv":["d2d1","e7d6","b1b6","d6c7","b6g6","c4b4","c2b3","c5c4"]},{"fen":"4r1k1/pp3pp1/2n2b1p/1B1p4/6b1/2P2NB1/P4PPP/3R2K1 w - - 0 20","pv":["d1d5","e8c8","d5c5","f6e7","c5c4","g4e6","c4a4","a7a6"]},{"fen":"2b5/2k2p1p/3n1q2/3R1Br1/5Q2/P6K/1p3P1P/1R6 w - - 0 30","pv":["d5c5","c7d8","c5c8","d6c8","b1d1","d8e7","f4c7","e7f8"]},{"fen":"r4rk1/p2q1p1p/1p3Pp1/2n1B3/2P2Q2/3pP1R1/5P1P/3K1B2 w - - 3 8","pv":["d1d2","f8d8","e5d4","c5b3","d2c3","b3d4","e3d4","d7d6"]},{"fen":"5rk1/5p1p/1p4p1/3R4/pqrN4/5B2/P4B2/3R1K2 w - - 0 37","pv":["d5d7","c4c5","f3d5","h7h5","f1g1","c5d5","d7d5","b4c4"]},{"fen":"4q2k/3P2p1/1p5p/8/4r1P1/8/2P3Q1/3R3K b - - 0 43","pv":["e4e1","d1e1","e8e1","h1h2","e1h4","g2h3","h4f2","h3g2"]},{"fen":"6k1/8/p2p1BK1/3P2N1/2p5/7P/5rP1/8 w - - 1 10","pv":["f6c3","f2g2","h3h4","g2c2","g5e4","c2e2","g6f5","e2h2"]},{"fen":"k4N2/1p4P1/1P6/8/1P6/3K4/4R1rr/8 b - - 19 12","pv":["g2g3","e2e3","h2h3","d3d4","h3h4","d4d5","g3e3","g7g8q"]},{"fen":"6k1/5pp1/4N1b1/2q1Pn1p/2B4P/2P3P1/4QP2/6K1 b - - 0 29","pv":["f7e6","c4e6","g8h8","e6f5","g6f5","e2h5","f5h7","h5e8"]},{"fen":"1kb4r/8/p2q1n2/Pp1Pp3/1Pp2p2/2P2PpP/3R4/1Q2RB1K b - - 0 38","pv":["f6h7","d2e2","h7g5","e2e5","g5h3","e5e8","h3f2","h1g1"]},{"fen":"1k5r/1b3Rpp/pq2p3/4P3/8/bNR3N1/2P1B1PP/1K6 b - - 0 23","pv":["a3b4","c3d3","a6a5","b3a5","b6a5","d3d7","b7g2","f7g7"]},{"fen":"4r2k/2p3pp/p2b1r2/1p6/3P4/P1P1BBqP/R5P1/2Q2RK1 b - - 8 33","pv":["e8f8","c1d1","g3h2","g1f2","f6f3","d1f3","f8f3","f2f3"]},{"fen":"r4rk1/1p3p1p/3pp1p1/p7/2PN3q/1P2BB2/P5K1/1R1R4 b - - 3 28","pv":["h4e7","e3h6","e7h4","h6e3","a5a4","a2a3","a4b3","d1h1"]},{"fen":"8/1R3p2/5kp1/8/1p3Pp1/1Pb4P/3pK3/8 w - - 0 40","pv":["h3g4","f6g7","b7e7","g7f6","e7d7","f6g7","e2d1","g7f6"]},{"fen":"3Q4/1p1q3p/p1p1kp1P/2P2n2/8/4N3/P7/6K1 w - - 0 41","pv":["d8d7","e6d7","e3f5","d7e6","f5e3","e6e5","g1g2","e5e4"]},{"fen":"8/3R1pk1/1p4p1/2b4p/2Q1PP1K/p5PP/5q2/8 b - - 1 37","pv":["g6g5","f4g5","g7g6","c4d5","c5f8","d7a7","f2f3","d5f5"]},{"fen":"1r4k1/2pq1pp1/1bn5/3p3p/B1nP4/1PR2P1P/4NP2/2BQ2K1 b - - 0 23","pv":["c4a5","d1c2","b8e8","c1e3","d7h3","c3c6","e8e3","c6b6"]},{"fen":"2r2k2/4Np1p/6p1/8/6P1/5P2/1q1QK2P/6R1 b - - 0 13","pv":["c8c2","e7g6","h7g6","g1d1","f8g7","h2h4","c2d2","d1d2"]},{"fen":"2R5/1p2kp2/p2p2P1/3Pp3/5q2/nP6/PKB5/7R b - - 3 8","pv":["a3c2","c8c7","e7d8","c7b7","f4d4","b2c2","d4e4","c2b2"]},{"fen":"3r2k1/pb3pp1/1pn1N3/3n1B2/8/P7/1B3KPP/3R4 b - - 4 9","pv":["f7e6","f5e6","g8f8","d1d5","d8d5","e6d5","c6a5","d5a2"]},{"fen":"8/8/2p1k3/2P1p3/p3Pp1b/P5p1/3Nr3/2K1B1R1 b - - 7 11","pv":["e2e3","c1d1","e3a3","d2c4","a3a1","d1e2","a4a3","g1h1"]},{"fen":"r4rk1/3Rqp1n/pp2p3/8/2P1NQP1/N7/PP6/5RK1 b - - 0 24","pv":["e7d7","e4f6","h7f6","f4g5","g8h8","g5f6","h8g8","f6g5"]},{"fen":"8/5ppk/8/2pp4/5q1p/2P1rP1P/P1R2B2/1Q2nB1K b - - 4 29","pv":["f4f3","h1g1","e1c2","b1c2","h7g8","f2e3","f3e3","g1h1"]},{"fen":"2r1bk2/pp3r1Q/4pR2/3qP2p/3P3P/P1P5/6P1/1B4K1 w - - 1 35","pv":["b1g6","c8c7","g6h5","a7a5","h7h8","f8e7","f6f7","e8f7"]},{"fen":"7k/ppp2p1n/4b2R/3rP3/8/3P2Pp/PP5P/3R2K1 w - - 1 12","pv":["g3g4","e6g4","d1c1","d5e5","c1c7","h8g7","h6h4","g4e6"]},{"fen":"1rbq1r2/6kp/p2p4/1p1N1p1Q/3p1P2/1B4P1/PPP4P/5RK1 w - - 0 21","pv":["f1e1","b8b7","h5d1","g7g6","d1d4","h7h5","c2c3","g6h6"]},{"fen":"r5k1/P1p2p1p/2pp2p1/2q5/4P3/2N2P2/1rPQ2P1/R6K w - - 1 37","pv":["e4e5","c5e5","c3e4","b2b7","a1e1","b7a7","c2c3","e5e7"]},{"fen":"2bk1b1r/3n1R2/p3p1Bp/1pq1p3/6P1/8/PPPQ3P/1K1R4 b - - 4 25","pv":["c5c6","g6e4","c6c7","g4g5","c7d6","d2d6","f8d6","d1d6"]},{"fen":"2rr2k1/pp3p1p/4q1p1/NP6/4P1n1/P2BP3/1Q4PP/2RR2K1 b - - 0 25","pv":["e6b6","b2d2","g4e3","g1h1","e3d1","c1d1","b6d4","h2h3"]},{"fen":"4k3/1p2qp2/B1b1p1nr/2Q5/4P3/2N5/PPP4P/1K1R4 w - - 1 21","pv":["c5a7","e8f8","a6b5","f8g7","b5c6","b7c6","a7e7","g6e7"]},{"fen":"5r1k/1pq3pp/p2p4/6Q1/P5n1/8/1PPR2PP/R5K1 b - - 0 26","pv":["c7b6","g1h1","g4f2","d2f2","b6f2","h2h3","f2e2","g5h4"]},{"fen":"2r4Q/p1k4p/2p3b1/3q2p1/3P2P1/5N2/PP3P1P/R5K1 w - - 1 22","pv":["h8f6","c8e8","f3g5","c7b6","a1c1","e8e2","h2h3","e2b2"]},{"fen":"r1br2k1/pp3ppp/8/b3p3/6n1/P1NB4/2PB2PP/R3Q1K1 w - - 7 24","pv":["c3e4","a5b6","g1h1","f7f5","h2h3","c8e6","h3g4","f5e4"]},{"fen":"5b1k/2p5/6pp/R3p3/4P3/2Pb4/6PP/6K1 w - - 1 41","pv":["a5e5","f8d6","e5e6","h8g7","e4e5","d3f5","e5d6","f5e6"]},{"fen":"5bk1/5pp1/1p6/p5qp/1P1R4/P3P1B1/7K/4R3 w - - 0 37","pv":["e1f1","g5b5","f1f2","f8e7","d4d2","e7f6","f2f6","g7f6"]},{"fen":"6k1/5p2/2r1p1p1/3p1n2/pq1P3p/1P5P/PQ2NPP1/3R2K1 w - - 0 33","pv":["b2d2","b4d2","d1d2","a4b3","a2b3","c6b6","d2d3","b6a6"]},{"fen":"8/6R1/1k1r2p1/pp1pNb2/1P1K4/P1P5/5P2/8 b - - 0 35","pv":["d6e6","g7g8","b6b7","d4d5","e6e7","e5c6","e7d7","d5c5"]},{"fen":"4r1k1/1b3pp1/8/8/3P4/1BP3P1/1P3n1K/RN2R3 b - - 4 31","pv":["e8e1","d4d5","g8f8","h2g2","f2d3","g2f3","d3e5","f3f2"]},{"fen":"8/3Q1rbk/2P4p/8/8/2B2q2/PPP1p1bn/2K1R1R1 w - - 3 22","pv":["g1g2","g7c3","d7e8","c3g7","e8e2","f3c6","e2d3","h7g8"]},{"fen":"6k1/3n1p1p/2q3pb/2p1p3/4P3/1R1PP2P/5QPK/2N5 w - - 5 34","pv":["c1e2","c5c4","b3c3","c6b6","d3c4","g8g7","e2g3","d7c5"]},{"fen":"8/8/1k4p1/1p1pK3/1P1N4/2P5/b4P2/8 w - - 13 45","pv":["e5e6","a2b1","e6d5","b1d3","d5e5","d3c4","e5d6","c4d3"]},{"fen":"1r3kNR/8/3p1Pp1/1p6/1P2PP2/1p4K1/7P/8 b - - 0 9","pv":["f8f7","g8h6","f7f6","h8b8","b3b2","b8b7","d6d5","e4d5"]},{"fen":"5r1k/1p4pp/pq1p4/6Q1/P7/8/1PP2RPP/R6K b - - 0 28","pv":["b6f2","h2h3","f8e8","g5d5","h7h6","d5b7","e8e1","a1e1"]}],PCS={"wp":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"white-pawn\" class=\"white pawn\"><path d=\"M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><\/g><\/svg>","wn":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"white-knight\" class=\"white knight\" fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18\" style=\"fill:#ffffff; stroke:#000000;\" /><path d=\"M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10\" style=\"fill:#ffffff; stroke:#000000;\" /><path d=\"M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z\" style=\"fill:#000000; stroke:#000000;\" /><path d=\"M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z\" transform=\"matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)\" style=\"fill:#000000; stroke:#000000;\" /><\/g><\/svg>","wb":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"white-bishop\" class=\"white bishop\" fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"#fff\" stroke-linecap=\"butt\"><path d=\"M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2zM15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2zM25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z\" /><\/g><path d=\"M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5\" stroke-linejoin=\"miter\" /><\/g><\/svg>","wr":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"white-rook\" class=\"white rook\" fill=\"#fff\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5\" stroke-linecap=\"butt\" /><path d=\"M34 14l-3 3H14l-3-3\" /><path d=\"M31 17v12.5H14V17\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" /><path d=\"M31 29.5l1.5 2.5h-20l1.5-2.5\" /><path d=\"M11 14h23\" fill=\"none\" stroke-linejoin=\"miter\" /><\/g><\/svg>","wq":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"white-queen\" class=\"white queen\" fill=\"#fff\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM24.5 7.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0zM33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0z\" /><path d=\"M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12zM9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z\" stroke-linecap=\"butt\" /><path d=\"M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0\" fill=\"none\" /><\/g><\/svg>","wk":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"white-king\" class=\"white king\" fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22.5 11.63V6M20 8h5\" stroke-linejoin=\"miter\" /><path d=\"M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5\" fill=\"#fff\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" /><path d=\"M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z\" fill=\"#fff\" /><path d=\"M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0\" /><\/g><\/svg>","bp":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"black-pawn\" class=\"black pawn\"><path d=\"M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z\" fill=\"#000\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" /><\/g><\/svg>","bn":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"black-knight\" class=\"black knight\" fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18\" style=\"fill:#000000; stroke:#000000;\" /><path d=\"M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10\" style=\"fill:#000000; stroke:#000000;\" /><path d=\"M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z\" style=\"fill:#ececec; stroke:#ececec;\" /><path d=\"M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z\" transform=\"matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)\" style=\"fill:#ececec; stroke:#ececec;\" /><path d=\"M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z \" style=\"fill:#ececec; stroke:none;\" /><\/g><\/svg>","bb":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"black-bishop\" class=\"black bishop\" fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2zm6-4c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2zM25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z\" fill=\"#000\" stroke-linecap=\"butt\" /><path d=\"M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5\" stroke=\"#fff\" stroke-linejoin=\"miter\" /><\/g><\/svg>","br":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"black-rook\" class=\"black rook\" fill=\"#000\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z\" stroke-linecap=\"butt\" /><path d=\"M14 29.5v-13h17v13H14z\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" /><path d=\"M14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z\" stroke-linecap=\"butt\" /><path d=\"M12 35.5h21M13 31.5h19M14 29.5h17M14 16.5h17M11 14h23\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1\" stroke-linejoin=\"miter\" /><\/g><\/svg>","bq":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"black-queen\" class=\"black queen\" fill=\"#000\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g fill=\"#000\" stroke=\"none\"><circle cx=\"6\" cy=\"12\" r=\"2.75\" /><circle cx=\"14\" cy=\"9\" r=\"2.75\" /><circle cx=\"22.5\" cy=\"8\" r=\"2.75\" /><circle cx=\"31\" cy=\"9\" r=\"2.75\" /><circle cx=\"39\" cy=\"12\" r=\"2.75\" /><\/g><path d=\"M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26zM9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z\" stroke-linecap=\"butt\" /><path d=\"M11 38.5a35 35 1 0 0 23 0\" fill=\"none\" stroke-linecap=\"butt\" /><path d=\"M11 29a35 35 1 0 1 23 0M12.5 31.5h20M11.5 34.5a35 35 1 0 0 22 0M10.5 37.5a35 35 1 0 0 24 0\" fill=\"none\" stroke=\"#fff\" /><\/g><\/svg>","bk":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 45 45\"><g id=\"black-king\" class=\"black king\" fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22.5 11.63V6\" stroke-linejoin=\"miter\" /><path d=\"M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5\" fill=\"#000\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" /><path d=\"M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z\" fill=\"#000\" /><path d=\"M20 8h5\" stroke-linejoin=\"miter\" /><path d=\"M32 29.5s8.5-4 6.03-9.65C34.15 14 25 18 22.5 24.5l.01 2.1-.01-2.1C20 18 9.906 14 6.997 19.85c-2.497 5.65 4.853 9 4.853 9M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0\" stroke=\"#fff\" /><\/g><\/svg>"};
+const app=document.getElementById('app'),KEY='prepocet.'+window.PREPOCET.user+'.1600';
+const EVN=['Biely stojí na výhru','Biely stojí lepšie','Rovnováha','Čierny stojí lepšie','Čierny stojí na výhru'];
+const PN={wp:'biely pešiak',wn:'biely jazdec',wb:'biely strelec',wr:'biela veža',wq:'biela dáma',wk:'biely kráľ',bp:'čierny pešiak',bn:'čierny jazdec',bb:'čierny strelec',br:'čierna veža',bq:'čierna dáma',bk:'čierny kráľ','':'nič, pole je prázdne'};
+const ST={thr:'Čo chce súper',cnt:'Šachy a brania',cand:'Kandidáti',line:'Variant do konca',img:'Obraz',ev:'Posledný pohľad'};
+const FULL=['thr','cnt','cand','line','img','ev'],SHORT=['cand','line','ev'];
+/* ---------- ukladanie ---------- */
+let S={log:[],mode:'full',warm:2};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.log))S=Object.assign(S,x)}catch(e){}if(!S.name&&window.PREPOCET.meno)S.name=window.PREPOCET.meno;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ---------- pomocné ---------- */
+const $=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const sk=s=>s.replace(/O-O-O/g,'0-0-0').replace(/O-O/g,'0-0').replace(/[QRBN]/g,c=>({Q:'D',R:'V',B:'S',N:'J'}[c]));
+const mvo=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||undefined});
+function flip(fen){const p=fen.split(' ');p[1]=p[1]=='w'?'b':'w';p[3]='-';return p.join(' ')}
+function tryMove(g,from,to){let u=from+to;const p=g.get(from);
+  if(p&&p.type=='p'&&(to[1]=='8'||to[1]=='1'))u+='q';
+  try{const m=g.move(mvo(u));return m?{u,san:m.san}:null}catch(e){return null}}
+function lineTxt(fen,us){const g=new Chess(fen);let r='',first=true;for(const u of us){const n=+g.fen().split(' ')[5],w=g.turn()=='w';let m;try{m=g.move(mvo(u))}catch(e){break}
+  r+=(w?n+'.':(first?n+'...':''))+sk(m.san)+' ';first=false}return r.trim()}
+const setEq=(a,b)=>a.length==b.length&&a.every(x=>b.includes(x));
+const col=c=>c=='w'?'Biely':'Čierny';
+const plur=(n,a,b,c)=>n+' '+(n==1?a:n>1&&n<5?b:c);
+/* ---------- šachovnica ---------- */
+function Board(host,persp,onSq){
+  const w=$('<div class="bw"><div class="bd"></div><div class="cap"><span></span><span></span></div></div>');host.appendChild(w);
+  const bd=w.firstChild,cap=w.lastChild,sq={};
+  const fs='abcdefgh'.split(''),F=persp=='w'?fs:[...fs].reverse(),R=persp=='w'?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8];
+  R.forEach((r,i)=>F.forEach((f,j)=>{const n=f+r,dark=(fs.indexOf(f)+r)%2==1;
+    const e=$(`<button class="sq${dark?' k':''}" data-s="${n}" aria-label="${n}"></button>`);
+    if(j==0)e.appendChild($(`<i class="r">${r}</i>`));if(i==7)e.appendChild($(`<i class="f">${f}</i>`));
+    e.onclick=()=>B.on&&B.on(n);bd.appendChild(e);sq[n]=e}));
+  const B={on:onSq,sq,
+    set(fen){const g=new Chess(fen);for(const n in sq){sq[n].querySelectorAll('svg').forEach(x=>x.remove());const p=g.get(n);if(p){sq[n].insertAdjacentHTML('beforeend','<svg viewBox="0 0 45 45">'+PCS[p.color+p.type]+'</svg>');}sq[n].setAttribute('aria-label',n+(p?' '+PN[p.color+p.type]:''))}},
+    base:[],clear(){for(const n in sq)sq[n].classList.remove('from','mk','gd','bd2','ask','lm');B.mark(B.base,'lm')},
+    mark(l,c){l.forEach(n=>sq[n]&&sq[n].classList.add(c))},
+    cap(a,b){cap.firstChild.textContent=a;cap.lastChild.textContent=b||''}};
+  return B}
+/* ---------- hlavná stránka ---------- */
+function best(id){const l=S.log.filter(x=>x.id==id);return l.length?Math.max(...l.map(x=>Math.round(100*x.sum/x.max))):null}
+const NB=DATA.filter(d=>!d.z).length,SESN=6,QUOTA={K:3,O:2,LP:1};
+let SES=null;
+function home(){
+  G=null;SES=null;app.innerHTML='';
+  const done=DATA.filter(d=>!d.z&&best(d.id)!=null).length,NZ=DATA.length-NB,doneZ=DATA.filter(d=>d.z&&best(d.id)!=null).length;
+  const c=$(`<div class="card"><h1>Počítaj vynútené ťahy až do konca</h1>
+   <p>Každú pozíciu prejdeš podľa karty myslenia. Kombinácia v nej byť môže, ale nemusí. Figúrami na šachovnici sa pri výpočte <b>nehýbe</b> a koniec variantu určuješ ty: <b>variant nekončí, kým má niektorá strana šach alebo branie, ktoré niečo mení.</b></p>
+   <p>Na každý krok máš dva pokusy: prvý za 2 body, druhý za 1 bod.</p>
+   <div class="row"><span>Vedenie:</span><button data-m="full">Všetkých 6 krokov</button><button data-m="short">Skrátené: kandidáti, variant, hodnotenie</button></div>
+   <div class="row"><button id="go">${done==0?'Začať základnou sadou':done<NB?'Pokračovať v základnej sade':'Základná sada znova od prvej'}</button>${NZ?`<button id="rnd">Náhodný tréning: ${SESN} pozícií</button>`:''}<button id="wu">Rozcvička predstavivosti</button><button id="stt">Moje výsledky</button></div>
+   ${NZ?`<p class="note"><b>Náhodný tréning</b> vyberie ${SESN} pozícií zo všetkých ${DATA.length}. V niektorých je kombinácia, v iných treba odraziť hrozbu a inde stačí pokojný ťah. Vopred nevieš, o aký druh ide – ako v partii. Prednosť majú pozície, ktoré si ešte neriešil, a potom tie, ktoré sa ti nepodarili.</p>`:''}</div>`);
+  app.appendChild(c);c.querySelector(done<NB||!NZ?'#go':'#rnd').classList.add('p');
+  c.querySelectorAll('[data-m]').forEach(b=>{b.classList.toggle('sel',b.dataset.m==S.mode);b.onclick=()=>{S.mode=b.dataset.m;save();home()}});
+  c.querySelector('#go').onclick=()=>{const i=DATA.findIndex(d=>!d.z&&best(d.id)==null);start(i<0?0:i)};
+  if(NZ)c.querySelector('#rnd').onclick=training;c.querySelector('#wu').onclick=warmup;c.querySelector('#stt').onclick=stats;
+  const tiles=(title,note,flt)=>{const t=$(`<div class="card"><h2>${title}</h2><p class="note">${note}</p><div class="tiles"></div></div>`);app.appendChild(t);
+    DATA.forEach((d,i)=>{if(!flt(d))return;const b=best(d.id),e=$(`<button class="tile${b!=null?' done':''}"><b>${i+1}</b><small>${'●'.repeat(d.lvl)+'○'.repeat(3-d.lvl)}<br>${b!=null?'najlepšie '+b+' %':'nová'}</small></button>`);e.onclick=()=>start(i);t.lastChild.appendChild(e)})};
+  tiles(`Základná sada (${done} z ${NB})`,'Vzorové pozície s podrobným komentárom. Rieš ich po poradí, od ľahších k ťažším.',d=>!d.z);
+  if(NZ)tiles(`Zásobník (${doneZ} z ${NZ})`,'Ďalšie pozície pre náhodný tréning. Pochádzajú z partií amatérov a dajú sa otvoriť aj jednotlivo.',d=>d.z);
+  app.appendChild($(`<div class="card"><h2>Karta myslenia</h2><ol class="c"><li><b>Čo chce súper?</b> Je jeho hrozba skutočná? Prepočítaj ju. Ak dáva šach, prejdi únikové polia.</li><li><b>Moje šachy a brania.</b> Vypíš všetky, aj tie, ktoré vyzerajú zle.</li><li><b>Kandidáti.</b> Najprv vlastná silnejšia hrozba, potom aktívna obrana, potom tichý ťah.</li><li><b>Variant do konca.</b> Na každom súperovom ťahu hľadaj jeho šachy, brania a hrozby.</li><li><b>Obraz.</b> Spočítaj materiál na konci a skontroluj, kde figúry stoja.</li><li><b>Posledný pohľad.</b> Kto stojí lepšie?</li></ol></div>`));
+  window.scrollTo(0,0)}
+/* ---------- náhodný tréning zo zásobníka ---------- */
+/* výber: zloženie podľa druhu (QUOTA: K = dá sa niečo získať, O = treba odraziť hrozbu, LP = lákavý ťah zlyhá alebo pokojná pozícia),
+   prednosť majú neriešené pozície, potom nepodarené, potom najdávnejšie riešené; farby na ťahu sa striedajú */
+function pick(n){
+  const now=Date.now(),I=DATA.map((d,i)=>{const l=S.log.filter(x=>x.id==d.id),b=l.length?Math.max(...l.map(x=>x.sum/x.max)):-1,at=l.length?Math.max(...l.map(x=>x.at)):0;
+    return{i,k:d.kat||'K',w:d.fen.split(' ')[1],pr:b<0?0:b<1?1:2,o:b<0?Math.random():at/now}});
+  const out=[],cnt={w:0,b:0},left=()=>I.filter(x=>!out.includes(x));
+  const take=pool=>{if(!pool.length)return false;const p0=Math.min(...pool.map(x=>x.pr));let c=pool.filter(x=>x.pr==p0);
+    const side=cnt.w<cnt.b?'w':cnt.b<cnt.w?'b':null,cs=side?c.filter(x=>x.w==side):[];if(cs.length)c=cs;
+    c.sort((a,b)=>a.o-b.o);out.push(c[0]);cnt[c[0].w]++;return true};
+  for(const k in QUOTA)for(let j=0;j<QUOTA[k]&&out.length<n;j++)take(left().filter(x=>k.includes(x.k)));
+  while(out.length<n&&take(left()));
+  const r=out.map(x=>x.i);for(let a=r.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[r[a],r[b]]=[r[b],r[a]]}return r}
+function training(){SES={list:pick(SESN),k:0,res:[]};start(SES.list[0])}
+function sesEnd(){const s=SES;G=null;SES=null;app.innerHTML='';const sum=s.res.reduce((a,r)=>a+r.sum,0),max=s.res.reduce((a,r)=>a+r.max,0),kk={};
+  s.res.forEach(r=>{const t=DATA[r.i].typ;kk[t]=(kk[t]||0)+1});
+  const c=$(`<div class="card"><h1>Tréning dokončený</h1><p><b>${sum} z ${max} bodov</b> (${max?Math.round(100*sum/max):0} %)</p></div>`);app.appendChild(c);
+  c.append($('<table><tr><th>Č.</th><th>Názov</th><th>Druh</th><th>Body</th></tr>'+s.res.map(r=>{const d=DATA[r.i];return `<tr><td>${r.i+1}</td><td>${d.nazov}</td><td>${d.typ}</td><td>${r.sum} z ${r.max}</td></tr>`}).join('')+'</table>'),
+   $(`<p class="note">Zloženie tréningu: ${Object.entries(kk).map(([t,n])=>n+'× '+t.toLowerCase()).join(', ')}.</p>`));
+  const r=$('<div class="row"><button class="p">Ďalší tréning</button><button>Moje výsledky</button><button>Hlavná stránka</button></div>');c.append(r);
+  r.children[0].onclick=training;r.children[1].onclick=stats;r.children[2].onclick=home;window.scrollTo(0,0)}
+/* ---------- tréning ---------- */
+let G=null;
+function start(i){
+  const d=DATA[i],turn=d.fen.split(' ')[1];
+  G={i,d,turn,opp:turn=='w'?'b':'w',steps:S.mode=='full'?FULL:SHORT,k:0,pts:{},flags:{},tries:[],cand:[],err:[],t0:Date.now()};
+  app.innerHTML='';const w=$('<div class="play"><div></div><div><div class="steps"></div><div class="card" id="pn"></div></div></div>');app.appendChild(w);
+  G.B=Board(w.firstChild,turn,null);G.B.set(d.fen);if(d.last)G.B.base=[d.last[0].slice(0,2),d.last[0].slice(2,4)];G.B.cap((SES?`Tréning ${SES.k+1} z ${SES.list.length} · pozícia č. ${i+1}`:'Pozícia '+(i+1)+' z '+DATA.length)+(d.last?' · posledný ťah '+d.last[1]:''),col(turn)+' na ťahu');
+  G.bar=w.querySelector('.steps');G.pn=w.querySelector('#pn');step();window.scrollTo(0,0)}
+function bar(){G.bar.innerHTML='';G.steps.forEach((s,i)=>{const p=G.pts[s];G.bar.appendChild($(`<div class="${p!=null?'s'+p:i==G.k?'on':''}">${i+1}. ${ST[s]}</div>`))})}
+function step(){bar();if(G.d.last)G.B.base=[G.d.last[0].slice(0,2),G.d.last[0].slice(2,4)];G.B.clear();G.B.on=null;G.B.set(G.d.fen);G.att=1;const s=G.steps[G.k];if(!s)return finish();G.pn.innerHTML='';({thr:sThr,cnt:sCnt,cand:sCand,line:sLine,img:sImg,ev:sEv})[s]()}
+function fb(cls,html){G.pn.querySelectorAll('.fb.tmp').forEach(x=>x.remove());const e=$(`<div class="fb ${cls} tmp" role="status">${html}</div>`);G.pn.appendChild(e);return e}
+function close(p,html,flag){const s=G.steps[G.k];G.pts[s]=p;if(flag)Object.assign(G.flags,flag);G.B.on=null;
+  G.pn.querySelectorAll('button').forEach(b=>b.disabled=true);bar();
+  const head=p==2?'Správne, 2 body.':p==1?'Správne na druhý pokus, 1 bod.':'Tentoraz bez bodu.';
+  fb(p==2?'ok':p==1?'mid':'bad','<b>'+head+'</b> '+html);
+  const n=$(`<div class="row"><button class="p">${G.k+1<G.steps.length?'Ďalší krok':'Zobraziť celé riešenie'}</button></div>`);G.pn.appendChild(n);
+  n.firstChild.onclick=()=>{G.k++;step()};n.firstChild.focus({preventScroll:true});if(innerWidth<821)n.scrollIntoView({block:'nearest'})}
+function again(html){G.att=2;fb('mid','<b>Ešte nie. Máš druhý pokus.</b> '+html)}
+/* ---------- druhy chýb ---------- */
+const KO={mat:'mat',sach:'šach',medzi:'medziťah',prem:'premena pešiaka',brs:'branie figúry, ktorou som práve ťahal',bri:'branie inej figúry',ustup:'ústup napadnutej figúry',tichy:'tichý ťah'},KW=Object.assign({},KO,{brs:'branie späť',bri:'branie'}),KT=Object.assign({},KW,{brs:'branie',ustup:'tichý ťah'});
+function logErr(o){o.s=o.s||G.steps[G.k];if(!G.err.some(x=>x.s==o.s&&x.txt==o.txt))G.err.push(o)}
+function posAfter(fen,us){const g=new Chess(fen);let m=null;us.forEach(u=>m=g.move(mvo(u)));return{fen:g.fen(),prev:m?{to:m.to,cap:!!m.captured}:null}}
+function lastInfo(){const x=G.d.last;return x?{to:x[0].slice(2,4),cap:/x/.test(x[1])}:null}
+/* druh ťahu: prev = predchádzajúci ťah druhej strany (pole a či to bolo branie) */
+function mkind(fen,uci,prev){const g=new Chess(fen),op=g.turn()=='w'?'b':'w',att=g.isAttacked(uci.slice(0,2),op),rec=!!(prev&&prev.cap)&&g.moves({verbose:true}).some(x=>x.to==prev.to&&x.captured),m=g.move(mvo(uci));
+  if(g.isCheckmate())return'mat';if(rec&&m.to!=prev.to)return'medzi';if(g.inCheck())return'sach';if(m.promotion)return'prem';
+  if(m.captured)return prev&&m.to==prev.to?'brs':'bri';return att&&m.piece!='p'&&m.piece!='k'?'ustup':'tichy'}
+function errLabel(e){return e.t=='opp'?'ťah súpera: '+KO[e.k]+(e.h?'; hrozba bola na šachovnici už predtým':''):e.t=='own'?'môj ťah: '+KW[e.k]:e.t=='thr'?(e.k=='miss'?'prehliadnutá hrozba: '+KT[e.m]:e.k=='esc'?'únikové polia kráľa':'hrozba, ktorá nebola'):e.t=='cnt'?'materiál a nekryté figúry':e.t=='cc'?'moje šachy a brania':e.t=='end'?'ukončené priskoro; nasledoval '+(e.side=='opp'?'ťah súpera: '+KO[e.k]:'môj ťah: '+KW[e.k]):e.t=='vis'?'predstavivosť':e.k=='opt'?'príliš optimistické hodnotenie':'príliš pesimistické hodnotenie'}
+/* chyba v prvom ťahu: buď prehliadnutá odpoveď súpera, alebo slabšia voľba */
+function logFirst(u0){const d=G.d,f=d.first[u0],bs=Math.max(...Object.values(d.first).map(x=>x[0])),v=f?f[0]:0,rep=f&&f[1][1],own=!f||!rep||(v>=-250&&((bs>=250&&v>=250)||(bs<250&&bs-v<=150))),M0=lineOne(d.fen,[u0],0);
+  if(own)logErr({t:'own',src:'volba',s:'line',k:mkind(d.fen,d.line[0],lastInfo()),txt:`${M0} – silnejšie je ${lineOne(d.fen,d.line,0)}`});
+  else{const a=posAfter(d.fen,[u0]);logErr({t:'opp',src:'ref',s:'line',k:mkind(a.fen,rep,a.prev),h:d.thr.includes(rep)?1:0,txt:`${M0} – prehliadnuté ${lineOne(d.fen,[u0,rep],1)}`})}
+  return own&&!!f}
+function evErr(i,n){const d=G.d,acc=d.ev.reduce((a,x)=>Math.abs(x-i)<Math.abs(a-i)?x:a),opt=G.turn=='w'?i<acc:i>acc;logErr({t:'ev',k:opt?'opt':'pes',txt:`moja odpoveď „${n}“, správne „${EVN[d.ev[0]]}“`})}
+function thrErr(u,san){const d=G.d,a=u?sk(san):'nič vážne nehrozí';if(d.thr.length)logErr({t:'thr',k:'miss',m:mkind(flip(d.fen),d.thr[0],null),txt:`moja odpoveď: ${a}; hrozilo ${sk(sanAt(flip(d.fen),[],d.thr[0]))}`});else logErr({t:'thr',k:'false',txt:`moja odpoveď: ${a}; v skutočnosti nič vážne nehrozilo`})}
+function candErr(l){const d=G.d;logErr({t:'own',src:'kand',k:mkind(d.fen,d.line[0],lastInfo()),txt:`medzi kandidátmi (${l.map(x=>sk(x.san)).join(', ')}) chýbal ${Object.keys(d.tree.m).length>1?'správny ťah, napríklad':'ťah'} ${lineOne(d.fen,d.line,0)}`})}
+function errList(){return G.err.length?[$('<h3>Tvoje chyby v tejto pozícii</h3>'),$('<ul class="c">'+G.err.map(e=>`<li>${ST[e.s]}: ${e.txt} <span class="note">(${errLabel(e)})</span></li>`).join('')+'</ul>')]:[]}
+function mover(getG,done){let from=null;return n=>{const g=getG();
+  if(from==null){from=n;G.B.mark([n],'from');return}
+  G.B.sq[from].classList.remove('from');if(from==n){from=null;return}
+  const f=from;from=null;done(f,n,g)}}
+/* 1 */
+function sThr(){const d=G.d;if(d.esc){let sel=[];
+  G.pn.append($('<h2>1. Súper dáva šach</h2>'),$('<p>Označ <b>všetky polia</b>, na ktoré môže tvoj kráľ ustúpiť.</p>'),$('<div class="row"><button class="p" id="chk" disabled>Skontrolovať</button></div>'));
+  const c=G.pn.querySelector('#chk');G.B.on=n=>{sel=sel.includes(n)?sel.filter(x=>x!=n):[...sel,n];G.B.sq[n].classList.toggle('mk');c.disabled=!sel.length};
+  c.onclick=()=>{const ok=setEq(sel,d.esc),hit=sel.filter(x=>d.esc.includes(x)).length,t=`${d.thrt} Kráľ môže ísť na ${d.esc.join(', ')}.`;if(ok)return close(G.att==1?2:1,t);if(G.att==1){const mi=d.esc.filter(x=>!sel.includes(x)),ex=sel.filter(x=>!d.esc.includes(x));logErr({t:'thr',k:'esc',txt:'únikové polia kráľa pri šachu: '+[mi.length?'chýbali '+mi.join(', '):'',ex.length?'navyše '+ex.join(', '):''].filter(Boolean).join('; ')})}if(G.att==1)return again(`Správne označené: ${hit}, nesprávne: ${sel.length-hit}, chýba: ${d.esc.length-hit}.`);G.B.clear();G.B.mark(d.esc,'gd');close(0,t)};return}
+  G.pn.append($('<h2>1. Čo chce súper?</h2>'),$(`<p>Predstav si, že je na ťahu <b>${G.opp=='w'?'biely':'čierny'}</b>. Zahraj na šachovnici jeho najvážnejšiu hrozbu: klikni na figúru a potom na cieľové pole.</p>`),
+   $(`<p class="note">${d.last?`Posledný ťah súpera bol <b>${d.last[1]}</b>, na šachovnici je vyznačený žltou.`:'Posledný ťah súpera v tejto pozícii nepoznáme.'}</p>`),$('<div class="row"><button id="no">Nič vážne nehrozí</button></div>'));
+  const judge=(u,san)=>{const ok=u?d.thr.includes(u):!d.thr.length,end=d.thrt;
+    if(ok)return close(G.att==1?2:1,end);
+    if(G.att==1)thrErr(u,san);
+    if(G.att==1)return again(u?(d.thr.length?`${sk(san)} nie je najvážnejšia hrozba. Hľadaj šach, mat, premenu alebo výhodné branie.`:`${sk(san)} by súperovi nič vážne neprinieslo. Pozri sa ešte raz.`):'Súper niečo vážne chce. '+(d.last?`Pozri sa, čo sa zmenilo po jeho poslednom ťahu ${d.last[1]} a kam mieria jeho figúry.`:'Pozri sa, čo jeho figúry napádajú a či nehrozí matom.'));
+    close(0,end+(d.thr.length?` Hľadaný ťah: <b>${sk(new Chess(flip(d.fen)).move(mvo(d.thr[0])).san)}</b>.`:''))};
+  G.pn.querySelector('#no').onclick=()=>judge(null);
+  G.B.on=mover(()=>new Chess(flip(d.fen)),(f,t,g)=>{const m=tryMove(g,f,t);if(!m)return fb('inf','Taký ťah súper zahrať nemôže. Pokus sa nepočíta.');judge(m.u,m.san)})}
+/* 2 */
+function sCnt(){const d=G.d,need=Math.min(6,d.cc.length);let l=[];
+  G.pn.append($('<h2>2. Moje šachy a brania</h2>'),$('<p>Zadaj na šachovnici <b>všetky svoje šachy</b> a <b>všetky brania figúr</b>. Brania pešiakov sem nepatria, ak nie sú šachom.</p>'),
+   $('<p class="note">Zadaj aj ťahy, ktoré vyzerajú zle. Ak je ich viac ako šesť, stačí šesť.</p>'),$('<div class="row" id="ls"></div>'),$('<div class="row"><button class="p" id="chk" disabled>Skontrolovať</button><button id="no">Nemám žiadny</button></div>'));
+  const ls=G.pn.querySelector('#ls'),chk=G.pn.querySelector('#chk');
+  const draw=()=>{ls.innerHTML='';l.forEach((x,i)=>{const e=$(`<span class="mv">${sk(x.san)}<button aria-label="odstrániť">✕</button></span>`);e.lastChild.onclick=()=>{l.splice(i,1);draw()};ls.appendChild(e)});if(!l.length)ls.appendChild($('<span class="mv e">ťah na šachovnici</span>'));chk.disabled=!l.length};draw();
+  G.B.on=mover(()=>new Chess(d.fen),(f,t,g)=>{const m=tryMove(g,f,t);if(!m)return fb('inf','Tento ťah nie je možný.');if(!l.some(x=>x.u==m.u)){l.push(m);draw()}});
+  const all=()=>d.cc.length?'Šachy a brania figúr: '+d.cc.map(u=>sk(sanAt(d.fen,[],u))).join(', ')+'.':'V tejto pozícii nemáš žiadny šach ani branie figúry.';
+  const judge=()=>{const hit=l.filter(x=>d.cc.includes(x.u)).length,bad=l.length-hit;
+    if(!bad&&hit>=need)return close(G.att==1?2:1,all());
+    if(G.att==1){const few=d.cc.length<=6,mi=few?d.cc.filter(u=>!l.some(x=>x.u==u)).map(u=>sanAt(d.fen,[],u)):[],ms=mi.filter(s=>/[+#]/.test(s)).length,ex=l.filter(x=>!d.cc.includes(x.u));
+      logErr({t:'cc',ms,mb:mi.length-ms,mu:!few&&need>hit?1:0,extra:ex.length,txt:[mi.length?'chýbali: '+mi.map(sk).join(', '):'',!few&&need>hit?`našiel som ${hit} z ${need} požadovaných`:'',ex.length?'nepatrí sem: '+ex.map(x=>sk(x.san)).join(', '):''].filter(Boolean).join('; ')})}
+    if(G.att==1)return again(`Správne: ${hit}, nepatrí sem: ${bad}, ${need-hit>0?'chýba: '+(need-hit):'nič nechýba'}. Prejdi postupne dámu, veže, strelcov, jazdcov a pešiakov.`);
+    close(0,all())};
+  chk.onclick=judge;G.pn.querySelector('#no').onclick=()=>{l=[];draw();judge()}}
+/* 3 */
+function sCand(){const d=G.d;let l=[];
+  const no=G.k+1;G.pn.append($(`<h2>${no}. Kandidáti</h2>`),$('<p>Zadaj 2 až 3 ťahy, ktoré sa oplatí prepočítať. Ešte sa nerozhoduješ, len vyberáš.</p>'),
+   $('<p class="note">Najprv ťahy s vlastnou silnejšou hrozbou, potom aktívna obrana. Ak nič nevychádza, hľadaj tichý ťah.</p>'),$('<div class="row" id="ls"></div>'),$('<div class="row"><button class="p" id="chk" disabled>Skontrolovať</button></div>'));
+  const ls=G.pn.querySelector('#ls'),chk=G.pn.querySelector('#chk');
+  const draw=()=>{ls.innerHTML='';l.forEach((x,i)=>{const e=$(`<span class="mv">${sk(x.san)}<button aria-label="odstrániť">✕</button></span>`);e.lastChild.onclick=()=>{l.splice(i,1);draw()};ls.appendChild(e)});for(let i=l.length;i<2;i++)ls.appendChild($('<span class="mv e">ťah na šachovnici</span>'));chk.disabled=l.length<2};draw();
+  G.B.on=mover(()=>new Chess(d.fen),(f,t,g)=>{const m=tryMove(g,f,t);if(!m)return fb('inf','Tento ťah nie je možný.');if(l.length>=3)return fb('inf','Tri kandidáti stačia. Ak chceš iný ťah, jeden odstráň.');if(!l.some(x=>x.u==m.u)){l.push(m);draw()}});
+  chk.onclick=()=>{l.forEach(x=>{if(!G.cand.some(y=>y.u==x.u))G.cand.push(x)});
+    const key=Object.keys(d.tree.m),ok=l.some(x=>key.includes(x.u));
+    if(ok)return close(G.att==1?2:1,'Medzi tvojimi kandidátmi je správny ťah. Ktorý to je, zistíš výpočtom.');
+    if(G.att==1)candErr(l);
+    if(G.att==1)return again('Správny ťah tu zatiaľ chýba. Vráť sa k tomu, čo chce súper, a pozri sa na celú šachovnicu.');
+    G.told=true;close(0,`Chýbal ťah <b>${lineTxt(d.fen,[d.line[0]])}</b>. Teraz k nemu nájdi pokračovanie.`)}}
+/* 4 */
+function sLine(){const d=G.d;let l=[],v=new Chess(d.fen),slips=0;const MAX=12;
+  G.pn.append($(`<h2>${G.k+1}. Variant do konca</h2>`),$('<p>Zadávaj ťahy <b>oboch strán</b>, za súpera vždy najlepšiu odpoveď. Figúry zostanú stáť. Keď už nikto nemá šach ani branie, ktoré niečo mení, ukonči variant.</p>'),
+   $('<div class="row" id="ls"></div>'),$('<div class="row"><button class="p" id="chk" disabled>Tu sa variant končí</button><button id="bk">Späť o ťah</button></div>'));
+  const ls=G.pn.querySelector('#ls'),chk=G.pn.querySelector('#chk');
+  const draw=()=>{ls.innerHTML='';l.forEach((x,i)=>ls.appendChild($(`<span class="mv">${lineOne(d.fen,l.map(y=>y.u),i)}</span>`)));if(!v.isGameOver()&&l.length<MAX)ls.appendChild($(`<span class="mv e">${v.turn()=='w'?'biely':'čierny'} na ťahu</span>`));chk.disabled=!l.length};draw();
+  G.pn.querySelector('#bk').onclick=()=>{if(l.length){l.pop();v.undo();draw()}};
+  G.B.on=mover(()=>v,(f,t)=>{if(l.length>=MAX||v.isGameOver())return fb('inf','Ďalej už variant nepokračuje. Ukonči ho alebo sa vráť o ťah.');const m=tryMove(v,f,t);
+    if(!m){if(l.length)slips++;return fb('inf',l.length?'Tento ťah v predstavovanej pozícii nie je možný. Prejdi si predchádzajúce ťahy ešte raz v duchu.':'Tento ťah nie je možný.')}l.push(m);G.pn.querySelectorAll('.fb.inf').forEach(x=>x.remove());draw()});
+  /* prejde strom riešenia; vráti miesto prvej chyby */
+  function walk(){let N=d.tree;for(let i=0;i<l.length;i++){const ks=Object.keys(N.m);if(!ks.length)return{ok:1};if(!N.m[l[i].u])return N.e&&i>=3?{ok:1}:{i,N};N=N.m[l[i].u]}return N.e||!Object.keys(N.m).length?{ok:1}:{end:1,N}}
+  chk.onclick=()=>{let weak=false;const w=walk(),us=l.map(x=>x.u),main=`<br>Hlavný variant: <span class="ln">${lineTxt(d.fen,d.line)}</span>`,mine=w.i!=null&&w.i%2==0;
+    G.tries.push({l:us,i:w.i==null?null:w.i,b:w.i==null?null:us.slice(0,w.i).join()==d.line.slice(0,w.i).join()?d.line[w.i]:w.N.b});
+    if(!w.ok){const tb=G.tries[G.tries.length-1].b,pre=us.slice(0,w.i||0);
+      if(w.end){const nx=us.join()==d.line.slice(0,us.length).join()?d.line[us.length]:w.N.b,a=posAfter(d.fen,us);
+        if(nx)logErr({t:'end',side:us.length%2?'opp':'own',k:mkind(a.fen,nx,a.prev),txt:`variant ${lineTxt(d.fen,us)} som ukončil priskoro, ešte prichádza ${lineOne(d.fen,[...us,nx],us.length)}`})}
+      else if(w.i===0)weak=logFirst(us[0]);
+      else if(tb){const a=posAfter(d.fen,pre),B=lineOne(d.fen,[...pre,tb],w.i),M=lineOne(d.fen,us,w.i);
+        if(w.i%2)logErr({t:'opp',src:'odp',k:mkind(a.fen,tb,a.prev),h:w.i==1&&d.thr.includes(tb)?1:0,txt:`po ${lineTxt(d.fen,pre)} som za súpera počítal ${M}, silnejšie je ${B}`});
+        else logErr({t:'own',src:'dalsi',k:mkind(a.fen,tb,a.prev),txt:`po ${lineTxt(d.fen,pre)} som zahral ${M}, lepšie je ${B}`})}}
+    const sl=()=>{if(slips)logErr({t:'vis',k:'slip',n:slips,txt:`nemožný ťah v predstavovanej pozícii: ${slips}×`})};
+    if(G.att==1)G.first1={mv:!(w.i===0),re:w.i===0?null:l.length<2?null:!(w.i!=null&&!mine),th:w.i===0||l.length<3?null:!(w.i>0&&mine),end:w.i!=null?null:!w.end,slips};
+    if(w.ok){sl();return close(G.att==1?2:1,`Tvoj variant <span class="ln">${lineTxt(d.fen,us)}</span> vychádza a je dopočítaný.`+(us.join()==d.line.slice(0,us.length).join()?'':main),{l:G.first1})}
+    if(w.i===0&&!G.cand.some(y=>y.u==l[0].u))G.cand.push(l[0]);
+    const mvt=w.i!=null?lineOne(d.fen,us,w.i):'';
+    if(G.att==1)return again(w.end?'Ťahy sú zatiaľ správne, ale variant sa ešte nekončí. Niektorá strana má šach, branie alebo premenu. Pokračuj.':w.i===0?(weak?'Prvý ťah sa dá hrať, ale nie je medzi najlepšími. Skús iného kandidáta.':'Prvý ťah nevychádza. Súper má na neho silnú odpoveď. Nájdi ju a skús iného kandidáta.'):mine?`Pred ťahom ${mvt} je variant v poriadku. Tento ťah sa však dá zahrať lepšie.`:`Na mieste ťahu ${mvt} má súper lepšiu odpoveď. Čo by si hral za neho?`);
+    const bt=w.i>0?sk(sanAt(d.fen,us.slice(0,w.i),w.N.b)):'';
+    sl();close(0,(w.end?`Variant si ukončil priskoro. Ešte prichádza <b>${sk(sanAt(d.fen,us,us.join()==d.line.slice(0,us.length).join()?d.line[us.length]:w.N.b))}</b>.`:w.i===0?why(l[0].u):`Namiesto ${mvt} bolo lepšie <b>${bt}</b>.`)+main,{l:G.first1})};
+  if(G.told)fb('inf',`Prvý ťah už poznáš: <b>${lineTxt(d.fen,[d.line[0]])}</b>.`)}
+function sanAt(fen,us,u){const g=new Chess(fen);us.forEach(x=>g.move(mvo(x)));return u?g.move(mvo(u)).san:''}
+function why(u){const d=G.d;if(d.pasce[u])return d.pasce[u];const f=d.first[u];if(!f)return'';const b=Math.max(...Object.values(d.first).map(x=>x[0])),v=f[0],lose=b-v,ln=lineTxt(d.fen,f[1].slice(0,f[0]<=-2900?4:3)),n=sk(sanAt(d.fen,[],u));
+  if(v<=-2000)return `${n} dovolí mat: ${ln}.`;if(v<-250)return `${n} prehráva: ${ln}.`;
+  if(b>=250&&v>=250)return `${n} je tiež silný ťah, ale existuje ešte lepší.`;
+  if(b>=250)return `${n} nezíska to, čo sa v pozícii dá: ${ln}.`;
+  return lose<=150?`${n} sa dá hrať, ale najlepší ťah dáva viac: ${ln}.`:`${n} zhorší pozíciu: ${ln}.`}
+/* 5 */
+function sImg(){const d=G.d;let q=0,p=[];
+  G.pn.append($(`<h2>${G.k+1}. Obraz pozície</h2>`),$(`<p>V duchu prejdi hlavný variant: <span class="ln">${lineTxt(d.fen,d.line)}</span>. Na šachovnici je stále východisková pozícia. Odpovedaj podľa tej, ktorá <b>vznikne po variante</b>.</p>`),$('<div id="q"></div>'));
+  const box=G.pn.querySelector('#q');
+  const ask=()=>{const t=d.img[q];box.innerHTML='';G.B.clear();G.B.on=null;G.pn.querySelectorAll('.fb.tmp').forEach(x=>x.remove());let sel=[];
+    const end=(ok,txt)=>{if(ok){p.push(G.att==1?2:1)}else if(G.att==1){G.att=2;logErr({t:'vis',k:t.t=='what'?'pole':t.t=='mat'?'mat':'vztah',txt:'otázka „'+({mat:'aký je materiál po variante',what:'čo stojí na poli '+t.sq,att:'ktoré figúry sú napadnuté',king:'kam môže ustúpiť kráľ',cap:'kto môže brať na poli '+t.sq,def:'kto kryje pole '+t.sq})[t.t]+'“ – nesprávna odpoveď'});return fb('mid','<b>Ešte nie. Máš druhý pokus.</b> Prejdi variant znova, ťah po ťahu.')}else p.push(0);
+      G.B.on=null;if(q+1<d.img.length){q++;G.att=1;const r=p[p.length-1];ask();G.pn.appendChild($(`<div class="fb ${r==2?'ok':r==1?'mid':'bad'} tmp">Prvá otázka: ${r?'správne':'nesprávne'}. ${txt}</div>`))}
+      else{const m=Math.min(...p);close(m,(p[0]!=p[1]?`Prvá otázka ${p[0]} b., druhá ${p[1]} b., počíta sa nižší výsledok. `:'')+txt+' Teraz vidíš pozíciu po variante.');const g=new Chess(d.fen);d.line.forEach(u=>g.move(mvo(u)));G.B.base=[];G.B.clear();G.B.set(g.fen())}};
+    if(t.t=='mat'){box.append($(`<p><b>Otázka ${q+1}: Aký je po variante materiál?</b> <span class="note">Pešiak 1, jazdec a strelec 3, veža 5, dáma 9.</span></p>`));
+      const nm=x=>x==0?'Rovnaký':(x>0?'Biely':'Čierny')+' má o '+Math.abs(x)+' viac',s0=d.mat0[0]-d.mat0[1],o=new Set([t.a]);[s0,t.a+3,t.a-3,t.a+1,t.a-1,t.a-5].forEach(x=>o.size<5&&o.add(x));
+      const e=$('<div class="opts"></div>');[...o].sort((a,b)=>b-a).forEach(x=>{const b=$(`<button>${nm(x)}</button>`);b.onclick=()=>{if(x!=t.a)b.disabled=true;end(x==t.a,`Materiál po variante: biely ${d.mat[0]}, čierny ${d.mat[1]}.`)};e.appendChild(b)});box.append(e)}
+    else if(t.t=='what'){box.append($(`<p><b>Otázka ${q+1}: Čo stojí po variante na poli ${t.sq}?</b></p>`));
+      const g0=new Chess(d.fen).get(t.sq),o=new Set([t.a,'']);if(g0)o.add(g0.color+g0.type);const lp=new Chess(d.fen);d.line.forEach(u=>{const m=lp.move(mvo(u));o.add(m.color+m.piece)});['wq','bn','wr','bb','br','wn'].forEach(x=>o.size<5&&o.add(x));
+      const e=$('<div class="opts"></div>');[...o].sort().forEach(x=>{const b=$(`<button>${PN[x][0].toUpperCase()+PN[x].slice(1)}</button>`);b.onclick=()=>{if(x!=t.a)b.disabled=true;end(x==t.a,`Na poli ${t.sq}: ${PN[t.a]}.`)};e.appendChild(b)});box.append(e)}
+    else{const on=G.turn=='w'?'čierne':'biele',me=G.turn=='w'?'biely':'čierny';
+      const T={att:`Klikni na všetky ${on} figúry (bez pešiakov a kráľa), ktoré ${me} po variante napáda.`,king:`Kráľ je po variante v šachu. Klikni na všetky polia, kam môže ustúpiť.`,cap:`Klikni na všetky figúry, ktoré môžu po variante zobrať na poli ${t.sq}.`,def:`Klikni na všetky vlastné figúry a pešiakov, ktoré po variante kryjú pole ${t.sq}.`}[t.t];
+      const kq=t.t=='king';box.append($(`<p><b>Otázka ${q+1}: ${T}</b> <span class="note">${kq?'Klikaj na polia, kam kráľ môže ísť. Ak nemôže ustúpiť nikam a šach treba zakryť alebo šachujúcu figúru zobrať, zvoľ Nikam.':'Klikaj na polia, kde figúry stoja po variante.'}</span></p>`),$(`<div class="row"><button class="p">Skontrolovať</button><button>${kq?'Nikam':'Žiadna'}</button></div>`));
+      G.B.on=n=>{sel=sel.includes(n)?sel.filter(x=>x!=n):[...sel,n];G.B.sq[n].classList.toggle('mk')};
+      const [a,b]=box.querySelectorAll('button');const txt=`Správna odpoveď: ${t.a.join(', ')||(t.t=='king'?'kráľ nemá kam ustúpiť':'žiadna')}.`;a.onclick=()=>{if(!sel.length)return fb('inf','Najprv označ aspoň jedno pole.');end(setEq(sel,t.a),txt)};b.onclick=()=>end(!t.a.length,txt)}};ask()}
+/* 6 */
+function sEv(){const d=G.d;
+  G.pn.append($(`<h2>${G.k+1}. Posledný pohľad</h2>`),$(`<p>Hlavný variant: <span class="ln">${lineTxt(d.fen,d.line)}</span></p>`),$('<p>Má súper na konci šach, branie alebo hrozbu? Potom povedz: <b>kto stojí lepšie?</b></p>'),$('<div class="opts"></div>'));
+  const o=G.pn.querySelector('.opts');EVN.forEach((n,i)=>{const b=$(`<button>${n}</button>`);b.onclick=()=>{b.classList.add('sel');
+    if(G.att==1&&!d.ev.includes(i))evErr(i,n);
+    if(d.ev.includes(i))return close(G.att==1?2:1,d.evt);
+    if(Math.abs(d.ev[0]-i)==1)return closeNear(d.evt);
+    if(G.att==1){b.disabled=true;return again('Spočítaj materiál po variante a pozri sa, ktorý kráľ je v bezpečí.')}
+    close(0,`${EVN[d.ev[0]]}. ${d.evt}`)};o.appendChild(b)});
+  function closeNear(t){close(1,`Hodnotenie je blízko. Presnejšie: <b>${EVN[d.ev[0]].toLowerCase()}</b>. ${t}`);G.pn.querySelector('.fb.mid b').textContent='Takmer, 1 bod.'}}
+/* záver */
+function finish(){const d=G.d,sum=Object.values(G.pts).reduce((a,b)=>a+b,0),max=G.steps.length*2;
+  S.log.push({id:d.id,mode:S.mode,at:Date.now(),sec:Math.round((Date.now()-G.t0)/1000),sum,max,pts:G.pts,l:G.first1||null,err:G.err});save();if(SES&&!SES.res.some(r=>r.i==G.i))SES.res.push({i:G.i,sum,max});solution()}
+function solution(){const d=G.d,sum=Object.values(G.pts).reduce((a,b)=>a+b,0),max=G.steps.length*2;G.B.on=null;
+  G.pn.innerHTML='';const g=new Chess(d.fen),fens=[d.fen],lm=[null];d.line.forEach(u=>{g.move(mvo(u));fens.push(g.fen());lm.push(u)});
+  G.pn.append($(`<h2>${d.nazov}</h2>`),$(`<p><b>${sum} z ${max} bodov</b> · ${d.typ}</p>`),$(`<div class="row"><button id="b0">⏮</button><button id="b1">◀ Späť</button><button class="p" id="b2">Ďalej ▶</button><span id="ps" class="note"></span></div>`),$('<ol class="c" style="list-style:none;padding:0" id="cm"></ol>'));
+  const cm=G.pn.querySelector('#cm');d.com.forEach((c,i)=>cm.appendChild($(`<li><span class="ln">${lineOne(d.fen,d.line,i)}</span> ${c}</li>`)));
+  
+  cm.appendChild($(`<li><b>Hodnotenie:</b> ${d.evt}</li>`));
+  G.pn.append(...errList());
+  let k=0;const sh=()=>{G.B.base=k||!d.last?[]:[d.last[0].slice(0,2),d.last[0].slice(2,4)];G.B.clear();G.B.set(fens[k]);if(lm[k])G.B.mark([lm[k].slice(0,2),lm[k].slice(2,4)],'lm');G.pn.querySelector('#ps').textContent=k?lineOne(d.fen,d.line,k-1):'Východisková pozícia'};
+  G.pn.querySelector('#b0').onclick=()=>{k=0;sh()};G.pn.querySelector('#b1').onclick=()=>{if(k)k--;sh()};G.pn.querySelector('#b2').onclick=()=>{if(k<fens.length-1)k++;sh()};sh();
+  const keys=Object.keys(d.tree.m),mine=G.cand.filter(x=>!keys.includes(x.u)).map(x=>x.u),oth=Object.keys(d.pasce).filter(u=>!mine.includes(u)).slice(0,2);
+  if(mine.length)G.pn.append($('<h3>Tvoje ďalšie kandidátske ťahy</h3>'),$('<ul class="c">'+mine.map(u=>`<li>${why(u)}</li>`).join('')+'</ul>'));
+  if(oth.length)G.pn.append($('<h3>Prečo nie iný ťah?</h3>'),$('<ul class="c">'+oth.map(u=>`<li>${d.pasce[u]}</li>`).join('')+'</ul>'));
+  G.pn.append($('<div class="row"><button id="an">Analýza s motorom</button><span class="note">Skús si iné ťahy a zisti, prečo nevychádzajú.</span></div>'));G.pn.querySelector('#an').onclick=analysis;
+  G.pn.append($(`<div class="les"><b>Poučenie:</b> ${d.les}</div>`));
+  const i=G.i,more=SES&&SES.k+1<SES.list.length,nb=!SES&&!d.z&&i+1<NB;
+  const r=$(`<div class="row"><button class="p">${SES?(more?`Ďalšia pozícia (${SES.k+2} z ${SES.list.length})`:'Ukončiť tréning'):nb?'Ďalšia pozícia':d.z?'Hlavná stránka':'Moje výsledky'}</button><button>Zopakovať</button></div>`);G.pn.append(r);
+  r.children[0].onclick=()=>{if(SES){if(more){SES.k++;start(SES.list[SES.k])}else sesEnd()}else nb?start(i+1):d.z?home():stats()};r.children[1].onclick=()=>start(i);window.scrollTo(0,0)}
+function lineOne(fen,us,i){const g=new Chess(fen);for(let j=0;j<i;j++)g.move(mvo(us[j]));return lineTxt(g.fen(),[us[i]])}
+/* ---------- analýza s motorom ---------- */
+let EN=null;
+function engine(){if(EN)return EN;
+  /* web: motor je samostatný súbor vedľa stránky (wasm si načíta sám) */
+  const E={busy:false,next:null,cur:null,ready:false,err:null};
+  E.boot=()=>{E.ready=false;E.busy=false;E.w=new Worker(window.PREPOCET.motor);
+    E.w.onerror=()=>{E.err=true;if(E.onerr)E.onerr()};
+    E.w.onmessage=e=>{const t=String(e.data);if(t=='uciok'){E.w.postMessage('setoption name MultiPV value 3');E.w.postMessage('setoption name Hash value 32');E.w.postMessage('isready')}
+      else if(t=='readyok'){if(!E.ready){E.ready=true;E.pump()}}
+      else if(t.startsWith('bestmove')){clearTimeout(E.kill);E.busy=false;const c=E.cur;E.cur=null;if(c&&!E.next&&c.done)c.done();E.pump()}
+      else if(t.startsWith('info')&&E.cur&&!E.next){const m=t.match(/ depth (\d+) .*?multipv (\d+) .*?score (cp|mate) (-?\d+)(?! (?:lower|upper)bound).*? pv (.+)/);if(m&&!/bound/.test(t))E.cur.info({d:+m[1],n:+m[2],k:m[3],v:+m[4],pv:m[5].trim().split(' ')})}};
+    E.w.postMessage('uci')};
+  E.pump=()=>{if(!E.ready||E.busy||!E.next)return;E.cur=E.next;E.next=null;E.busy=true;E.w.postMessage('position fen '+E.cur.fen);E.w.postMessage('go depth '+E.cur.depth)};
+  E.go=r=>{E.next=r;if(E.busy)E.halt();else E.pump()};
+  E.halt=()=>{E.w.postMessage('stop');clearTimeout(E.kill);E.kill=setTimeout(()=>{if(E.busy){E.w.terminate();E.cur=null;E.boot()}},2500)};
+  E.stop=()=>{E.next=null;E.cur=E.cur?{...E.cur,info(){},done:null}:null;if(E.busy)E.halt()};
+  E.boot();return EN=E}
+function analysis(){const d=G.d,me=G;let us=[],k=0,on=true,dep=S.dep||20;
+  G.pn.innerHTML='';G.B.base=[];
+  G.pn.append($('<h2>Analýza</h2>'),$('<p>Teraz sa figúry <b>hýbu</b>. Klikni na figúru a na cieľové pole a skúšaj vlastné ťahy za obe strany.</p>'),$('<div class="row" id="tabs"></div>'),$('<div id="cmt"></div>'),
+   $('<div class="amv" id="mv"></div>'),$('<div class="row"><button id="a0" aria-label="Na začiatok">⏮</button><button id="a1">◀ Späť</button><button id="a2">Ďalej ▶</button><button id="a3" aria-label="Na koniec">⏭</button></div>'),
+   $('<div class="eng"><div class="row"><button id="eo"></button><label class="note">Hĺbka <select id="ed"><option>16</option><option>20</option><option>24</option><option>28</option></select></label><span class="note" id="es"></span></div><div id="el"></div></div>'),
+   $('<div class="row"><button class="p" id="ab">Späť k riešeniu</button></div>'));
+  const q=s=>G.pn.querySelector(s),tabs=q('#tabs'),alive=()=>G===me&&document.contains(tabs);
+  const T=[{n:'Hlavný variant',l:d.line,k:0}];
+  const seen=[];(G.tries||[]).forEach((t,i)=>{const key=t.l.join();if(seen.includes(key)||(t.i==null&&key==d.line.slice(0,t.l.length).join()))return;seen.push(key);T.push({n:G.tries.length>1?`Môj variant (${i+1}. pokus)`:'Môj variant',l:t.l,k:t.i==null?0:t.i+1,bad:t.i,b:t.b})});
+  T.push({n:'Východisková pozícia',l:[],k:0});
+  let cur=null;const load=t=>{cur=t;us=[...t.l];k=t.k;[...tabs.children].forEach((b,i)=>b.classList.toggle('sel',T[i]==t));
+    const c=q('#cmt');c.innerHTML='';if(t.bad!=null){const bad=lineOne(d.fen,t.l,t.bad),pre=t.l.slice(0,t.bad);
+      const e=$(`<div class="fb mid"><b>Tu sa variant pokazil: ${bad}.</b> ${t.b?`Lepšie bolo <b>${lineOne(d.fen,[...pre,t.b],t.bad)}</b>. `:''}Pozri si pri oboch ťahoch najlepšiu odpoveď súpera a porovnaj hodnotenie.<div class="row"></div></div>`);
+      const r=e.querySelector('.row'),x=$(`<button>Ukázať ${bad}</button>`);x.onclick=()=>{us=[...t.l];k=t.bad+1;draw()};r.append(x);
+      if(t.b){const y=$(`<button>Ukázať ${lineOne(d.fen,[...pre,t.b],t.bad)}</button>`);y.onclick=()=>{const f=[...pre,t.b];us=f.every((u,i)=>u==d.line[i])?[...d.line]:f;k=t.bad+1;draw()};r.append(y)}c.append(e)}
+    draw()};
+  T.forEach(t=>{const b=$(`<button>${t.n}</button>`);b.onclick=()=>load(t);tabs.append(b)});
+  const pos=()=>{const g=new Chess(d.fen);us.slice(0,k).forEach(u=>g.move(mvo(u)));return g};
+  function words(v){const a=Math.abs(v),w=v>0?'biely':'čierny';return a<0.5?'vyrovnané':a<1.2?w+' o niečo lepšie':a<3?w+' lepšie':w+' stojí na výhru'}
+  function draw(){const g=pos();G.B.clear();G.B.set(g.fen());if(k)G.B.mark([us[k-1].slice(0,2),us[k-1].slice(2,4)],'lm');else if(d.last)G.B.mark([d.last[0].slice(0,2),d.last[0].slice(2,4)],'lm');
+    G.B.cap(k?'Po ťahu '+lineOne(d.fen,us,k-1):'Východisková pozícia',col(g.turn())+' na ťahu');
+    const m=q('#mv');m.innerHTML='';us.forEach((u,i)=>{const b=$(`<button class="${i+1==k?'sel':''}">${lineOne(d.fen,us,i)}</button>`);b.onclick=()=>{k=i+1;draw()};m.append(b)});if(!us.length)m.append($('<span class="note">Zahraj ťah na šachovnici.</span>'));
+    q('#a0').disabled=q('#a1').disabled=!k;q('#a2').disabled=q('#a3').disabled=k>=us.length;run(g)}
+  function add(u){if(us[k]==u)k++;else{us=[...us.slice(0,k),u];k++}draw()}
+  G.B.on=mover(pos,(f,t)=>{const m=tryMove(pos(),f,t);if(m)add(m.u)});
+  function run(g){const el=q('#el'),es=q('#es'),eo=q('#eo');el.innerHTML='';es.textContent='';eo.textContent=on?'Vypnúť motor':'Zapnúť motor';
+    if(g.isGameOver()){if(EN)EN.stop();el.append($(`<p><b>${g.isCheckmate()?'Mat.':'Remíza.'}</b></p>`));return}
+    if(!on){if(EN)EN.stop();return}
+    let E;const fail=()=>{if(alive())q('#el').innerHTML='<p class="note">Motor sa v tomto prehliadači nepodarilo spustiť. Ťahy môžeš prehrávať aj bez neho. Skús Chrome alebo Edge.</p>'};
+    try{E=engine()}catch(e){return fail()}E.onerr=fail;if(E.err)return fail();
+    es.textContent=E.ready?'počítam…':'motor sa spúšťa…';const fen=g.fen(),w=g.turn()=='w'?1:-1,L={};
+    const show=()=>{el.innerHTML='';[1,2,3].forEach(n=>{const x=L[n];if(!x)return;let v,ds;
+        if(x.k=='mate'){const s=x.v*w;v=(s>0?'+':'−')+'M'+Math.abs(x.v);ds=(s>0?'biely':'čierny')+' dá mat'}else{const c=x.v*w/100;v=(c>0?'+':c<0?'−':'')+Math.abs(c).toFixed(2).replace('.',',');ds=words(c)}
+        const e=$(`<div class="el"><b class="ev">${v}</b><div><span class="note">${ds}</span><div class="pv"></div></div></div>`),pv=x.pv.slice(0,8),p=e.querySelector('.pv');
+        pv.forEach((u,i)=>{let t=lineOne(fen,pv,i);if(i&&t.includes('...'))t=t.replace(/^\d+\.\.\./,'');const b=$(`<button title="Prehrať po tento ťah">${t}</button>`);b.onclick=()=>{us=[...us.slice(0,k),...pv.slice(0,i+1)];k=k+i+1;draw()};p.append(b)});el.append(e)})};
+    E.go({fen,depth:dep,info(i){if(!alive()){E.stop();return}L[i.n]=i;const c=Math.min(3,g.moves().length);if(i.n==c){es.textContent='hĺbka '+i.d+' z '+dep;if(i.d>5)show()}},done(){if(alive()){show();es.textContent='hotovo, hĺbka '+dep}}})}
+  q('#ed').value=String(dep);q('#ed').onchange=e=>{dep=S.dep=+e.target.value;save();draw()};q('#eo').onclick=()=>{on=!on;draw()};
+  q('#a0').onclick=()=>{k=0;draw()};q('#a1').onclick=()=>{k--;draw()};q('#a2').onclick=()=>{k++;draw()};q('#a3').onclick=()=>{k=us.length;draw()};
+  q('#ab').onclick=()=>{if(EN)EN.stop();solution()};
+  load(T.find(t=>t.bad!=null)||T[0]);window.scrollTo(0,0)}
+document.addEventListener('keydown',e=>{if(!G||!G.pn||!G.pn.querySelector('#a1')||e.target.tagName=='SELECT')return;const b=e.key=='ArrowLeft'?'#a1':e.key=='ArrowRight'?'#a2':null;if(b){e.preventDefault();G.pn.querySelector(b).click()}});
+
+/* ---------- výsledky ---------- */
+const fDate=t=>{const x=new Date(t);return x.getDate()+'. '+(x.getMonth()+1)+'.'},fDateTime=t=>{const x=new Date(t);return fDate(t)+' '+x.getFullYear()+' '+String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0')},fDur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),posNo=id=>DATA.findIndex(d=>d.id==id)+1;
+function stepRows(L){const rows=[],add=(n,l,tip)=>{if(l.length)rows.push({n,p:Math.round(100*l.filter(x=>x).length/l.length),c:l.length,tip})};
+  const P=s=>L.filter(x=>x.pts[s]!=null).map(x=>x.pts[s]==2),Q=k=>L.filter(x=>x.l&&x.l[k]!=null).map(x=>x.l[k]);
+    add('Čo chce súper',P('thr'),'Pred každým ťahom si povedz nahlas, čo by súper zahral, keby bol na ťahu.');
+    add('Šachy a brania',P('cnt'),'Prejdi figúry v pevnom poradí: dáma, veže, strelci, jazdci, pešiaci. Nezabudni na odkrytý šach.');
+    add('Kandidáti',P('cand'),'Nevyberaj prvý ťah, ktorý ťa napadne. Nájdi vždy aspoň dva.');
+    add('Správny prvý ťah vo variante',Q('mv'),'Pri každom kandidátovi hľadaj najprv súperove šachy a brania.');
+    add('Najlepšia odpoveď súpera',Q('re'),'Po svojom ťahu si v duchu prisadni na súperovu stranu a hľadaj najlepší ťah preňho.');
+    add('Moje ďalšie ťahy',Q('th'),'Po každej súperovej odpovedi sa znova pozri na všetky svoje šachy a brania.');add('Koniec variantu',Q('end'),'Pred koncom sa opýtaj: má ešte niekto šach, branie alebo premenu?');
+    add('Obraz pozície',P('img'),'Zaraď pred tréning rozcvičku predstavivosti.');
+    add('Hodnotenie na konci',P('ev'),'Na konci variantu spočítaj materiál a skontroluj bezpečie oboch kráľov.');
+  return rows}
+/* súhrn chýb podľa druhu */
+function errSum(L){const ER=L.flatMap(x=>(x.err||[]).map(e=>Object.assign({id:x.id,at:x.at},e))),T=t=>ER.filter(e=>e.t==t),n=(a,f)=>a.filter(f).length,sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
+  const by=(a,f)=>{const m={};a.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const opp=T('opp'),own=T('own'),thr=T('thr'),cn=T('cnt'),cc=T('cc'),en=T('end'),vis=T('vis'),ev=T('ev'),GR=[];
+  const g=(t,parts,note)=>{parts=parts.filter(p=>p[1]>0);if(parts.length)GR.push({t,n:parts.reduce((s,p)=>s+p[1],0),parts,note:note||''})};
+  const h=n(opp,e=>e.h),nv=n(opp,e=>e.src=='vetva'),nr=n(opp,e=>e.src=='vyvr'),src=by(own,e=>({kand:'chýbajúci kandidát',volba:'slabšia voľba prvého ťahu',dalsi:'ďalší ťah vo variante'})[e.src]),slip=sum(vis.filter(e=>e.k=='slip'),e=>e.n),ccm=n(cc,e=>e.ms+e.mb+e.mu>0);
+  g('Prehliadnuté ťahy súpera',by(opp,e=>KO[e.k]),[h?`Z toho ${h}× išlo o hrozbu, ktorá bola na šachovnici už pred tvojím ťahom.`:'',nv?`Chýbajúca vetva: ${nv}×.`:'',nr?`V kroku Vyvrátenie: ${nr}×.`:''].filter(Boolean).join(' '));
+  g('Moje nenájdené ťahy',by(own,e=>KW[e.k]),src.length?'Kde: '+src.map(p=>p[0]+' '+p[1]+'×').join(', ')+'.':'');
+  g('Hrozby súpera',[['prehliadnutá hrozba',n(thr,e=>e.k=='miss')],['hrozba, ktorá nebola',n(thr,e=>e.k=='false')],['nesprávne únikové polia kráľa',n(thr,e=>e.k=='esc')]]);
+  g('Materiál a nekryté figúry',[['nesprávne určený materiál',sum(cn,e=>e.m)],['prehliadnutá nekrytá figúra',sum(cn,e=>e.miss)],['krytá figúra označená ako nekrytá',sum(cn,e=>e.extra)]]);
+  g('Moje šachy a brania',[['prehliadnutý šach',sum(cc,e=>e.ms)],['prehliadnuté branie',sum(cc,e=>e.mb)],['neúplný zoznam pri viac ako šiestich možnostiach',sum(cc,e=>e.mu)],['ťah, ktorý nie je šach ani branie figúry',sum(cc,e=>e.extra)]]);
+  g('Koniec variantu',[['ukončený priskoro, nasledoval ťah súpera',n(en,e=>e.side=='opp')],['ukončený priskoro, nasledoval môj ťah',n(en,e=>e.side=='own')]]);
+  g('Predstavivosť',[['nemožný ťah v predstavovanej pozícii',slip],['chybná odpoveď v kroku Obraz',n(vis,e=>e.k!='slip')]]);
+  g('Hodnotenie',[['príliš optimistické',n(ev,e=>e.k=='opt')],['príliš pesimistické',n(ev,e=>e.k=='pes')]]);
+  const A=[
+   [h,'Súper uskutoční hrozbu, ktorá bola na šachovnici už pred tvojím ťahom.','Každého kandidáta skontroluj najprv proti tomu, čo súper hrozil.'],
+   [nv,'V strome ti chýbajú vetvy s dôležitými odpoveďami súpera.','Po svojom prvom ťahu vypíš najprv všetky rozumné odpovede súpera a až potom počítaj jednu po druhej.'],
+   [n(opp,e=>e.k=='brs'),'Súper berie figúru, ktorou si práve ťahal.','Pred ťahom spočítaj, koľkokrát je cieľové pole napadnuté a koľkokrát kryté.'],
+   [n(opp,e=>e.k=='bri'),'Po tvojom ťahu súper berie inú figúru.','Pred ťahom sa opýtaj, čo tvoja figúra doteraz kryla a ktoré tvoje figúry zostanú nekryté.'],
+   [n(opp,e=>e.k=='sach'||e.k=='mat'),'Prehliadaš súperove šachy.','Po každom svojom ťahu prejdi v duchu všetky šachy súpera.'],
+   [n(opp,e=>e.k=='tichy'),'Prehliadaš tiché ťahy súpera.','Keď súper nemá šach ani branie, hľadaj jeho pokojný ťah, ktorý niečo napadne, zakryje alebo kryje.'],
+   [n(opp,e=>e.k=='ustup'),'Nepočítaš s ústupom napadnutej figúry.','Pri každom útoku na figúru sa opýtaj, kam môže ustúpiť a čo pritom sama napadne.'],
+   [n(opp,e=>e.k=='medzi'),'Čakáš, že súper zoberie späť, a on zahrá medziťah.','Skôr než počítaš s braním späť, pozri sa, či súper nemá šach alebo silnejšiu hrozbu.'],
+   [n(own,e=>e.k=='tichy'),'Nenachádzaš vlastné tiché ťahy.','Keď šachy a brania nevychádzajú, hľadaj pokojný ťah, ktorý rieši súperovu hrozbu a zároveň niečo zlepší.'],
+   [n(own,e=>e.k=='ustup'),'Nenachádzaš ústup napadnutej figúry.','Napadnutá figúra môže jednoducho ustúpiť na dobré pole. Zaraď tento ťah medzi kandidátov.'],
+   [n(own,e=>e.k=='medzi'),'Berieš späť automaticky a nevidíš vlastný medziťah.','Pred každým braním späť sa opýtaj, či nemáš silnejší vynútený ťah.'],
+   [n(own,e=>e.k=='sach'||e.k=='mat'),'Nenachádzaš vlastné šachy.','Medzi kandidátmi maj vždy všetky svoje šachy, aj tie, ktoré vyzerajú zle.'],
+   [n(own,e=>e.k=='brs'||e.k=='bri'),'Nenachádzaš vlastné brania.','Medzi kandidátmi maj vždy všetky svoje brania.'],
+   [en.length,'Variant končíš priskoro.','Pred koncom sa opýtaj: má ešte niekto šach, branie alebo premenu?'],
+   [ccm,'Nevypíšeš všetky svoje šachy a brania.','Prejdi figúry v pevnom poradí: dáma, veže, strelci, jazdci, pešiaci. Nezabudni na odkrytý šach.'],
+   [n(thr,e=>e.k=='miss'),'Prehliadaš súperove hrozby.','Začni vždy otázkou, čo by súper zahral, keby bol na ťahu: šach, branie, premena.'],
+   [n(thr,e=>e.k=='false'),'Vidíš hrozby, ktoré na šachovnici nie sú.','Hrozbu si prepočítaj až do konca: čo presne by súper získal?'],
+   [sum(cn,e=>e.miss),'Prehliadaš nekryté figúry.','Prejdi šachovnicu po radoch a pri každej figúre pomenuj jej obrancu.'],
+   [slip+n(vis,e=>e.k!='slip'),'V predstave strácaš polohu figúr.','Variant si v duchu prejdi dvakrát a pred tréningom zaraď rozcvičku predstavivosti.'],
+   [n(ev,e=>e.k=='opt'),'Pozíciu na konci variantu hodnotíš príliš optimisticky.','Na konci variantu spočítaj materiál a pozri sa, čo hrozí súper.'],
+   [n(ev,e=>e.k=='pes'),'Pozíciu na konci variantu hodnotíš príliš pesimisticky.','Na konci variantu spočítaj materiál a porovnaj aktivitu figúr oboch strán.']];
+  const top=A.slice().sort((a,b)=>b[0]-a[0])[0];
+  return{ER,GR,top:top[0]>=2?top:null}}
+function diary(L,newest){const o=[];(newest?L.slice().reverse():L).forEach(x=>(x.err||[]).forEach(e=>o.push(`${fDate(x.at)} · pozícia ${posNo(x.id)} · ${ST[e.s]}: ${e.txt} (${errLabel(e)})`)));return o}
+function exportTxt(){const L=S.log,now=Date.now(),o=[],pad=(s,n)=>{s=String(s);return s+' '.repeat(Math.max(1,n-s.length))};
+  const tot=L.reduce((s,x)=>s+(x.sec||0),0),es=errSum(L);
+  o.push('TRÉNING PREPOČTU – úroveň do 1600','Hráč: '+(S.name||'(meno nie je zadané)'),'Dátum: '+fDateTime(now),`Vyriešené pozície: ${new Set(L.map(x=>x.id)).size} z ${DATA.length} · pokusov spolu: ${L.length} · čas spolu: ${Math.floor(tot/3600)} h ${Math.round(tot%3600/60)} min`,`Rozcvička predstavivosti: najdlhší zvládnutý variant ${plur(S.warmMax||0,'polťah','polťahy','polťahov')}`,'');
+  o.push('ÚSPEŠNOSŤ KROKOV NA PRVÝ POKUS');stepRows(L).forEach(r=>o.push('  '+pad(r.n,34)+String(r.p).padStart(3)+' %   ('+plur(r.c,'pokus','pokusy','pokusov')+')'));
+  o.push('','DRUHY CHÝB (prvý aj druhý pokus)');if(!es.ER.length)o.push('  žiadne zaznamenané');
+  es.GR.forEach(g=>{o.push('  '+g.t+': '+g.n);g.parts.forEach(p=>o.push('      '+pad(p[0],50)+p[1]+'×'));if(g.note)o.push('      '+g.note)});
+  if(es.top)o.push('','  Najčastejší druh chyby ('+es.top[0]+'×): '+es.top[1]+' '+es.top[2]);
+  o.push('','DENNÍK CHÝB');const dl=diary(L,false);dl.forEach(x=>o.push('  '+x));if(!dl.length)o.push('  bez záznamu');
+  o.push('','VŠETKY POKUSY','  Kroky v poradí: '+FULL.map(s=>ST[s]).join(' / ')+' (body 2, 1, 0; pomlčka = krok sa nerobil)','  '+pad('Dátum',8)+pad('Poz.',6)+pad('Názov',34)+pad('Vedenie',13)+pad('Body',7)+pad('Čas',7)+'Kroky');
+  L.forEach(x=>{const d=DATA.find(d=>d.id==x.id);o.push('  '+pad(fDate(x.at),8)+pad(posNo(x.id),6)+pad(d?d.nazov:x.id,34)+pad(({full:'všetky',short:'skrátené'})[x.mode]||x.mode,13)+pad(x.sum+'/'+x.max,7)+pad(fDur(x.sec||0),7)+FULL.map(s=>x.pts[s]==null?'-':x.pts[s]).join(' '))});
+  o.push('','--- údaje pre program, neupravovať ---',JSON.stringify({v:1,level:1600,name:S.name||'',at:now,warmMax:S.warmMax||0,log:L}));
+  const safe=(S.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'hrac',x=new Date(now),fn=`Prepocet_1600_${safe}_${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}.txt`;
+  const b=new Blob(['\ufeff'+o.join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return fn}
+function stats(){G=null;app.innerHTML='';const L=S.log,c=$('<div class="card"><h1>Moje výsledky</h1></div>');app.appendChild(c);
+  if(!L.length){c.append($('<p>Zatiaľ tu nič nie je. Vyrieš prvú pozíciu a uvidíš, ktorý krok ti ide a ktorý treba trénovať.</p>'))}
+  else{const rows=stepRows(L);
+    c.append($('<p>Koľko krokov si zvládol na <b>prvý pokus</b>:</p>'),$('<table><tr><th>Krok</th><th style="width:35%"></th><th>Úspešnosť</th></tr>'+rows.map(r=>`<tr><td>${r.n}</td><td><div class="bar"><div style="width:${r.p}%"></div></div></td><td>${r.p} % <span class="note">(${plur(r.c,'pokus','pokusy','pokusov')})</span></td></tr>`).join('')+'</table>'));
+    const w=rows.filter(r=>r.c>=4&&r.p<100).sort((a,b)=>a.p-b.p)[0];
+    c.append($(w?`<div class="les"><b>Na čo sa zamerať: ${w.n.toLowerCase()}.</b> ${w.tip}</div>`:L.length<4?'<p class="note">Odporúčanie sa zobrazí, keď vyriešiš aspoň štyri pozície.</p>':'<p><b>Všetky kroky zvládaš na prvý pokus.</b> Skús skrátené vedenie alebo dlhšiu rozcvičku.</p>'));
+    const es=errSum(L);c.append($('<h3>Druhy chýb</h3>'));
+    if(!es.ER.length)c.append($(`<p class="note">${L.some(x=>x.err)?'Zatiaľ bez chyby.':'Druhy chýb sa zaznamenávajú až od tejto verzie programu. Staršie výsledky ich nemajú.'}</p>`));
+    else{c.append($('<p class="note">Počítajú sa chyby z prvého aj druhého pokusu.</p>'),$('<table class="et">'+es.GR.map(g=>`<tr><td><b>${g.t}</b></td><td><b>${g.n}</b></td><td>${g.parts.map(p=>p[0]+' '+p[1]+'×').join(' · ')}${g.note?'<br><span class="note">'+g.note+'</span>':''}</td></tr>`).join('')+'</table>'));
+      if(es.top)c.append($(`<div class="les"><b>Najčastejší druh chyby (${es.top[0]}×):</b> ${es.top[1]} ${es.top[2]}</div>`));
+      const dl=diary(L,true),ul=$('<ul class="c"></ul>'),fill=k=>{ul.innerHTML=dl.slice(0,k).map(x=>`<li>${x}</li>`).join('')};fill(10);c.append($('<h3>Denník chýb</h3>'),ul);
+      if(dl.length>10){const b=$(`<div class="row"><button>Zobraziť všetky (${dl.length})</button></div>`);b.firstChild.onclick=()=>{fill(dl.length);b.remove()};c.append(b)}}
+    c.append($(`<h3>Pozície</h3>`),$('<table><tr><th>Č.</th><th>Názov</th><th>Druh</th><th>Najlepšie</th></tr>'+DATA.map((d,i)=>best(d.id)==null?'':`<tr><td>${i+1}</td><td>${d.nazov}</td><td>${d.typ}</td><td>${best(d.id)} %</td></tr>`).join('')+'</table>'));
+    c.append($('<h3>Poslať výsledky trénerovi</h3>'),$('<div class="row"><input type="text" id="nm" placeholder="Meno a priezvisko" aria-label="Meno a priezvisko" maxlength="60"><button id="ex">Uložiť výsledky do súboru</button></div>'),$('<p class="note" id="exn">Vznikne textový súbor s výsledkami a denníkom chýb. Pošli ho trénerovi e-mailom.</p>'));
+    const nm=c.querySelector('#nm');nm.value=S.name||'';nm.oninput=()=>{S.name=nm.value.trim();save()};
+    c.querySelector('#ex').onclick=()=>{const f=exportTxt();c.querySelector('#exn').textContent=`Súbor ${f} nájdeš medzi stiahnutými súbormi. Pošli ho trénerovi e-mailom.`}}
+  c.append($(`<p class="note">Rozcvička predstavivosti: najdlhší zvládnutý variant ${plur(S.warmMax||0,'polťah','polťahy','polťahov')}. Výsledky sú uložené v tomto prehliadači a kópiu dostáva tréner.</p>`));
+  const r=$('<div class="row"><button class="p">Hlavná stránka</button><button>Vymazať výsledky</button></div>');c.append(r);r.children[0].onclick=home;let sure=false;
+  r.children[1].onclick=e=>{if(!sure){sure=true;e.target.textContent='Naozaj vymazať? Klikni ešte raz';return}S.log=[];S.warm=2;S.warmMax=0;save();stats()};window.scrollTo(0,0)}
+/* ---------- rozcvička ---------- */
+function warmup(){G=null;let len=S.warm||2,row=0,bag=[],ok=0,all=0;app.innerHTML='';
+  const w=$('<div class="play"><div></div><div><div class="card" id="pn"></div></div></div>');app.appendChild(w);const L=w.firstChild,pn=w.querySelector('#pn');
+  function capt(g,sq){const o=g.get(sq);if(!o)return null;const f=g.turn()==o.color?flip(g.fen()):g.fen();let h;try{h=new Chess(f)}catch(e){return null}if(g.inCheck()||h.inCheck())return null;return [...new Set(h.moves({verbose:true}).filter(m=>m.to==sq&&m.captured).map(m=>m.from))]}
+  function next(){if(!bag.length)bag=WARM.map((_,i)=>i).sort(()=>Math.random()-.5);const d=WARM[bag.pop()];L.innerHTML='';pn.innerHTML='';
+    const turn=d.fen.split(' ')[1],B=Board(L,turn,null);B.set(d.fen);B.cap(plur(len,'polťah','polťahy','polťahov'),col(turn)+' na ťahu');
+    const us=d.pv.slice(0,len),g0=new Chess(d.fen),g=new Chess(d.fen),ms=us.map(u=>g.move(mvo(u)));
+    /* otázky, ktorých odpoveď sa variantom zmenila */
+    const Q=[];const sqs=[...new Set(ms.flatMap(m=>[m.from,m.to]))];
+    sqs.forEach(s=>{const p=g.get(s);Q.push({t:'what',sq:s,a:p?p.color+p.type:''})});
+    g.board().flat().filter(Boolean).forEach(p=>{if(p.type=='k')return;const a=capt(g,p.square),b=g0.get(p.square)?capt(g0,p.square):[];if(a&&(!b||!setEq(a,b)))for(let i=0;i<2;i++)Q.push({t:'cap',sq:p.square,a})});
+    const pl={};ms.forEach(m=>{const k=Object.keys(pl).find(x=>pl[x]==m.from)||m.from;Object.keys(pl).forEach(x=>{if(pl[x]==m.to)delete pl[x]});pl[k]=m.to});
+    Object.keys(pl).forEach(k=>{const p=g0.get(k);if(p&&len>1&&!ms.some(m=>/O-O/.test(m.san))&&(g.get(pl[k])||{}).type==p.type&&pl[k]!=ms[ms.length-1].to)Q.push({t:'where',sq:k,a:[pl[k]],p:p.color+p.type})});
+    const kinds=[...new Set(Q.map(q=>q.t))],kd=kinds[Math.floor(Math.random()*kinds.length)],qs=Q.filter(q=>q.t==kd),q=qs[Math.floor(Math.random()*qs.length)];
+    pn.append($('<h2>Rozcvička predstavivosti</h2>'),$(`<p>Prehraj si v duchu: <span class="ln">${lineTxt(d.fen,us)}</span></p>`));let sel=[];
+    const end=good=>{all++;if(good){ok++;row++;S.warmMax=Math.max(S.warmMax||0,len)}else row=0;let msg='';
+      if(good&&row>=3&&len<8){len++;row=0;msg=` Tri správne za sebou, predlžujeme na ${plur(len,'polťah','polťahy','polťahov')}.`}else if(!good&&len>2){len--;msg=` Skrátime na ${plur(len,'polťah','polťahy','polťahov')}.`}
+      S.warm=len;save();B.on=null;B.clear();pn.querySelectorAll('button').forEach(b=>b.disabled=true);B.set(g.fen());B.cap('Pozícia po variante','');if(q.t=='what')B.mark([q.sq],'ask');else B.mark(q.a,'gd');if(q.t=='cap')B.mark([q.sq],'ask');
+      const an=q.t=='what'?`Na poli ${q.sq}: ${PN[q.a]}.`:q.a.length?`Správne: ${q.a.join(', ')}.`:'Správne: žiadna.';
+      pn.append($(`<div class="fb ${good?'ok':'bad'}" role="status"><b>${good?'Správne.':'Nesprávne.'}</b> ${an}${msg}<br><span class="note">Na šachovnici je pozícia po variante.</span></div>`));
+      const r=$(`<div class="row"><button class="p">Ďalšia</button><button>Východisková pozícia</button><span class="note">Správne ${ok} z ${all}</span></div>`);pn.append(r);r.children[0].onclick=next;let st=false;r.children[1].onclick=e=>{st=!st;B.clear();B.set(st?d.fen:g.fen());e.target.textContent=st?'Pozícia po variante':'Východisková pozícia'};r.children[0].focus({preventScroll:true})};
+    if(q.t=='what'){pn.append($(`<p><b>Čo potom stojí na poli ${q.sq}?</b></p>`));const o=new Set([q.a,'']);const p0=g0.get(q.sq);if(p0)o.add(p0.color+p0.type);ms.forEach(m=>o.size<5&&o.add(m.color+m.piece));['wn','br','wb','bn','wr'].forEach(x=>o.size<5&&o.add(x));const e=$('<div class="opts"></div>');[...o].sort().forEach(x=>{const b=$(`<button>${PN[x][0].toUpperCase()+PN[x].slice(1)}</button>`);b.onclick=()=>end(x==q.a);e.append(b)});pn.append(e)}
+    else if(q.t=='where'){pn.append($(`<p><b>Kde potom stojí ${PN[q.p]} z poľa ${q.sq}?</b> Klikni na pole.</p>`));B.on=n=>end(n==q.a[0])}
+    else{const p=g.get(q.sq);pn.append($(`<p><b>Na poli ${q.sq} potom stojí ${PN[p.color+p.type]}. Ktoré ${p.color=='w'?'čierne':'biele'} figúry a pešiaci tam môžu zobrať?</b> Klikni na polia, kde po variante stoja.</p>`),$('<div class="row"><button class="p">Skontrolovať</button><button>Žiadna</button></div>'));
+      B.on=n=>{sel=sel.includes(n)?sel.filter(x=>x!=n):[...sel,n];B.sq[n].classList.toggle('mk')};const [a,b]=pn.querySelectorAll('button');a.onclick=()=>sel.length&&end(setEq(sel,q.a));b.onclick=()=>end(!q.a.length)}
+    window.scrollTo(0,0)}
+  next()}
+document.getElementById('home').onclick=home;home();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script src="js/player.js"></script>
+<script src="js/technika-pristup.js"></script>
+<script>
+// ============================================================================
+//  prepocet-1600.html — Tréning prepočtu variantov, úroveň do 1600
+// ----------------------------------------------------------------------------
+//  Stránku vidí ten, komu je tréning otvorený: riadok 'prepocet' v tabuľke
+//  nastavenia a vybraní testeri (admin panel, „Testuje hry“).
+//
+//  Pozície aj s riešeniami sú v databáze (40-prepocet.sql a skripty
+//  42-prepocet-pozicie-1600-…). Stránka si ich vypýta po prihlásení a až potom
+//  spustí program, ktorý je vyššie uložený ako text (značka id="program").
+//  Motor na analýzu je ten istý súbor, aký používa tréning otvorenia.
+//
+//  Výsledky si stránka vedie v prehliadači (pre každého prihláseného zvlášť)
+//  a každú dokončenú pozíciu zapíše aj do databázy (44-prepocet-zaznamy.sql).
+//  Pod tréningom je odkaz na pripomienku; uloží sa do databázy aj s pozíciou,
+//  pri ktorej ju hráč písal. ELO sa nemení a do training_log sa nič nezapisuje.
+// ============================================================================
+// ZNAČKA VERZIE — pri každej úprave tejto stránky prepíš dátum.
+(window.VERZIE = window.VERZIE || {})['prepocet-1600.html'] = '2026-12-29';
+
+function prepOznam(nadpis, text) {
+  document.body.innerHTML =
+    '<div style="max-width:520px;margin:60px auto;padding:26px;background:#fff;' +
+    'border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08);' +
+    'font-family:Arial,sans-serif;text-align:center;color:#111827;">' +
+    '<div style="font-size:40px;margin-bottom:10px;">♜</div>' +
+    '<h2 style="margin:0 0 10px;color:#b45309;">' + nadpis + '</h2>' +
+    '<p style="color:#475569;font-size:15px;line-height:1.5;">' + text + '</p>' +
+    '<button onclick="location.href=\'index.html\'" style="margin-top:14px;padding:11px 20px;' +
+    'border:none;border-radius:10px;background:#1e3a5f;color:#fff;font-size:14px;' +
+    'font-weight:bold;cursor:pointer;">Späť na úvod</button></div>';
+}
+
+// ── Doplnky webovej verzie: zápis výsledkov do databázy a pripomienky ──────
+// Spustia sa až po programe, lebo používajú jeho premenné (S, G, KEY, save).
+function prepDoplnky() {
+  const UROVEN = 1600;
+
+  // Výsledky: po každom uložení pošle do databázy záznamy, ktoré tam ešte nie sú.
+  // Čo je odoslané, si pamätá v prehliadači; po výpadku spojenia to dobehne nabudúce.
+  const KO = KEY + '.odoslane';
+  let odoslane;
+  try { odoslane = new Set(JSON.parse(localStorage.getItem(KO)) || []); } catch (e) { odoslane = new Set(); }
+  let bezi = false;
+  async function posli() {
+    if (bezi) return;
+    const davka = S.log.filter(x => x && x.at && !odoslane.has(x.at)).slice(0, 20);
+    if (!davka.length) return;
+    bezi = true;
+    let pribudlo = 0;
+    try {
+      const r = await sbFetch('rpc/prepocet_zapis', { method: 'POST', body: JSON.stringify({ p_uroven: UROVEN, p_zaznamy: davka }) });
+      ((r && r.prijate) || []).forEach(a => { if (!odoslane.has(a)) { odoslane.add(a); pribudlo++; } });
+      try { localStorage.setItem(KO, JSON.stringify([...odoslane])); } catch (e) {}
+    } catch (e) {
+      console.warn('Tréning prepočtu: výsledok sa nepodarilo odoslať, skúsim to pri ďalšom uložení.', e);
+    }
+    bezi = false;
+    if (pribudlo) posli();                       // ďalšia dávka, ak ešte niečo zostalo
+  }
+  const ulozPovodne = save;
+  save = function () { ulozPovodne.apply(this, arguments); posli(); };
+  posli();
+
+  // Pripomienky: odkaz pod tréningom, okno s textom, zápis do databázy.
+  const odkaz = document.createElement('p');
+  odkaz.id = 'prepPrip';
+  odkaz.style.cssText = 'text-align:center;font-size:14px;margin:0 0 34px;padding:0 16px';
+  odkaz.innerHTML = '<a href="#" style="color:#1e3a5f">Nahlásiť problém alebo napísať pripomienku</a>' +
+    '<span style="display:block;color:#15803d;font-weight:bold;min-height:1.3em"></span>';
+  document.getElementById('app').after(odkaz);
+  odkaz.firstChild.onclick = function (e) { e.preventDefault(); otvor(); };
+
+  // Čo mal hráč práve rozrobené — pomôže pri hľadaní chyby.
+  function stav() {
+    const u = { verzia: (window.VERZIE || {})['prepocet-1600.html'], zariadenie: navigator.userAgent,
+                okno: innerWidth + 'x' + innerHeight, rezim: S.mode };
+    if (G && G.d) {
+      u.cislo = G.i + 1; u.krok = (G.steps && G.steps[G.k]) || null;
+      const g = {};
+      for (const k in G) if (k !== 'd') g[k] = G[k];
+      try {
+        const t = JSON.stringify(g, (k, v) => (typeof v === 'function' || (v && v.nodeType)) ? undefined : v);
+        if (t.length <= 12000) u.stav = JSON.parse(t);
+      } catch (e) {}
+      if (!u.stav) u.stav = { pts: G.pts, err: G.err };
+    }
+    return u;
+  }
+
+  function otvor() {
+    if (document.getElementById('prepDlg')) return;
+    const poz = G && G.d ? G.d.id : null;
+    const udaje = stav();
+    const dlg = document.createElement('div');
+    dlg.id = 'prepDlg';
+    dlg.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;background:rgba(15,23,42,.55);' +
+      'display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    dlg.innerHTML = '<div class="card" style="max-width:540px;width:100%;box-sizing:border-box;margin-top:7vh">' +
+      '<h2 style="margin-top:0">Pripomienka</h2>' +
+      '<p class="note">' + (poz
+        ? 'Týka sa pozície č. ' + (G.i + 1) + '. Napíš, čo sa ti nezdá: nesprávne vyhodnotená odpoveď, nejasný text, chyba v programe…'
+        : 'Píšeš všeobecnú pripomienku k tréningu. Ak sa týka jednej pozície, otvor ju a napíš pripomienku pri nej.') + '</p>' +
+      '<textarea rows="6" maxlength="2000" style="width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;' +
+      'border:1px solid #1e3a5f;border-radius:6px"></textarea>' +
+      '<p class="note" style="min-height:1.3em;color:#b91c1c"></p>' +
+      '<button class="p">Odoslať</button> <button>Zrušiť</button></div>';
+    document.body.appendChild(dlg);
+    const ta = dlg.querySelector('textarea'), sprava = dlg.querySelectorAll('p')[1];
+    const bOk = dlg.querySelectorAll('button')[0], bZrus = dlg.querySelectorAll('button')[1];
+    ta.focus();
+    bZrus.onclick = function () { dlg.remove(); };
+    bOk.onclick = async function () {
+      const text = ta.value.trim();
+      if (text.length < 3) { sprava.textContent = 'Napíš aspoň pár slov.'; return; }
+      bOk.disabled = true; sprava.textContent = '';
+      try {
+        await sbFetch('rpc/prepocet_pripomienka', { method: 'POST',
+          body: JSON.stringify({ p_uroven: UROVEN, p_pozicia: poz, p_text: text, p_udaje: udaje }) });
+        dlg.remove();
+        odkaz.lastChild.textContent = 'Ďakujem, pripomienka je odoslaná.';
+        setTimeout(function () { odkaz.lastChild.textContent = ''; }, 6000);
+      } catch (e) {
+        bOk.disabled = false;
+        sprava.textContent = 'Nepodarilo sa odoslať. Skontroluj pripojenie a skús to znova.';
+      }
+    };
+  }
+}
+
+(async function () {
+  const ok = await refreshSession();
+  if (!ok) { location.href = 'login.html'; return; }
+  if (!await vyzadujBezUdrzby()) return;
+  if (!await vyzadujPlatnost()) return;
+  if (!await TechPristup.ma('prepocet')) {      // kto ho vidí: riadok 'prepocet' v tabuľke nastavenia a testeri hier
+    prepOznam('Tréning prepočtu sa pripravuje', 'Ešte na ňom pracujeme. Čoskoro ho nájdeš v hlavnom menu.');
+    return;
+  }
+  hlasPritomnost();
+  const r = await sbFetch('rpc/prepocet_nacitaj', { method: 'POST', body: JSON.stringify({ p_uroven: 1600 }) });
+  if (!r || !Array.isArray(r.pozicie) || !r.pozicie.length) throw new Error('Tréning prepočtu: databáza nevrátila pozície úrovne 1600');
+  const u = getCurrentUser();
+  window.PREPOCET = {
+    data: r.pozicie,
+    user: u.id,
+    meno: ((u.name || '') + ' ' + (u.surname || '')).trim(),
+    motor: 'js/otvorenia/stockfish-19-lite-single.js'
+  };
+  // Program beží až teraz, keď má pozície. Meno na konci je len pre hlásenia chýb.
+  const s = document.createElement('script');
+  s.textContent = document.getElementById('program').textContent + '\n//# sourceURL=prepocet-1600-program.js';
+  document.body.appendChild(s);
+  prepDoplnky();
+})().catch(e => {
+  prepOznam('Stránka sa nenačítala', 'Skontroluj pripojenie na internet a skús to znova.' +
+    (typeof isAdmin === 'function' && isAdmin() ? '<br><br><small>' + String(e && e.message || e).replace(/</g, '&lt;') + '</small>' : ''));
+  throw e;                                     // zapíše sa do error_log (auth.js)
+});
+</script>
+</body>
+</html>

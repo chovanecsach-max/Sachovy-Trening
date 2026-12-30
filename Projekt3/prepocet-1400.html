@@ -2436,7 +2436,7 @@ function stats(){G=null;app.innerHTML='';const L=S.log,c=$('<div class="card"><h
     c.append($('<h3>Poslať výsledky trénerovi</h3>'),$('<div class="row"><input type="text" id="nm" placeholder="Meno a priezvisko" aria-label="Meno a priezvisko" maxlength="60"><button id="ex">Uložiť výsledky do súboru</button></div>'),$('<p class="note" id="exn">Vznikne textový súbor s výsledkami a denníkom chýb. Pošli ho trénerovi e-mailom.</p>'));
     const nm=c.querySelector('#nm');nm.value=S.name||'';nm.oninput=()=>{S.name=nm.value.trim();save()};
     c.querySelector('#ex').onclick=()=>{const f=exportTxt();c.querySelector('#exn').textContent=`Súbor ${f} nájdeš medzi stiahnutými súbormi. Pošli ho trénerovi e-mailom.`}}
-  c.append($(`<p class="note">Rozcvička predstavivosti: najdlhší zvládnutý variant ${plur(S.warmMax||0,'polťah','polťahy','polťahov')}. Výsledky sú uložené len v tomto prehliadači.</p>`));
+  c.append($(`<p class="note">Rozcvička predstavivosti: najdlhší zvládnutý variant ${plur(S.warmMax||0,'polťah','polťahy','polťahov')}. Výsledky sú uložené v tomto prehliadači a kópiu dostáva tréner.</p>`));
   const r=$('<div class="row"><button class="p">Hlavná stránka</button><button>Vymazať výsledky</button></div>');c.append(r);r.children[0].onclick=home;let sure=false;
   r.children[1].onclick=e=>{if(!sure){sure=true;e.target.textContent='Naozaj vymazať? Klikni ešte raz';return}S.log=[];S.warm=1;S.warmMax=0;save();stats()};window.scrollTo(0,0)}
 /* ---------- rozcvička ---------- */
@@ -2484,8 +2484,10 @@ document.getElementById('home').onclick=home;home();
 //  spustí program, ktorý je vyššie uložený ako text (značka id="program").
 //  Motor na analýzu je ten istý súbor, aký používa tréning otvorenia.
 //
-//  Výsledky zostávajú v prehliadači (pre každého prihláseného zvlášť).
-//  ELO sa nemení a do training_log sa nič nezapisuje.
+//  Výsledky si stránka vedie v prehliadači (pre každého prihláseného zvlášť)
+//  a každú dokončenú pozíciu zapíše aj do databázy (44-prepocet-zaznamy.sql).
+//  Pod tréningom je odkaz na pripomienku; uloží sa do databázy aj s pozíciou,
+//  pri ktorej ju hráč písal. ELO sa nemení a do training_log sa nič nezapisuje.
 // ============================================================================
 // ZNAČKA VERZIE — pri každej úprave tejto stránky prepíš dátum.
 (window.VERZIE = window.VERZIE || {})['prepocet-1400.html'] = '2026-12-29';
@@ -2501,6 +2503,103 @@ function prepOznam(nadpis, text) {
     '<button onclick="location.href=\'index.html\'" style="margin-top:14px;padding:11px 20px;' +
     'border:none;border-radius:10px;background:#1e3a5f;color:#fff;font-size:14px;' +
     'font-weight:bold;cursor:pointer;">Späť na úvod</button></div>';
+}
+
+// ── Doplnky webovej verzie: zápis výsledkov do databázy a pripomienky ──────
+// Spustia sa až po programe, lebo používajú jeho premenné (S, G, KEY, save).
+function prepDoplnky() {
+  const UROVEN = 1400;
+
+  // Výsledky: po každom uložení pošle do databázy záznamy, ktoré tam ešte nie sú.
+  // Čo je odoslané, si pamätá v prehliadači; po výpadku spojenia to dobehne nabudúce.
+  const KO = KEY + '.odoslane';
+  let odoslane;
+  try { odoslane = new Set(JSON.parse(localStorage.getItem(KO)) || []); } catch (e) { odoslane = new Set(); }
+  let bezi = false;
+  async function posli() {
+    if (bezi) return;
+    const davka = S.log.filter(x => x && x.at && !odoslane.has(x.at)).slice(0, 20);
+    if (!davka.length) return;
+    bezi = true;
+    let pribudlo = 0;
+    try {
+      const r = await sbFetch('rpc/prepocet_zapis', { method: 'POST', body: JSON.stringify({ p_uroven: UROVEN, p_zaznamy: davka }) });
+      ((r && r.prijate) || []).forEach(a => { if (!odoslane.has(a)) { odoslane.add(a); pribudlo++; } });
+      try { localStorage.setItem(KO, JSON.stringify([...odoslane])); } catch (e) {}
+    } catch (e) {
+      console.warn('Tréning prepočtu: výsledok sa nepodarilo odoslať, skúsim to pri ďalšom uložení.', e);
+    }
+    bezi = false;
+    if (pribudlo) posli();                       // ďalšia dávka, ak ešte niečo zostalo
+  }
+  const ulozPovodne = save;
+  save = function () { ulozPovodne.apply(this, arguments); posli(); };
+  posli();
+
+  // Pripomienky: odkaz pod tréningom, okno s textom, zápis do databázy.
+  const odkaz = document.createElement('p');
+  odkaz.id = 'prepPrip';
+  odkaz.style.cssText = 'text-align:center;font-size:14px;margin:0 0 34px;padding:0 16px';
+  odkaz.innerHTML = '<a href="#" style="color:#1e3a5f">Nahlásiť problém alebo napísať pripomienku</a>' +
+    '<span style="display:block;color:#15803d;font-weight:bold;min-height:1.3em"></span>';
+  document.getElementById('app').after(odkaz);
+  odkaz.firstChild.onclick = function (e) { e.preventDefault(); otvor(); };
+
+  // Čo mal hráč práve rozrobené — pomôže pri hľadaní chyby.
+  function stav() {
+    const u = { verzia: (window.VERZIE || {})['prepocet-1400.html'], zariadenie: navigator.userAgent,
+                okno: innerWidth + 'x' + innerHeight, rezim: S.mode };
+    if (G && G.d) {
+      u.cislo = G.i + 1; u.krok = (G.steps && G.steps[G.k]) || null;
+      const g = {};
+      for (const k in G) if (k !== 'd') g[k] = G[k];
+      try {
+        const t = JSON.stringify(g, (k, v) => (typeof v === 'function' || (v && v.nodeType)) ? undefined : v);
+        if (t.length <= 12000) u.stav = JSON.parse(t);
+      } catch (e) {}
+      if (!u.stav) u.stav = { pts: G.pts, err: G.err };
+    }
+    return u;
+  }
+
+  function otvor() {
+    if (document.getElementById('prepDlg')) return;
+    const poz = G && G.d ? G.d.id : null;
+    const udaje = stav();
+    const dlg = document.createElement('div');
+    dlg.id = 'prepDlg';
+    dlg.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;background:rgba(15,23,42,.55);' +
+      'display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    dlg.innerHTML = '<div class="card" style="max-width:540px;width:100%;box-sizing:border-box;margin-top:7vh">' +
+      '<h2 style="margin-top:0">Pripomienka</h2>' +
+      '<p class="note">' + (poz
+        ? 'Týka sa pozície č. ' + (G.i + 1) + '. Napíš, čo sa ti nezdá: nesprávne vyhodnotená odpoveď, nejasný text, chyba v programe…'
+        : 'Píšeš všeobecnú pripomienku k tréningu. Ak sa týka jednej pozície, otvor ju a napíš pripomienku pri nej.') + '</p>' +
+      '<textarea rows="6" maxlength="2000" style="width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;' +
+      'border:1px solid #1e3a5f;border-radius:6px"></textarea>' +
+      '<p class="note" style="min-height:1.3em;color:#b91c1c"></p>' +
+      '<button class="p">Odoslať</button> <button>Zrušiť</button></div>';
+    document.body.appendChild(dlg);
+    const ta = dlg.querySelector('textarea'), sprava = dlg.querySelectorAll('p')[1];
+    const bOk = dlg.querySelectorAll('button')[0], bZrus = dlg.querySelectorAll('button')[1];
+    ta.focus();
+    bZrus.onclick = function () { dlg.remove(); };
+    bOk.onclick = async function () {
+      const text = ta.value.trim();
+      if (text.length < 3) { sprava.textContent = 'Napíš aspoň pár slov.'; return; }
+      bOk.disabled = true; sprava.textContent = '';
+      try {
+        await sbFetch('rpc/prepocet_pripomienka', { method: 'POST',
+          body: JSON.stringify({ p_uroven: UROVEN, p_pozicia: poz, p_text: text, p_udaje: udaje }) });
+        dlg.remove();
+        odkaz.lastChild.textContent = 'Ďakujem, pripomienka je odoslaná.';
+        setTimeout(function () { odkaz.lastChild.textContent = ''; }, 6000);
+      } catch (e) {
+        bOk.disabled = false;
+        sprava.textContent = 'Nepodarilo sa odoslať. Skontroluj pripojenie a skús to znova.';
+      }
+    };
+  }
 }
 
 (async function () {
@@ -2526,6 +2625,7 @@ function prepOznam(nadpis, text) {
   const s = document.createElement('script');
   s.textContent = document.getElementById('program').textContent + '\n//# sourceURL=prepocet-1400-program.js';
   document.body.appendChild(s);
+  prepDoplnky();
 })().catch(e => {
   prepOznam('Stránka sa nenačítala', 'Skontroluj pripojenie na internet a skús to znova.' +
     (typeof isAdmin === 'function' && isAdmin() ? '<br><br><small>' + String(e && e.message || e).replace(/</g, '&lt;') + '</small>' : ''));
