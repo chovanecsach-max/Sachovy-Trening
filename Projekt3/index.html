@@ -169,6 +169,7 @@ body {
 .i-viz       { background: #ecfeff; color: #0e7490; }
 .i-mat       { background: #e0e7ff; color: #3730a3; }
 .i-otv       { background: #dcfce7; color: #166534; }
+.i-prep      { background: #ffedd5; color: #c2410c; }
 .i-zkonc     { background: #dcfce7; color: #166534; }
 
 .nav-btn.nav-admin {
@@ -196,6 +197,7 @@ body {
 .submenu-taktika { grid-template-columns: repeat(4, 1fr); }
 .submenu-hry { grid-template-columns: repeat(4, 1fr); }
 .submenu-otv { grid-template-columns: repeat(3, 1fr); }
+.submenu-prep { grid-template-columns: repeat(3, 1fr); }
 .submenu-knihy { grid-template-columns: repeat(4, 1fr); }
 .sub-pozn { display: block; font-size: 10.5px; color: #94a3b8; font-weight: 400; margin-top: 3px; }
 /* Hra, ktorú hráč ešte nemá odomknutú (klik ukáže, čo treba splniť) */
@@ -315,6 +317,7 @@ body {
   .submenu-trener { grid-template-columns: repeat(3, 1fr); }
   .submenu-koncovky { grid-template-columns: repeat(2, 1fr); }
   .submenu-otv { grid-template-columns: repeat(3, 1fr); }
+  .submenu-prep { grid-template-columns: repeat(3, 1fr); }
   .submenu-taktika { grid-template-columns: repeat(2, 1fr); }
   .submenu-hry { grid-template-columns: repeat(2, 1fr); }
   .submenu-knihy { grid-template-columns: repeat(2, 1fr); }
@@ -332,6 +335,7 @@ body {
   .submenu-trener { grid-template-columns: repeat(3, 1fr); }
   .submenu-koncovky { grid-template-columns: repeat(2, 1fr); }
   .submenu-otv { grid-template-columns: repeat(3, 1fr); }
+  .submenu-prep { grid-template-columns: repeat(3, 1fr); }
   .submenu-taktika { grid-template-columns: repeat(2, 1fr); }
   .submenu-hry { grid-template-columns: repeat(2, 1fr); }
   .submenu-knihy { grid-template-columns: repeat(2, 1fr); }
@@ -429,6 +433,10 @@ body {
     <button class="nav-btn" id="btnOtv" onclick="toggleOtvMenu()" style="display:none;">
       <div class="nav-icon i-otv">♘</div>
       Otvorenia
+    </button>
+    <button class="nav-btn" id="btnPrep" onclick="togglePrepMenu()" style="display:none;">
+      <div class="nav-icon i-prep">🧮</div>
+      Prepočet
     </button>
     <button class="nav-btn" id="btnTaktika" onclick="toggleTaktikaMenu()">
       <div class="nav-icon i-taktika">⚔</div>
@@ -581,6 +589,22 @@ body {
     </button>
   </div>
 
+  <!-- Podmenu tréningu prepočtu variantov — tri úrovne, každá je samostatná stránka -->
+  <div id="prepSubmenu" class="submenu submenu-prep">
+    <button class="sub-btn" onclick="goPrepocet(1400)">
+      <div class="sub-icon i-prep">🧮</div>Do 1400
+      <span class="sub-pozn">tri polťahy</span>
+    </button>
+    <button class="sub-btn" onclick="goPrepocet(1600)">
+      <div class="sub-icon i-prep">🧮</div>Do 1600
+      <span class="sub-pozn">vynútený variant do konca</span>
+    </button>
+    <button class="sub-btn" onclick="goPrepocet(2000)">
+      <div class="sub-icon i-prep">🧮</div>Do 2000
+      <span class="sub-pozn">strom variantov</span>
+    </button>
+  </div>
+
   <div id="hrySubmenu" class="submenu submenu-hry">
     <button class="sub-btn" data-hra="sachovy-trh" onclick="goHra('sachovy-trh')">
       <div class="sub-icon i-hry">💰</div>Šachový trh
@@ -661,7 +685,7 @@ body {
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-25b';
+(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-30';
 
 // Hlavné menu: všetky tlačidlá v jednom rade; keď ich je viac než 9, v dvoch
 // rovnakých radoch. Tlačidlá sa zobrazujú postupne (Zadania, Súťaže, Hry sa
@@ -777,6 +801,11 @@ async function initPage() {
     if (['admin', 'hlavny_trener', 'trener'].includes(role))
       document.getElementById('otvPrehladSubBtn').style.display = 'flex';
   });
+  // Tréning prepočtu — položku v menu zatiaľ vidí LEN ADMIN (skúša sa).
+  // Keď ju majú vidieť aj testeri hier a neskôr hráči (riadok 'prepocet' v tabuľke
+  // nastavenia), nahraď riadok pod komentárom týmto:
+  //   TechPristup.ma('prepocet', role).then(ok => { if (ok) document.getElementById('btnPrep').style.display = 'flex'; });
+  if (role === 'admin') document.getElementById('btnPrep').style.display = 'flex';
   if (role === 'admin') {
     document.getElementById('adminSubBtn').style.display = 'flex';
     document.getElementById('koncovkySubBtn').style.display = 'flex';
@@ -992,6 +1021,7 @@ function goOtvorenia()    { location.href = 'otvorenia.html'; }
 function goOtvStart()     { location.href = 'otvorenia-start.html'; }
 function goOtvDok()       { location.href = 'otvorenia-dokumentacia.html'; }
 function goOtvPrehlad()   { location.href = 'otvorenia-prehlad.html'; }
+function goPrepocet(uroven) { location.href = 'prepocet-' + uroven + '.html'; }
 function goKoncPrehlad()  { location.href = 'technika-prehlad.html?oblast=konc'; }
 
 // Odznak s počtom nesplnených zadaní. Splnenie sa vyhodnocuje rovnako ako na
@@ -1176,7 +1206,7 @@ async function toggleTaktikaMenu() {
   const menu = document.getElementById('taktikaSubmenu');
   const btn  = document.getElementById('btnTaktika');
   const isOpen = menu.classList.contains('open');
-  closeSkillsMenu(); closeTrenerMenu(); closeHryMenu(); closeKnihyMenu(); closeKoncovkyMenu(); closeOtvMenu();
+  closeSkillsMenu(); closeTrenerMenu(); closeHryMenu(); closeKnihyMenu(); closeKoncovkyMenu(); closeOtvMenu(); closePrepMenu();
   if (isOpen) { closeTaktikaMenu(); return; }
   const motivy = await loadTaktikaMotivy();
   if (!motivy.length) { goTraining('taktika'); return; }   // bez motívov ako predtým
@@ -1195,7 +1225,7 @@ function toggleKoncovkyMenu() {
   const menu = document.getElementById('koncovkySubmenu');
   const btn  = document.getElementById('btnKoncovky');
   const isOpen = menu.classList.contains('open');
-  closeSkillsMenu(); closeTrenerMenu(); closeHryMenu(); closeKnihyMenu(); closeTaktikaMenu(); closeOtvMenu();
+  closeSkillsMenu(); closeTrenerMenu(); closeHryMenu(); closeKnihyMenu(); closeTaktikaMenu(); closeOtvMenu(); closePrepMenu();
   menu.classList.toggle('open');
   btn.classList.toggle('active', !isOpen);
   if (!isOpen) loadKoncovkyTypes();
@@ -1212,7 +1242,7 @@ function toggleOtvMenu() {
   const menu = document.getElementById('otvSubmenu');
   const btn  = document.getElementById('btnOtv');
   const isOpen = menu.classList.contains('open');
-  closeSkillsMenu(); closeTrenerMenu(); closeHryMenu(); closeKnihyMenu(); closeKoncovkyMenu(); closeTaktikaMenu();
+  closeSkillsMenu(); closeTrenerMenu(); closeHryMenu(); closeKnihyMenu(); closeKoncovkyMenu(); closeTaktikaMenu(); closePrepMenu();
   menu.classList.toggle('open');
   btn.classList.toggle('active', !isOpen);
 }
@@ -1223,11 +1253,26 @@ function closeOtvMenu() {
   if (b) b.classList.remove('active');
 }
 
+function togglePrepMenu() {
+  const menu = document.getElementById('prepSubmenu');
+  const btn  = document.getElementById('btnPrep');
+  const isOpen = menu.classList.contains('open');
+  closeSkillsMenu(); closeTrenerMenu(); closeHryMenu(); closeKnihyMenu(); closeKoncovkyMenu(); closeTaktikaMenu(); closeOtvMenu();
+  menu.classList.toggle('open');
+  btn.classList.toggle('active', !isOpen);
+}
+function closePrepMenu() {
+  const m = document.getElementById('prepSubmenu');
+  const b = document.getElementById('btnPrep');
+  if (m) m.classList.remove('open');
+  if (b) b.classList.remove('active');
+}
+
 function toggleSkillsMenu() {
   const menu = document.getElementById('skillsSubmenu');
   const btn  = document.getElementById('btnSkills');
   const isOpen = menu.classList.contains('open');
-  closeTrenerMenu(); closeKoncovkyMenu(); closeHryMenu(); closeKnihyMenu(); closeTaktikaMenu(); closeOtvMenu();
+  closeTrenerMenu(); closeKoncovkyMenu(); closeHryMenu(); closeKnihyMenu(); closeTaktikaMenu(); closeOtvMenu(); closePrepMenu();
   menu.classList.toggle('open');
   btn.classList.toggle('active', !isOpen);
 }
@@ -1236,7 +1281,7 @@ function toggleTrenerMenu() {
   const menu = document.getElementById('trenerSubmenu');
   const btn  = document.getElementById('trenerBtn');
   const isOpen = menu.classList.contains('open');
-  closeSkillsMenu(); closeKoncovkyMenu(); closeHryMenu(); closeKnihyMenu(); closeTaktikaMenu(); closeOtvMenu();
+  closeSkillsMenu(); closeKoncovkyMenu(); closeHryMenu(); closeKnihyMenu(); closeTaktikaMenu(); closeOtvMenu(); closePrepMenu();
   menu.classList.toggle('open');
   btn.classList.toggle('active', !isOpen);
 }
@@ -1250,7 +1295,7 @@ function toggleHryMenu() {
   const menu = document.getElementById('hrySubmenu');
   const btn  = document.getElementById('btnHry');
   const isOpen = menu.classList.contains('open');
-  closeSkillsMenu(); closeKoncovkyMenu(); closeTrenerMenu(); closeKnihyMenu(); closeTaktikaMenu(); closeOtvMenu();
+  closeSkillsMenu(); closeKoncovkyMenu(); closeTrenerMenu(); closeKnihyMenu(); closeTaktikaMenu(); closeOtvMenu(); closePrepMenu();
   menu.classList.toggle('open');
   btn.classList.toggle('active', !isOpen);
 }
@@ -1266,7 +1311,7 @@ function toggleKnihyMenu() {
   const menu = document.getElementById('knihySubmenu');
   const btn  = document.getElementById('btnKnihy');
   const isOpen = menu.classList.contains('open');
-  closeSkillsMenu(); closeKoncovkyMenu(); closeTrenerMenu(); closeHryMenu(); closeTaktikaMenu(); closeOtvMenu();
+  closeSkillsMenu(); closeKoncovkyMenu(); closeTrenerMenu(); closeHryMenu(); closeTaktikaMenu(); closeOtvMenu(); closePrepMenu();
   menu.classList.toggle('open');
   btn.classList.toggle('active', !isOpen);
 }
