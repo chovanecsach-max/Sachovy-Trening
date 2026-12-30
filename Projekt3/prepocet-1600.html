@@ -2210,7 +2210,7 @@ function sCnt(){const d=G.d,need=Math.min(6,d.cc.length);let l=[];
    $('<p class="note">Zadaj aj ťahy, ktoré vyzerajú zle. Ak je ich viac ako šesť, stačí šesť.</p>'),$('<div class="row" id="ls"></div>'),$('<div class="row"><button class="p" id="chk" disabled>Skontrolovať</button><button id="no">Nemám žiadny</button></div>'));
   const ls=G.pn.querySelector('#ls'),chk=G.pn.querySelector('#chk');
   const draw=()=>{ls.innerHTML='';l.forEach((x,i)=>{const e=$(`<span class="mv">${sk(x.san)}<button aria-label="odstrániť">✕</button></span>`);e.lastChild.onclick=()=>{l.splice(i,1);draw()};ls.appendChild(e)});if(!l.length)ls.appendChild($('<span class="mv e">ťah na šachovnici</span>'));chk.disabled=!l.length};draw();
-  G.B.on=mover(()=>new Chess(d.fen),(f,t,g)=>{const m=tryMove(g,f,t);if(!m)return fb('inf','Tento ťah nie je možný.');if(!l.some(x=>x.u==m.u)){l.push(m);draw()}});
+  G.B.on=mover(()=>new Chess(d.fen),(f,t,g)=>{const m=tryMove(g,f,t);if(!m)return fb('inf',cudzi(g,f,'zadávaš teda len jeho šachy a brania.')||'Tento ťah nie je možný.');if(!l.some(x=>x.u==m.u)){l.push(m);draw()}});
   const all=()=>d.cc.length?'Šachy a brania figúr: '+d.cc.map(u=>sk(sanAt(d.fen,[],u))).join(', ')+'.':'V tejto pozícii nemáš žiadny šach ani branie figúry.';
   const judge=()=>{const hit=l.filter(x=>d.cc.includes(x.u)).length,bad=l.length-hit;
     if(!bad&&hit>=need)return close(G.att==1?2:1,all());
@@ -2220,12 +2220,14 @@ function sCnt(){const d=G.d,need=Math.min(6,d.cc.length);let l=[];
     close(0,all())};
   chk.onclick=judge;G.pn.querySelector('#no').onclick=()=>{l=[];draw();judge()}}
 /* 3 */
-function sCand(){const d=G.d;let l=[];
-  const no=G.k+1;G.pn.append($(`<h2>${no}. Kandidáti</h2>`),$('<p>Zadaj 2 až 3 ťahy, ktoré sa oplatí prepočítať. Ešte sa nerozhoduješ, len vyberáš.</p>'),
+/* figúra súpera v kroku, kde sa zadávajú len vlastné ťahy; @ = súper v druhom páde */
+function cudzi(g,f,co){const p=g.get(f);if(!p||p.color==g.turn())return '';const w=g.turn()=='w';return ('Na ťahu je '+(w?'biely':'čierny')+', '+co).replace('@',w?'čierneho':'bieleho')}
+function sCand(){const d=G.d,kto=d.fen.split(' ')[1]=='w'?'bieleho':'čierneho';let l=[];
+  const no=G.k+1;G.pn.append($(`<h2>${no}. Kandidáti</h2>`),$(`<p>Zadaj 2 až 3 ťahy ${kto}, ktoré sa oplatí prepočítať. Ešte sa nerozhoduješ, len vyberáš.</p>`),
    $('<p class="note">Najprv ťahy s vlastnou silnejšou hrozbou, potom aktívna obrana. Ak nič nevychádza, hľadaj tichý ťah.</p>'),$('<div class="row" id="ls"></div>'),$('<div class="row"><button class="p" id="chk" disabled>Skontrolovať</button></div>'));
   const ls=G.pn.querySelector('#ls'),chk=G.pn.querySelector('#chk');
   const draw=()=>{ls.innerHTML='';l.forEach((x,i)=>{const e=$(`<span class="mv">${sk(x.san)}<button aria-label="odstrániť">✕</button></span>`);e.lastChild.onclick=()=>{l.splice(i,1);draw()};ls.appendChild(e)});for(let i=l.length;i<2;i++)ls.appendChild($('<span class="mv e">ťah na šachovnici</span>'));chk.disabled=l.length<2};draw();
-  G.B.on=mover(()=>new Chess(d.fen),(f,t,g)=>{const m=tryMove(g,f,t);if(!m)return fb('inf','Tento ťah nie je možný.');if(l.length>=3)return fb('inf','Tri kandidáti stačia. Ak chceš iný ťah, jeden odstráň.');if(!l.some(x=>x.u==m.u)){l.push(m);draw()}});
+  G.B.on=mover(()=>new Chess(d.fen),(f,t,g)=>{const m=tryMove(g,f,t);if(!m)return fb('inf',cudzi(g,f,'kandidáti sú teda len jeho ťahy. Odpovede @ zadáš až v kroku „'+ST.line+'“.')||'Tento ťah nie je možný.');if(l.length>=3)return fb('inf','Tri kandidáti stačia. Ak chceš iný ťah, jeden odstráň.');if(!l.some(x=>x.u==m.u)){l.push(m);draw()}});
   chk.onclick=()=>{l.forEach(x=>{if(!G.cand.some(y=>y.u==x.u))G.cand.push(x)});
     const key=Object.keys(d.tree.m),ok=l.some(x=>key.includes(x.u));
     if(ok)return close(G.att==1?2:1,'Medzi tvojimi kandidátmi je správny ťah. Ktorý to je, zistíš výpočtom.');
@@ -2511,7 +2513,7 @@ document.getElementById('home').onclick=home;home();
 //  pri ktorej ju hráč písal. ELO sa nemení a do training_log sa nič nezapisuje.
 // ============================================================================
 // ZNAČKA VERZIE — pri každej úprave tejto stránky prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['prepocet-1600.html'] = '2026-12-29';
+(window.VERZIE = window.VERZIE || {})['prepocet-1600.html'] = '2026-12-30';
 
 function prepOznam(nadpis, text) {
   document.body.innerHTML =
