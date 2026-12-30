@@ -685,7 +685,7 @@ body {
 <script src="js/technika-pristup.js"></script>
 <script>
 // ZNAČKA VERZIE — pri každej úprave tohto súboru prepíš dátum.
-(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-30';
+(window.VERZIE = window.VERZIE || {})['index.html'] = '2026-12-30b';
 
 // Hlavné menu: všetky tlačidlá v jednom rade; keď ich je viac než 9, v dvoch
 // rovnakých radoch. Tlačidlá sa zobrazujú postupne (Zadania, Súťaže, Hry sa
@@ -801,11 +801,10 @@ async function initPage() {
     if (['admin', 'hlavny_trener', 'trener'].includes(role))
       document.getElementById('otvPrehladSubBtn').style.display = 'flex';
   });
-  // Tréning prepočtu — položku v menu zatiaľ vidí LEN ADMIN (skúša sa).
-  // Keď ju majú vidieť aj testeri hier a neskôr hráči (riadok 'prepocet' v tabuľke
-  // nastavenia), nahraď riadok pod komentárom týmto:
-  //   TechPristup.ma('prepocet', role).then(ok => { if (ok) document.getElementById('btnPrep').style.display = 'flex'; });
-  if (role === 'admin') document.getElementById('btnPrep').style.display = 'flex';
+  // Tréning prepočtu — kto ho vidí, určuje riadok 'prepocet' v tabuľke nastavenia (a vybraní testeri hier)
+  TechPristup.ma('prepocet', role).then(ok => {
+    if (ok) document.getElementById('btnPrep').style.display = 'flex';
+  });
   if (role === 'admin') {
     document.getElementById('adminSubBtn').style.display = 'flex';
     document.getElementById('koncovkySubBtn').style.display = 'flex';
